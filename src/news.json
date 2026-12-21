@@ -1,1 +1,484 @@
-{"vi":[],"en":[],"zh-cn":[]}
+{
+  "vi": [
+    {
+      "title": "Giá sầu riêng hôm nay 21/12: Sầu riêng Thái và Black Thorn giảm nhẹ",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxORGF5M3ktSjhPUFEweTExTjJ2ZWIwa0ZkUEdmMVRQS2ktcG1iU1dyTWQyOUVFdkZUUXFPaWJHQzR3dDZpajZZMkpPV284bm1wbEZOQmt3VlNVcTVzLWhyM3c3R3JROWUtQnBUenU0S0pTVDNJNFFqRm5hS0xpVU9YUHJ1VXZsOUs3R0g4bExPcTFjc1ZkZjlWRUVzNk0tWGR2SzNnQnRpYUtIVTQ?oc=5",
+      "source": "Tạp chí Doanh nghiệp và Hội nhập",
+      "date": "2026-12-21T00:30:26+00:00",
+      "category": 0
+    },
+    {
+      "title": "Việt Nam - Áo: Nông sản hữu cơ cần vượt rào cản tiêu chuẩn để vào sâu thị trường",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxOMjZ6eHNodXRGdXVpVVRwTlRmcXotd2RpWWNTUmhOam1VZFJNaUJlQm9ST1E5N1N4c1N3OHRvUERwMVFmQnR1S3F2Y1NTeWYwT05wWjhSelJRWWRDRVJLMTctUzA4c0tUZ3hPa0Q4aG1lcEIyS2IxSXNVcU80RFpVR1pPeVMwOVFVdHNXYkpxRXJyZWZyQkZUdlEtZ2JrdXMtTWNjSUhCektZS3l3SjVlbS03NDhxRTl1Z21PMkNkU0UxUQ?oc=5",
+      "source": "Thuonghieucongluan.com.vn",
+      "date": "2026-12-21T00:14:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "Giá sầu riêng hôm nay 21/12: Sầu riêng Black Thorn có giá cao nhất",
+      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOeWpXSEdtOGltX1lidGlLNFZIMllPN3djc3lRSlB4Ui13UDdvaFJsZVllSFJ5UXVMckNtNWRUb0F3NUI5YzRsQkxBVzhybG9IVDhtRVp0Rl9SUWtkNTFRNmZvOGRZaG82MEtUXzM3c0xnMmVPLUZ6bGVtek0taGE5TzZ0eXZIVTcwdDBPUXdpUWE5azMwQnBvNnA5LUk3dnYxeTltcW5ybWJpcmZiWWR5U0xR?oc=5",
+      "source": "Thuonghieucongluan.com.vn",
+      "date": "2026-12-20T23:13:00+00:00",
+      "category": 0
+    },
+    {
+      "title": "Giá sầu riêng hôm nay 20/12: Sầu riêng Ri6 nhích nhẹ 1.000 đồng/kg",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNOGFtcUNHbEJRMllRUHZKSmZjZWFwNnZLdE5CRGowLXJ5TVdkc0c2TTVRRldTS09OMUVfRkxjX1ByUnNxYVVSanJVb2MyOWtjWEV2cWFJajNTc3BXZ2p5ajdmbldzdVotd3FLMjBSLURGY0NNSWlMdVNoWDU1SG40VWtmamtqTi1uMzh6MDZNSnMtUE5tcmJHRnFpWS1SZG1HY1p4M2h4UQ?oc=5",
+      "source": "Tạp chí Doanh nghiệp và Hội nhập",
+      "date": "2026-12-20T00:30:20+00:00",
+      "category": 0
+    },
+    {
+      "title": "Giá sầu riêng hôm nay 20/12: Thị trường biến động trái chiều",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQVW5kMy1qUno2MXE3OVNqRVA0X0s3OGtPQ3A3OXliOU4xLXdLY0loUTYzcEdFUWhXcWp6cnJSTWhOalpPcllqRWlFRnQ0a3ZUVGtmOGw4ZHdpTmNBQ09QbkkybVZNajg1bU13UHA0Q0pUUFBwTDlzX3hnMGtOLUtHTlNUZzlNMC1adVQ2ejAyXzBIZXF1V195SGxINS1IRlU2QUFpMFhERlowZw?oc=5",
+      "source": "Thuonghieucongluan.com.vn",
+      "date": "2026-12-19T23:47:00+00:00",
+      "category": 0
+    },
+    {
+      "title": "Khơi thông dòng chảy nông sản Việt sang Trung Đông",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNazRldVJlRjh1YTNLcExZaVlzYlRFdlQyOU0tRHVZU21QVDcwUG5QZVNWUDdEeTdHdFdPN1VjU2hCMlhNalpBMXJueWlqNkhsY1gtV1I0MFM0U2hLUUdhZldVTTZJRkQ1dHpmMkdCbWdjWW9aZXVQQUZMbnJJZmVQVWgxRWhRX1RJUGpUemoxNU1oV01RVldvWmpn?oc=5",
+      "source": "Báo Nông nghiệp và Môi trường",
+      "date": "2026-12-19T10:42:32+00:00",
+      "category": 1
+    },
+    {
+      "title": "Truy xuất nguồn gốc: Giải pháp giúp nông sản Việt giữ vững thị trường, nâng cao sức cạnh tranh",
+      "url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPU3ltWTg3bHRZRWptZnJMT1d6MmxEa0NaMTdnNW5uNWpEdUxUNkxGeWR1TXdCQVF4WDAxOTFobmM0QUp3SVFRRnNoUmF5Q2pfbmp2ZEMyY3FhYkF0NEo1bTdDX2hfN19lX1lfNURhNENCakZrQlJYZnc4YTJyY0IyQ3Z6REQyZFZWYnlQZ25TTHdZUUxzdkpyM3pwclRIVmdGakNrazhwcGlXeDVKYjJheUhReGM2NXdKUHNyTXdheEFKRG5QbWppS2ZmRFFsTXdReGhn?oc=5",
+      "source": "Tạp chí Thương trường",
+      "date": "2026-12-19T08:21:09+00:00",
+      "category": 1
+    },
+    {
+      "title": "Truy xuất nguồn gốc: Điều kiện nâng sức cạnh tranh nông sản Việt",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPNTJrMjF5MEpFTGY4NU9ySmFuQmZKOThaa0dCcFg2TWxvZFZsRDlYRXcyT2hNdjhsMFdMeGtuVXhJNndVNlFQYm01MEY3eTJ0cEhaUmVuQmFPTF9rZEhQNGUzYkJvVzJxblJkUVVxckxmWE5HSlRjZV9CUDYwZ05FTVh0MU9hQjRVZ2JUUzVleEZfMm9wZHhwMjItWnRTMFpGdDZTanlibXBJYnp3Nmc?oc=5",
+      "source": "baochinhphu.vn",
+      "date": "2026-12-19T06:30:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "Chuẩn hóa dữ liệu truy xuất, nâng sức cạnh tranh của nông sản Việt",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNTmRyWjZUM050b1ZUaXprTmJfbnc1Ri1rejZOR3BBMWR6NXZNZm5xUlN0WHZLcFBoREVhbDJkVjJBMF90WGdaRlEwVENnVmJMcjVPVTRGeUgwNl9XVWpGbFZiQWhBT3F2SkI0SXVqQ2VtdnJfTFVwRjZlSHNYT3k5dGNyeUdJV1NqTEFOWTZQVElmUXEweWpmZHRlSE9sQUVNNGp3ZDg3OEY?oc=5",
+      "source": "Báo Đại biểu Nhân dân",
+      "date": "2026-12-19T00:04:01+00:00",
+      "category": 1
+    },
+    {
+      "title": "Xuất khẩu nông sản tăng tốc, bài toán giá trị vẫn ở phía trước",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPZzlXbXU0Tk8xYU1aa0VyRy05czJ3M0thU3NCZ3FKdGlhRVFrcE1LYTRTTGZaS2hsMXpnM0JDWmE1TnhjWnBTNnZ0U1pUMWpWVE9HSkVLZmRoVnZlYlBLVERuQ0d4QThldFZkZnRHTlhMTzVYRmFKc2c0a3hKbmJsbFlGcWwyNHZkOWFJek94Qm5HQUx5S1RCOWpMNm5sczZHTGg5V205c1FGWmtC?oc=5",
+      "source": "Thuonghieucongluan.com.vn",
+      "date": "2026-12-18T23:13:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "Hoàn thiện truy xuất nguồn gốc nông sản để đáp ứng thị trường xuất khẩu",
+      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOa3FtTE9yREwzX3lrTTF1VUJ5aXByRTR6RmhNckpoLTEtRW5SRnZnZ19KaEFySW9uSktobEJhZENrWmRsRlZwYWdsM0Z2d25EY1BrZDE3SV93Z0xEQWl0X05fTWEycGRtQTZnTnpBelVTTEh3dlJONjRQRHRnaXR0QzRoOGVpNVNScHZLb2VIN2E2Y1k2QU1YWFJwWnJxYTRUd0trb2dZSTZtdU53?oc=5",
+      "source": "Laodong.vn",
+      "date": "2026-12-18T10:20:16+00:00",
+      "category": 1
+    },
+    {
+      "title": "Truy xuất nguồn gốc: Nâng cao sức cạnh tranh cho nông sản xuất khẩu",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOVU13a29wWGNzQWVsYklKTldWaUdvcXBJeU9ueVFPM3FJNVdFTnRuckgtYWpfbGtYNDRMc3pUVkxBRXV3Ri0zTVBOc0xlTjRCaER3NTA1d1VaaHE2SS02dlRTVVVzZ0I4SlNmLU82N0tzVi1aWjNwX2dGVF9JZ1loUmJxUmVWd2VOazFIODR5YllnV0YtVXRWX0dnYTRxZkh2aWdzQQ?oc=5",
+      "source": "Báo Nhân Dân điện tử",
+      "date": "2026-12-18T06:44:30+00:00",
+      "category": 1
+    },
+    {
+      "title": "Hút đơn hàng Tết từ Trung Quốc, ‘vua trái cây’ miền Tây giữ giá cao",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQeWU4MTRzRjBwb0lOcm5BTjk1eXJueHgzdHdrZmZDYmg0VTYwaUhneG1pODdkdFlEZzRSWkM1VjUtd0pKYk9IbEJoSmNsUDhONVk1WW82QVJnR2QtcC05MzZxU3oycDdMa0VBRHFBeXA0Sk1OSDZyQlpPYkFDTHFHenZldnVHellkeWk5UW9XY3J3a3FaMXBFUVE4ckk?oc=5",
+      "source": "Báo VietNamNet",
+      "date": "2026-12-18T06:10:00+00:00",
+      "category": 0
+    },
+    {
+      "title": "Siết truy xuất nguồn gốc để minh bạch thị trường nông sản",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNRUoteFVDQm5xYnl6U250cXJFdFRrbHNtX2RVZXZ4T3pUenRKSldhQzNkbUVCeWhVZWxFQTFFREVxMmJ2eVZYZW5NU1RhQ1Roc08tTWl0bXpYWXpJWEh2ZDFnd3BCYkFHMkxON19zMm81QTlGRXpqdnYtUlF2ZjMzU29hcl8zN3BhUmpJVFRPU2JHX2hTN2NCdDJYUDUya2dD?oc=5",
+      "source": "Laodong.vn",
+      "date": "2026-12-18T04:37:53+00:00",
+      "category": 1
+    },
+    {
+      "title": "Sầu riêng Việt Nam, Thái Lan đón thêm đối thủ tại Trung Quốc: Là ‘ông lớn' top đầu của Đông Nam Á, vừa thu hoạch 1,7 triệu tấn năm 2025",
+      "url": "https://news.google.com/rss/articles/CBMi_gFBVV95cUxQT2hsQ2xRUWd3QWdZRXN0WS1VTWZrU3dkMFVweDZmSjA1eTNzUV9vVzJwRWhBM2JJRmN0RDJuYWRYU1E0WmdaMEN2N1J6Q043N0NCeUtBcE9KOVJ5aG80TTF5STMzN182dGJjbEp3Y2xUSTk4YU00WUVvSDhSelExVnZ4R2t6N2o0N3RZNG1LWDRMbXhLU1E1eEx3SVpYZGhzNV9xVlVzblJJeXlLdU5aRnFZRzZNckw1eUNjN1FmUU1qRzJzcUh3UHdoRU4wUVB1U3A3QU0tRUZPMVJOeFVKWDZuT3FYdHR3ZUk2Uk9ZalhmY1I0Q2w5R0FTQ0JBdw?oc=5",
+      "source": "CafeF",
+      "date": "2026-12-16T07:30:00+00:00",
+      "category": 0
+    },
+    {
+      "title": "Thấy gì việc nông sản Mỹ vào Việt Nam?",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTFA0SDVXX1VIaFBVaTV4LVowVFVxUTV6OVVzNWEzaEtmVWRubUpzcFhKelZsRDRkbVBhQzZDczhOY1RfY25VMlVBM3k2M1hzUW1neW5jalh5d01LMENXWVcwUHVKV2I1M1kta0prZktJTXI2Ym01QVJsbjIyM0NGUk0?oc=5",
+      "source": "Báo Tiền Phong",
+      "date": "2026-12-16T03:17:02+00:00",
+      "category": 1
+    },
+    {
+      "title": "Rau quả hướng tới 12 tỷ USD, cà phê tìm hướng đột phá",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxObGdpTDlOc25EQ2RwcjZkUlE1RThDTUt4WTZrS0RxaWVjbjl4NV9ma0Y5aTRsOFdlTVlWT25rOGRqY1NHc0VEVG1UNDdrc3JCbFRjQi1Oa2FlY2d5NzF4SHZtaGdFVFYtcVpXNzhyOEVmRGh0NjFtQU1YVXE0RENIemliU3ZUeGpoVnFYNkF3TmpYWWNaNHpaVEVMcmw?oc=5",
+      "source": "Báo Nông nghiệp và Môi trường",
+      "date": "2026-12-15T23:56:07+00:00",
+      "category": 1
+    },
+    {
+      "title": "Nông sản Việt: Nâng tầm chuỗi giá trị, khẳng định vị thế trên bản đồ thế giới",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNQkRMb1hHMThYb1lCSFF2QTN5RGxLNmZmdThMNk16VjJETkVTVDZqTGRWZDhtX2d5WUNidWtySUdnZVRGWWlPU0w4X2taampybEtNcHBhSVdyVkp5cXFSTFVhNjdwWDRkbUtEX3B5dXFWV1Y1Z3dxR010TGVZT1JjLXlSZ2lYSGltMW9seXRDdlJNUWoxQ21rZTF6bkhnZUlRVERaX1BoampXbDRsTW1LZE9BMDFLaExUclE?oc=5",
+      "source": "Vietnam+ (VietnamPlus)",
+      "date": "2026-12-15T23:07:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "Đa dạng hóa thị trường, nâng giá trị xuất khẩu nông sản hữu cơ Việt Nam",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPa2p3YURxbklxZDdEamE1WXBCRzZtaEdBZlFCVFYxVHBXMEhFRDh6Q3Z3aDRmcW1xeGZ5SEI0dGlVTDhyODM2X3pCNTB4T2FlRUk4ZkFLVk1wY0RVaXVDRWczeFBoMXh6VVlmeXhGUDBnOWtxMHJ0Tldwdm9VWEl0NmtoSzN6S283dzZLR0JnMHpqZDYzeFJEZk50WEM1NFphcDR5a3RFdEQydw?oc=5",
+      "source": "Báo Nhân Dân điện tử",
+      "date": "2026-12-15T14:02:34+00:00",
+      "category": 1
+    },
+    {
+      "title": "Mở rộng thị trường xuất khẩu, nâng giá trị nông sản hữu cơ Việt Nam",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNQXlrbXRYRUVGZE1nT3A1N3lGVEd1Y29URmZkOXNnR2YyVEJnRzBHU3RNa3BmR3I2NW8wUTFKeGVZcU8tS1VidlA4dHZ0Z1R6b3pjVklLSEV3UW04LU9YanFydC1kSEpqcE1GTlVrYWJVTXFkamdJaFBpLVA0aDYzM1M2eDIwMlRHLTlFdGNQTzRLV2xka3NJdmRoUXVaUUxG?oc=5",
+      "source": "Báo Công Lý",
+      "date": "2026-12-15T12:48:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "Hội nghị giao ban xúc tiến thương mại tháng 12/2026: Hướng tới nâng cao giá trị và năng lực cạnh ...",
+      "url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxPSW9ITHBmZnhxdWo2RXlaOGNwbjVpb3dIWVRwWG00VjhMSG1LLWZaMHNTRUFDNGRQOGRmQ0c0OGxCMDFRZXF1SWl6Q1duYThKelAzdDVWcWFXblVWUmcxd0xFZF9ScW85amMzT3pUbFlMdjFLZ0EzY2FURVFadjRWaGNLSHVSQ3l3ZWtuSXc5dm9OUmU2SDFGbHpnWEFKdG1UNllUNFNXNHNsQko1RWNfaXhPSlo3RUNPSlNBWnlRV0hWbTAzY1B4Y0ZjOFlqTEJ4Q19LU0RINVNyVkVlcE91c0tBYXZSQXd1WWJISkZBN0xCM2FCRlpfX0JOVnhPeW1VQUMw?oc=5",
+      "source": "moit.gov.vn",
+      "date": "2026-12-15T08:27:11+00:00",
+      "category": 1
+    },
+    {
+      "title": "Xuất khẩu nông sản hữu cơ trước những 'luật chơi' mới",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNQ09UWjNHRlVqaVJ6Z2ZwakxrUGQ1emRHMWVtRlhjM20yYnhpRl8zS3c2VHgtVkF4d0RJQTdvRkRGcmZrdWxLSTMwaGhzcHVlanlNS0lKMlFUQXFtblR5UlA1Qmx5NGx6clJQQnV3dGRoQ3VDQk1kX0JnUlpmUGkyVHppdmdyQmVROVlzU2QxOWJCS2Q0Wl9JVVMwbUVqd1BSWTZkZ21mOGk0aU0?oc=5",
+      "source": "Hangthat.vn",
+      "date": "2026-12-15T07:43:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "Nâng sức cạnh tranh cho nông sản hữu cơ Việt Nam",
+      "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOWmZBZG52X1c4dWFuLUNpenhaWXNiWGw1Y3BQUWJaeGxWa1kyVjJOQVRMWTdPcUNzVVctbWZNdGpHQk1vLVpRTGM4Z1gxUm5mMzRQdUlSM01wY3dNc1lId1ZsZGk3Ym1jM3p5LUJJQWZFcUJVYlNsYlJteUstRW1RRDdmODZOQzI3RHJqcFBXaVQydw?oc=5",
+      "source": "BÁO SÀI GÒN GIẢI PHÓNG",
+      "date": "2026-12-15T04:51:11+00:00",
+      "category": 1
+    },
+    {
+      "title": "[Infographics] Khẳng định sức hút của trái sầu riêng Việt Nam",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNWFJqUjNxTm1hVmx1Ri1ra0J4YjdtMlZwWFFDckxrb1ZuUV9JVy1qQTZsbm9nMkY3X2pPMmhxSGpCQlhKMkgteUJ2ak00ME9Td3VhZjhYN2g4aXRySjVFMWVMenFuTHM2dUdpSjRnWDVKNm5RcGVkQnVNajNVU1ZEU0lfd3FsdXZubEVyU3prYjhyeC11STZIdGV6MA?oc=5",
+      "source": "Báo Nhân Dân điện tử",
+      "date": "2026-12-14T07:26:26+00:00",
+      "category": 0
+    }
+  ],
+  "en": [
+    {
+      "title": "Vietnamese businesses talk about competing on 'home turf' with American agricultural products.",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNdjNSNzY2c0poVk0tMzhFY1Q0RW44Z1JYb3dDSjIxbi1IYzc5TG9Fb1h6TkpsLU9zRS1qWnVQRm5lZEZGMEQ3Tm5wUEtGYV82cUNJZXBNVGVpX19JQTZaSGhzNVVTaXVxZVRxVlVfeVZVVV83Z0xiUXBvUGNpQUJIWXk1cFlVT2p1N2pOTWlwTUpEb2ptMHZiUThPWQ?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-20T08:24:09+00:00",
+      "category": 1
+    },
+    {
+      "title": "Establishing a \"digital cultural identity\" for agricultural products.",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE0zamZWc2g2UVRWc2hvVlhvTHFka1dub1RndVIyUTQwVFFTNDlFSGg5a3paNDhjMGwxOEFrQThoSXNVQmcybDM2RzZESE0xLTlnZjZMMnp4Xy10Zmx1djAzNThmWms1SEhvcW5JMGMyMFpROFZfdEpN?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-20T08:18:38+00:00",
+      "category": 1
+    },
+    {
+      "title": "American apples are getting cheaper; the 'king of fruits' in the Mekong Delta maintains high prices.",
+      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOZ2NEMEljVnJjLTRMRzZDU0N1UmRVaTNnSjBZNlI3VDVMVkJ0WFdvWjRMM3c5RTNRMXMxMUpPQWhwQkhRbk5BR2JnS3BUclg5WGt2V0JjbzllQUYzTDBRemduZmJ4WEY3M0pESVFvSWdLLUNIS3puZWV0c3NCOFZBUkZ4a2NnQQ?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-20T02:54:36+00:00",
+      "category": 0
+    },
+    {
+      "title": "Importing US agricultural products: What benefits will Vietnamese consumers receive from reduced tariffs?",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOWjdJVFNyUXN4N1RfUHlNc1RsUTZ5Y2xEbFAxd2xiM2YxbGxadTJRVnBYeDZ5SE9KbVU3MWRfbGw3TEQycHFvdUNsWmlEczFfTjlhaEdwVEFXQ1k2YW0wbmQwMjFOVkFJQ3NUYlNUU1c3T2JRMXNNUVdRYjFRdlA0enByOW5xeEU?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-19T10:58:37+00:00",
+      "category": 1
+    },
+    {
+      "title": "Bringing agricultural products to e-commerce market",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOY3Q3dURlbUtYQzcyeXplMDE1RFF5ODJPc2ZyZS12VTNoYlRjMW91TVBmZEtGVGlYT1B4dF9qLTlEV0pQeTM1Wk9mdjNjSnFFQjFGT1RhcEh0WE1qUVI4Qk9maDhsNHRRUld3NGhpaGEtb25TeFNyRFJCc0E3Q3dwTUJpWW1MNEJGbXBjQmlLUS1CTWdf?oc=5",
+      "source": "en.qdnd.vn",
+      "date": "2026-12-18T16:32:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "Only 12.55% of Vietnam's registered agricultural products have traceability data",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPMkgxNGZOcGJiMVY4bThuS1NXS3ZQbmFqODlRNHo0TUhFblJlRzdLU05PQmREZE9WaVZoNXFxTlVQQ1JERXpVM0l1OHo0MEJfTFRWbFg1VlFVQmpCTlE1UVI0SF9oRzlQWmRoY1NadU1MMWw0WlhDTzRILUh1TENrdlRoR3lxRUJ4OWx1WkctcHdENEtRTzNYMmJPLUJkeVJka1dubGtFOXVNak1EaFctam1kb1M2YmFpTmRyRjFaM2lQbGd1UnE0?oc=5",
+      "source": "FreshPlaza",
+      "date": "2026-12-18T13:39:05+00:00",
+      "category": 1
+    },
+    {
+      "title": "Identifying and verifying each shipment is crucial for agricultural products to maintain their market share.",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNU1d2LVpVLVloMEkzcG5mbEdDMGpmOXNwemZLU1NLSVpXTUU3OHh1Zm90WGhyU0gwYVBRLTJKZzJaVG02NUdEcnZPaVB4MFdZdnNsWmgwc1lXbWtDREpnZDFVWi1YUlF6V1pIYVF2b3I5cmhmaWlrT3FYUmVSTUVFZ3R1UDdlYjRCT1Y4ZlBfTzFHX2s?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-18T10:18:36+00:00",
+      "category": 1
+    },
+    {
+      "title": "Attracting Tet holiday orders from China, the \"king of fruits\" in the Mekong Delta maintains high prices.",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQUk9wVGZicEtoNTBVQnB6eDhzSzU0eXRJYnlHdDFZa0pjOUpVcVVLZEVjdzBDb2RpVzBmWGZZMkhJX3dhZ0tHVUJ5RzhoMVRUSWUtcks3Tzh5MmxEWnM2Sm11MUw3dTZHNk1zY2dyZG1qRmZSZUh0MnlNVXNuOTUxSmZaQ01yOXNTY0dhcExLbE9BckhY?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-18T07:14:51+00:00",
+      "category": 0
+    },
+    {
+      "title": "\"Digital Passport\" - A leverage for agricultural products to conquer export markets.",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPZVJrUHQtRXotSTM3YmNXZWdKTE45U1ZuZFlXUV9nZmJpU2x1TEJ5b25TcDdSemxONy1VblRMNWhzMlFBM1lDSHhNbFUxZEQ2NG9NajhhWGNrMFRPN3g1VHB3SWJtSWszNnRxZ2FaVURTWHlEVjdKNFFiMEZBZUFNa1B4RlRxUkkwaHBjeGFmRlRkTFhWR0NQVzNvTlpaTjllUkE?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-18T06:26:51+00:00",
+      "category": 1
+    },
+    {
+      "title": "Agricultural product traceability: Not just registration, but actual data is required.",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOQWxsQWFfcHpINU85VF9iMjhWZTdQWmQ0TW1rbmNncWlyWDdoNTNKY1RPaU5KTGcwbTgya1prd0Y4QnhkbDQzWG9zanJ3T3lpaWhhSlJOM3AtYjdfYzdUQThjeEU5MDUxMFNCOWxsanZCcDBERE9WbVg4cHFWUEF6R1RnelB2R21pZnBMcGdJTlZnalJxdlNFMUtWLUs?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-18T06:01:59+00:00",
+      "category": 1
+    },
+    {
+      "title": "Commodities 2026: Energy sector surges, precious metals plummet.",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOYlFsWmhZZnREZ05zY0k0OFJ3b0hKWnozdWVxZzQ5SnpJaVlLc0lTRDVHUjNucjVCSWt6TEVKTzc2cnkxcE5vOUJHNTNyNk4zZGZIYnUtbWdWRXQ0ZjNXY24zemZneWZpdEJ4OVdoRjNURl8xdnR5TTB0Rlk1N3FkcEo5N21BMUE?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-18T01:52:03+00:00",
+      "category": 1
+    },
+    {
+      "title": "Leveraging digital data to expand markets for Vietnamese agricultural products.",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNbWFMdTlkUTd1MWxBTExRcFkzMlJ1ZG5XczRfVS1YYXdFQmVfNFdWTXBXQUNJZFBiYnY3U1VVTzNsbGxHNkR6ZzZibW9XSUFuRlRUSGpaREQ1dGNkQ2tVV2NCRW53bU1zeHVxVThNV3lHenp6TkVCOW1oSVNHQkRDd2M3aHhLWDBEWHJpaTcxQQ?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-17T04:03:19+00:00",
+      "category": 1
+    },
+    {
+      "title": "Vietnam diversifies markets to boost value of organic agricultural exports",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOUkl3bGk4U1pjU1ZzUkgyVlE1ejI1WmZjcUU4N1VWMW5lRFVSOTFhbzVXeXBjeVRWRDE5dmx6OHhNeUtnb3NKRHpyYkdOa282NVFfUWxkOGdRUEpLSkpWNEJRYUhYNzNScHllbVdEejI5MzFsY2VnOU5nSmsyODlYMVVOMHlSWGR6MWNZMUNiQTNSVDRIUjNkNTRmdTJpaGNmbTRfRU9ILWRSOGVuU3JPcFVmTGdtdw?oc=5",
+      "source": "Vietnam+ (VietnamPlus)",
+      "date": "2026-12-16T16:24:12+00:00",
+      "category": 1
+    },
+    {
+      "title": "Representative Duong Khac Mai: The Law on Commodity Derivatives Transactions opens up a 'tool' for price insurance for agricultural products.",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQUGg2U01jSmNndGVfVjFJTjM5RV9qY3hvUTd3N0poX1NNLW5LUUh4eVRfRWw1M09uLUpDQTdpMnZ6TGFnTGNmN2psWEpUUWFnVmVzbkR2MExpdUxwbFE2d3d6Qzc3cm1JU2R2ZGlidFJETXk4dHV5V0dIRlNUaF9YdC10c0lGd0k3LW9MRHhZalI3TmlQZEpoYm1RTTdyRmlzZUdRQm1CTFphUHRXNkNvUEw3REZxRkdmSUNkSg?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-16T13:07:52+00:00",
+      "category": 1
+    },
+    {
+      "title": "Vietnam's Durian and Rice Surge Signals a Changing Balance of Power in Global Agricultural Trade",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1xQTZsUVF6SGREeE9FRHRUdVFuV09GSlpCeHdiaUtTVmNXSTIxZDBBbXNDanVocXVvaThicFlYLVF1QXR2X0xkLXNLVE5YSWt0aXpYSXNINHJMRWprUzkzcHQ4RjNybTBWaHdhNnp3?oc=5",
+      "source": "THE BETTER",
+      "date": "2026-12-16T10:53:52+00:00",
+      "category": 1
+    },
+    {
+      "title": "Cashew Prices Rise from Vietnam to US, 16 Dec 2026: EUR 7.30/kg FOB",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQbGZvZmE2OFB1c2haR3NySjhOMGhLNjFvRnliMmdQQmhMWHQ2cDNVS1lsZ0tXdGlLbldZNk9NdnhZOGVLVEFPQ1pjdXN2ZjgzSTZZWVJlQmxNM2l0OUI1Nm1QMTY4a3IybVVKS2tmQ3ZTakRoVUl6T2hNYkZXTWhfaTB3eFJYbm5sY2c5M0FUSjg3dVFr?oc=5",
+      "source": "CMB News",
+      "date": "2026-12-16T06:15:49+00:00",
+      "category": 1
+    },
+    {
+      "title": "Vietnamese agricultural products: Elevating the value chain, affirming their position on the world map.",
+      "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQUWtCZnBFRk55bUZaTk1BeDNBbmpkV184M1E0a0IzUmlZZ29KU1FtUU5URHE4bHdVb1JoUHhQbVhXcTNGYTk5bkR1bnJ3S1RQei1TY0Q5Tkg2SnA4MWRtYnVuRkJsNk5RTGw1YXBRdW5UQlZVTGk1R1cxVXhfRkpvcXQ5YkxhSDljcFVRRkdjQkNOVjFlOWlyajhMdTQyYW1hd3NF?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-16T02:59:27+00:00",
+      "category": 1
+    },
+    {
+      "title": "Indonesia Secures Fresh Durian Export Access to China’s $7.49 Billion Market",
+      "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTFB3dTZ1WUI5T1hyaWk0bl81cW93YTg5U0RVM0VIaEhwTFhZQ1YtNDc5aWZhQ2VCRlNpdzFIUk9vejlWVWdXLXNPS2poUFRBVTA2YjVjRldiZVR0aF8yaGdZeEZ1U2p2MDBjQ19TRG5FVjdTbVlFTW8w?oc=5",
+      "source": "Aktualita.co",
+      "date": "2026-12-15T14:52:23+00:00",
+      "category": 0
+    },
+    {
+      "title": "Identify the source of losses in order to increase the value of agricultural products.",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9oSXI3V0Z4Nk5fSWkxUlN4blhpVkdtd3dleEgtSGxSNmNfbzQtVGdjNEs3eU1nZWNWWHV2YUFKdEROUU1wVl9hTmNtNEpDaGFrdWVhcWZIMGxNNkE1QU1reWlXYThydVgxWWRRem9YZVN3LXI2aU8wbUhRLVU?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-15T14:33:21+00:00",
+      "category": 1
+    },
+    {
+      "title": "COFCO and CP advance responsible soy sourcing in Vietnam",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQOTV1ckdLUlB4V3htTy1UZzBmdVpjUW5qVDBXem1IQkpaVkxKNE1ES1pBZFRzQW95X2hRZ1VsOTd0LUNQWV8wVFRocG85TExOQ212UXdYYmtTVFJPeVdCdmdLRHFhMjk5OEg1dVJEa21UUldPVTR0eUdHVjN4QnBtcEtvanAzY3ktNVEtbzJYT3h1ejdsOVFVYW9ZZXhPV00ybHJWbmEyVkN3dw?oc=5",
+      "source": "Aquafeed.com",
+      "date": "2026-12-15T12:07:41+00:00",
+      "category": 1
+    },
+    {
+      "title": "Dak Lak elevates the value of its durian industry.",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1TTWxydGZUMVphVGxlc1hYRWJaSGVxcmVRR2tUZlowc184TE1TVTdSTXYyQUhObTVzMjZoMXFJU21lVE82WEViYXFYYnFtdG5mTU1wckFZYmRUaXdWTjNvYktwYnpMQjcxakVtNGE4bDVhQW9TNDZCcHN5SQ?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-15T08:49:52+00:00",
+      "category": 0
+    },
+    {
+      "title": "A stronger foothold for Vietnamese agricultural products in the US market",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOVllIa1BGY2Z1eDFDc0xkQU5WRnd1bFlTdGI2aVlvODIyN3FzSXhyVHlKY2d2ZWNmQlQzSGNTVV84Vm9VM1hJTENManh4UVNNbFpWcS1mRHFaUWp1c2Vfd1hPTlZSMHlvX1JwcWJNZ1dnUzhMbV9JNUVCbmxEZ01vX1dsVnY1UzJ0NWd4dHJhZ25UOGhFeE9vQzctVmNsbEpBZmgxSXlCMlBJZmt0alFNSw?oc=5",
+      "source": "Nhan Dan Online",
+      "date": "2026-12-15T03:19:10+00:00",
+      "category": 1
+    },
+    {
+      "title": "Bringing Dak Lak's agricultural products to international distribution channels.",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNQ25PMHRBZkJnYjBUT3NOVUk5TnMxeUFmSDZjNVBZelk1WEIwVEV3UGJUZ2NGa1lZU1VnaFMxQjBXeHBFN0Z5ZWc2X1d4M2RoMDdFcmFDZkc2Um5MSV9qM0RuZDg1dXNmQ1lzTUJ6NGZ4SnRjNmxtUWxjb2FHMWJFNkM1R0hadWJRZzZvWg?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-14T15:14:40+00:00",
+      "category": 0
+    },
+    {
+      "title": "Vietnam and India Emerge as Key Markets for U.S. Agriculture Ahead of the G20",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQZXN5MUFjN08ta2R5MnMtcjVSMUZIeGpleWhEaTJ1bllmb1RGSkpkUTE1UmlvSDRFaXhZNTZ2dWJOY01idnp4U1Z1aldWejlsUmdWdVRnaXRXVjl3REthQlA4VVZnczJTelp5aVEyNTVjenFDc2tTLXRaZ25PMi1HeFZiYw?oc=5",
+      "source": "AgroLatam",
+      "date": "2026-12-13T21:16:57+00:00",
+      "category": 1
+    }
+  ],
+  "zh-cn": [
+    {
+      "title": "越南企业谈到在“本土”与美国农产品展开竞争。",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNYVQxTTFaNjc4SmhYZkY0YVh0TUFGYlc3VldCbURIZUczcUpLbVA4LUhVRm90NjNuMUw3UTFxbkIyekxOSkhyYkw4LVhZdDZYSkpGYmVNanY1c1hBSV8wbWFyV2pxbmVqdWpQSG1aRGdCVmc0MEprY2JTaEkyUFFWSW8teFBwY05BMU1oOTF1TzlGQkp4WGU5d01hcC1Yc00?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-20T13:15:35+00:00",
+      "category": 1
+    },
+    {
+      "title": "为农产品建立“数字文化身份”。",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9IbzZxZW81blFJdHFqZHNPTXFOcklQd1ZVTGdLRVNXSl93QXRGMHFGRW9OOUVmcjZwQWZjTFJmYkFjSTFlbTdVRkxWbVRVbi1HaXRvOE5IQzUxdlVZQlFtUWE0bEd1b3VsUGtBMEZWQXp0VkQydFdXS0JmYw?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-20T08:44:21+00:00",
+      "category": 1
+    },
+    {
+      "title": "全球媒体聚焦｜全球农产品出口商青睐中国大市场",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE0zTzh0VUdXZlVmaHR0cl9PZlJaX3lqOFhac2x1OF8xVDZoWk4wVGlnMkc5ZlpCQ2RQWVl3TXhqc2ZYcHI2QUtTV1YzNkZfaFhFYU5NendLazk2dVZDUThXMVF5a0pVT0ZYQW90LWZJM05kUG1KRTdDZTRMck9WVDQ?oc=5",
+      "source": "新浪新闻_手机新浪网",
+      "date": "2026-12-20T08:28:27+00:00",
+      "category": 1
+    },
+    {
+      "title": "全球农产品出口商青睐中国大市场 共享开放红利",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5Nejh3WWJORWg5SmdnbzZfWlpBdGhxbklfTWVYTHYxWERKMEZNMXRxOTdFNk5MM3FKUTczOTRrakpZN1JwUGN3Mnl6dDNRbzduaE50b1BSNWhuRnFyVUFJV0I5UlFnU0M1bW1MR25Ec2o?oc=5",
+      "source": "中华网",
+      "date": "2026-12-20T07:17:25+00:00",
+      "category": 1
+    },
+    {
+      "title": "规范可追溯性数据能够提升越南农产品的竞争力。",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxQS3lkdjVyaGk0b0VRb29KZzNTM0ZXcjRZZ1Zab1FyY0tzM2Q1RGJvNVpQd1hjM056dHBWMWsxMGx5RFdVbHRzZmRVY3U5T1c2TDk1aUZ3OW91cFRQM1N1RXp2RVQ5eG9fTWVQOWhDd01xeWZJa3Q2bWhxaWF5eU41dE1QUURuY0VrLXM2djZLcjgwbFdKYWV1eFlR?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-20T07:16:21+00:00",
+      "category": 1
+    },
+    {
+      "title": "老挝、缅甸、柬埔寨、越南企业如何走进中国市场",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE53MDAyRy1Wd1duOExWR2d4aExZUlMzejFRUzVLSGZNdFZSMllHZVlGZXNBc0Z5clNvZmZLMG5za19TMktHZFBjb0NqdTY1b1dOSktlUUNQcw?oc=5",
+      "source": "柬华日报",
+      "date": "2026-12-19T03:09:43+00:00",
+      "category": 1
+    },
+    {
+      "title": "促进越南和韩国之间的经济合作，扩大两国贸易。",
+      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNY2YzTzN1d1B2U3JrU2xreG9Kb05TeF81WVV1WE1tUWM3bnJ0N29FcE5RSUNKLWtGNjVtNDlDZHNHcUhEd3p4eUNwaDE0SjNmamcxWVJ1eGJYNURlVEtRWUlNNnpzQnFmVkY0T3JEeHdJbXBrU1lKNnFnQ1hLbmRzVTR1ak5zZ09XUmdPcGZtSDJRSFpGRUE?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-18T14:33:13+00:00",
+      "category": 1
+    },
+    {
+      "title": "瞄准APEC 2027 澳门工商界积极拓展越南市场",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1WQzYtUmQ2S3puUWZsdWpZUjIzQVppM2FEWkNzNGhiMkdZdk1QejB0MllKaFBldUhBa0h0ZEV5cUp3S2xkME1qbkxkTmN3dTh5ODcxQzRGM0VNOExP?oc=5",
+      "source": "Vietnam+ (VietnamPlus)",
+      "date": "2026-12-18T04:26:04+00:00",
+      "category": 1
+    },
+    {
+      "title": "利用数字数据拓展越南农产品市场。",
+      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOUktZY091X051dUV0SFpWZ1ZhMUpXNHpLd0Q3OENCQS1MX3lEc0NVamk4QmxucFNuMTNpWFB6eXBSLThYRkxWbnBSWmZ3dEVuOTRQemRzUm5UNjhtTmw5ZDhmdXpNVXBqTXBISEc4TUZ0T2NBckZ5Z2J3MFVVaXQ4T2ZDR2VhMmRnUnR6WVNSWEV1SkE?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-17T07:58:54+00:00",
+      "category": 1
+    },
+    {
+      "title": "推动数字化绿色化协同转型发展助力农产品拓展市场",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE85WGYtQWh0ekM3UGMtTGFNN3p3YXdPRlJCeFp0RkdPRWVEWXA1YWZUQ3FyTGlHczJWaGx1dHNYcHRMRjlxdEZJVXNvdXF5aWpLYWNtdWJRUHRZaXdP?oc=5",
+      "source": "Vietnam+ (VietnamPlus)",
+      "date": "2026-12-17T02:40:17+00:00",
+      "category": 1
+    },
+    {
+      "title": "越南蔬果对华出口取得令人瞩目的成绩",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE44RmV3TVJJcGpwTGRtVXJSUHdmNFlzMFJZVDQ3V2RNRTNsTTJZbDA0QkFrcUN5NjZMV3FsU25JQUJ0M3NFUHNXYTJFQzdhR2hRRFo2ZGZZS2lSUUZN?oc=5",
+      "source": "Vietnam+ (VietnamPlus)",
+      "date": "2026-12-16T14:37:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "出口企业对越美贸易协定寄予厚望。",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOWFNvUHNXVFdURU1QSWRoLWpEb3lzVHgwTFdxYVcxSDFtc2Q3MWg5ZGk2emYyNUt1djJVUTd2RkVVbWZUdDJjOTJQNlFxQWJLc0ZIVmVoOThkNlNLOThDb25TVVozdzJwS3ZlSVVCNjJRNGkyZV9Ccmg3eFFDZm9vUHdnTUZLM1p5MkdSSE1JRmhIQXY2S2Z0bHY4Zm8?oc=5",
+      "source": "Vietnam.vn",
+      "date": "2026-12-16T06:50:32+00:00",
+      "category": 0
+    },
+    {
+      "title": "越南年货礼品市场提前升温",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE81SnJKUmdUM21ESWJVWmswZWxOSlNiX0V1V29BcW42MlhCbGlUczlGcjQ5ZDVwbFRndWhKc0FZUUpyb05JSHI5MWdlN2RfOHJ1dTFZRE1CSWdyQ2dU?oc=5",
+      "source": "Vietnam+ (VietnamPlus)",
+      "date": "2026-12-11T10:33:01+00:00",
+      "category": 1
+    },
+    {
+      "title": "巩固越南农产品在美国市场的地位- 中文页面- 中文页面",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNQlk0a25yQWNualJPNjJmaVg2NDdxVE9SaDNUUlozZzAybTlNeTY1XzlMX3lxMHRGWjlnRHo1WnBMdzJsdTFYb05kX1VIcWhhektpcGFJVmpkb3d4a0I5N0lEN0F6MDFnMHlvSERVZm04WjdZN0V1Qk9sUF9UeVBGSXZQYVJuZmpMNDZ2bXlKOFpod05zOHhzNnhjRUtfNXBr?oc=5",
+      "source": "Baolangson.vn",
+      "date": "2026-12-11T01:24:27+00:00",
+      "category": 1
+    },
+    {
+      "title": "哈萨克斯坦愿扩大对越南农产品出口 双方力争将双边贸易额提升至20亿美元",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE40VTN3RW1TN3FNcTFxckxyaHF3WkZfVTBBcnQySkR5NmhhZWNGOUJOXzNRUlRZUXNIUHROTWdtNEVXbWNYRHZqV25weHVYZWd5N2w2N2s1VzlKT202STJfNzV2ZzhBcEpmdVHSAWhBVV95cUxQRVRTMVNfOUgzNkxXU3F6a2pSWG9PYmprSFNSaFN6cHVSU2VhdG41MjNpTVUwRkh4UEFBVzAzb1NxelFPdlkzemZjVW5XclZtdjdpV21kNXhXanJYLW5MWlg0VXFhY2trag?oc=5",
+      "source": "哈通社",
+      "date": "2026-12-09T08:05:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "越南榴莲、大米跃居领先地位",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1sWlBHZ0haaFpsYnZqTUVzX3lTM2pkcUhVU2lENU9nTGM1bVdQVzVWNXljOXVxRmNFOG1yNjJ2QWVBQXBtZmFlWnlhX0FTYW8xZzdUOXJ0cF9UZ0hJ?oc=5",
+      "source": "Vietnam+ (VietnamPlus)",
+      "date": "2026-12-09T08:00:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "随着检疫规定收紧，越南新鲜农产品出口额达到93.2亿美元",
+      "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNOWQtS2cyWjdMWXgzY1pPWVJHMHNtb2R0ajVQcmxtQVFZbi0ySjU2Smp5dThHYXZtX29Ec0ZFVU1ETXc1anBJMUcxNWpIT1hLb3BGSWNIbHMyaUltRzFlQWVWYnVqWUFQNGNyWHRBMXBmVlRFSTdTbnhocFZpNWs3bHk5ck1qaHBGM21lMkxDX1hsa0xoZ0ZKVkc2MTFsenFVeWRRcGJKX1AtdUx5M3F3bFpnREZ5YURrYWVWVXVDS01OcURFeWdQbXNxbGhGb3pTQ2lneE9OUlY?oc=5",
+      "source": "全球果蔬网",
+      "date": "2026-12-08T08:00:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "货架被“占领”！中国水果横扫越南市场，价格砍半，果农压力陡增",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9rZ0ptMWI2dzdVTmdYT09YeVBiNWlINkZ3VmJPMGJybVgzWTdHZnZ5S0xjZFM0SzM5a25BNi1nTDVUZGZGVUd6NE83US1Gd1BUeWF0cmV3?oc=5",
+      "source": "news.qq.com",
+      "date": "2026-12-07T09:10:04+00:00",
+      "category": 1
+    },
+    {
+      "title": "糖心苹果跨山出海 花椒油香飘东南亚 雅安擦亮县域品牌“名片”丨市州观察",
+      "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTFBoQkw0RFY1RFc4TWFjUFFFTE52MHpFZmNiN1dQT2ZCTkpFUzc1OXJQbS1pRnZFYWc1ekI0aVdYbHE0QlJDSHV1TVR3R2VRX05UNnE3eDR3XzVCdlRZdjBkU0gzSQ?oc=5",
+      "source": "四川新闻",
+      "date": "2026-12-07T08:00:00+00:00",
+      "category": 1
+    },
+    {
+      "title": "越南地域特色借助“一乡一品”产品走向欧洲市场",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9iR01Zcm5vSTlzUXNwNHZ1OHZqdzhheGlVOXdIVnVpZkdnV0VjaXFoRmcwV2UtVlh5Mi16dXhNZURVUGVTSzJDRnUyZ05LaWthUlo0ekJmeXU2bEMt?oc=5",
+      "source": "Vietnam+ (VietnamPlus)",
+      "date": "2026-12-07T08:00:00+00:00",
+      "category": 1
+    }
+  ]
+}
