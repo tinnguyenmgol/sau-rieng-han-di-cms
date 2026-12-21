@@ -1,0 +1,7 @@
+---
+import News from '../../components/MarketNews.astro';
+export function getStaticPaths(){return ['vi','en','zh-cn'].map(lang=>({params:{lang}}))}
+const lang=Astro.params.lang!;
+const title={vi:'Tin tức & Thị trường',en:'News & Markets','zh-cn':'新闻与市场'}[lang];
+---
+<!doctype html><html lang={lang}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{title} | Hân Di</title><link rel="stylesheet" href="/style.css"/><link rel="icon" href="/assets/favicon.png"/>{Astro.site && <><link rel="canonical" href={new URL('/'+lang+'/news/',Astro.site).href}/>{['vi','en','zh-cn'].map(l=><link rel="alternate" hreflang={l} href={new URL('/'+l+'/news/',Astro.site).href}/>)}</>}</head><body><div class="wrap"><a href={'/'+lang+'/'}>HÂN DI ←</a> · <a href="/vi/news/">VI</a> · <a href="/en/news/">EN</a> · <a href="/zh-cn/news/">中文</a></div><main><News lang={lang}/></main></body></html>

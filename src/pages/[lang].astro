@@ -1,4 +1,5 @@
 ---
+import News from '../components/MarketNews.astro';
 import data from '../data.json';
 import vi from '../vi.html?raw';
 import en from '../en.html?raw';
@@ -9,4 +10,4 @@ const t=data[lang];
 const body={vi,en,'zh-cn':zh}[lang];
 const site=Astro.site;
 ---
-<!doctype html><html lang={lang}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{t[0]} | Hân Di</title><meta name="description" content={t[2]}/><link rel="icon" href="/assets/favicon.png"/><link rel="stylesheet" href="/style.css"/>{site && <><link rel="canonical" href={new URL(`/${lang}/`,site).href}/>{Object.keys(data).map(l=><link rel="alternate" hreflang={l} href={new URL(`/${l}/`,site).href}/>)}<link rel="alternate" hreflang="x-default" href={new URL('/vi/',site).href}/></>}</head><body><Fragment set:html={body}/></body></html>
+<!doctype html><html lang={lang}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{t[0]} | Hân Di</title><meta name="description" content={t[2]}/><link rel="icon" href="/assets/favicon.png"/><link rel="stylesheet" href="/style.css"/>{site && <><link rel="canonical" href={new URL(`/${lang}/`,site).href}/>{Object.keys(data).map(l=><link rel="alternate" hreflang={l} href={new URL(`/${l}/`,site).href}/>)}<link rel="alternate" hreflang="x-default" href={new URL('/vi/',site).href}/></>}</head><body><Fragment set:html={body.split("</main>")[0].replace("<main>","")}/><News lang={lang} limit={6}/><Fragment set:html={body.split("</main>")[1]}/></body></html>

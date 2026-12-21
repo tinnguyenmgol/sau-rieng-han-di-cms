@@ -1,0 +1,9 @@
+---
+import news from '../news.json';
+const {lang,limit=24}=Astro.props;
+const labels={vi:['Tin tức & Thị trường','Sầu riêng','Nông sản','Đọc nguồn gốc','Chưa có bản tin cập nhật.','Xem tất cả tin tức','Tin tổng hợp từ nguồn bên ngoài; không phải báo giá Hân Di.'],en:['News & Markets','Durian','Agriculture','Read original','No news updates yet.','All news','External news headlines; not Hân Di price quotations.'],'zh-cn':['新闻与市场','榴莲','农产品','阅读原文','暂无新闻更新。','查看全部新闻','外部新闻资讯，并非 Hân Di 报价。']};
+const l=labels[lang as keyof typeof labels];
+const items=(news[lang as keyof typeof news] || []).slice(0,limit);
+---
+<section class="white market-news" id="news"><div class="wrap"><div class="eyebrow">MARKET INSIGHTS</div><h2>{l[0]}</h2><p>{l[6]}</p><div class="news-grid">{items.map((item:any)=><article><div class="eyebrow">{l[item.category+1]}</div><small>{item.source} · <time datetime={item.date}>{new Date(item.date).toLocaleDateString(lang,{timeZone:'Asia/Ho_Chi_Minh'})}</time></small><h3><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a></h3><a href={item.url} target="_blank" rel="noopener noreferrer">{l[3]} →</a></article>)}</div>{!items.length && <p>{l[4]}</p>}{limit<24 && <a href={'/'+lang+'/news/'}>{l[5]} →</a>}</div></section>
+<style>.news-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin:24px 0}.news-grid article{border:1px solid #ddd8ca;padding:24px;background:#faf8f2}.news-grid h3{font-size:1.2rem;line-height:1.45;margin:12px 0}.news-grid a{color:#17452e}.news-grid small{color:#666}</style>
