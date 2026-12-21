@@ -9,5 +9,13 @@ const lang=Astro.params.lang as keyof typeof data;
 const t=data[lang];
 const body={vi,en,'zh-cn':zh}[lang];
 const site=Astro.site;
+const newsLabel={vi:'Tin tức',en:'News','zh-cn':'新闻'}[lang];
+const [header,rest]=body.split('<main>');
+const [main,footer]=rest.split('</main>');
+const marker='<section class="contact"';
+const at=main.indexOf(marker);
+const before=at>=0?main.slice(0,at):main;
+const after=at>=0?main.slice(at):'';
+const nav=header.replace('<div class="langs">','<a href="/'+lang+'/news/">'+newsLabel+'</a><div class="langs">');
 ---
-<!doctype html><html lang={lang}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{t[0]} | Hân Di</title><meta name="description" content={t[2]}/><link rel="icon" href="/assets/favicon.png"/><link rel="stylesheet" href="/style.css"/>{site && <><link rel="canonical" href={new URL(`/${lang}/`,site).href}/>{Object.keys(data).map(l=><link rel="alternate" hreflang={l} href={new URL(`/${l}/`,site).href}/>)}<link rel="alternate" hreflang="x-default" href={new URL('/vi/',site).href}/></>}</head><body><Fragment set:html={body.split("</main>")[0].replace("<main>","")}/><News lang={lang} limit={6}/><Fragment set:html={body.split("</main>")[1]}/></body></html>
+<!doctype html><html lang={lang}><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>{t[0]} | Hân Di</title><meta name="description" content={t[2]}/><link rel="icon" href="/assets/favicon.png"/><link rel="stylesheet" href="/style.css"/>{site && <><link rel="canonical" href={new URL(`/${lang}/`,site).href}/>{Object.keys(data).map(l=><link rel="alternate" hreflang={l} href={new URL(`/${l}/`,site).href}/>)}<link rel="alternate" hreflang="x-default" href={new URL('/vi/',site).href}/></>}</head><body><Fragment set:html={nav}/><main><Fragment set:html={before}/><News lang={lang} limit={6}/><Fragment set:html={after}/></main><Fragment set:html={footer}/></body></html>
