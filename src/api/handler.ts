@@ -5,6 +5,7 @@ import { authService, publicUser, SESSION_MAX, type ClientInfo, type Session } f
 import { backupService } from '../services/backup.ts';
 import { contentService } from '../services/content.ts';
 import { BUILTIN, MAX_UPLOAD, mediaService } from '../services/media.ts';
+import { langState, languageService, syncLanguages } from '../services/languages.ts';
 import { newsService } from '../services/news.ts';
 import { runScheduled } from '../services/cron.ts';
 import { isSeeded, migrate, pendingMigrations } from '../services/system.ts';
@@ -43,6 +44,7 @@ const page = (c: Ctx) => Math.max(0, Math.min(10000, Number(c.url.searchParams.g
 const q = (c: Ctx, k: string) => (c.url.searchParams.get(k) ?? '').slice(0, 200);
 const ver = (c: Ctx) => { if (typeof c.body.version !== 'number') throw new AppError(400, 'Thiếu số phiên bản.'); return c.body.version; };
 const stamp = (c: Ctx) => c.deps.now().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+const mode = (v: unknown): 'all' | 'missing' => (v === 'all' ? 'all' : 'missing');
 const ID = '([\\w-]{1,64})';
 const re = (s: string) => new RegExp(`^/api/admin/${s}$`);
 
@@ -51,7 +53,7 @@ export const ROUTES: Route[] = [
     if (!c.deps.db) return { ready: false, reason: 'no_database', preview: c.deps.config.isPreviewDeployment };
     const setup = (await usersRepo(c.deps.db).count().catch((e) => { if (/no such table/i.test(String(e))) return 0; throw e; })) === 0;
     const s = setup ? null : await authService(c.deps).authenticate(readSessionToken(c.req, secure(c)));
-    return { ready: true, needsSetup: setup, user: s ? publicUser(s.user) : null, csrf: s?.row.csrf_token, mediaBaseUrl: c.deps.config.mediaBaseUrl, preview: c.deps.config.isPreviewDeployment };
+    return { ready: true, needsSetup: setup, user: s ? publicUser(s.user) : null, csrf: s?.row.csrf_token, mediaBaseUrl: c.deps.config.mediaBaseUrl, languages: s ? langState() : [], preview: c.deps.config.isPreviewDeployment };
   } },
   { method: 'POST', path: re('setup'), access: 'public', run: async (c) => opened(c, await auth(c).setup(c.body, c.client)) },
   { method: 'POST', path: re('login'), access: 'public', run: async (c) => opened(c, await auth(c).login(c.body, c.client)) },
@@ -125,6 +127,17 @@ export const ROUTES: Route[] = [
   { method: 'PUT', path: re(`news/sources/${ID}`), access: 'admin', run: (c) => news(c).saveSource(c.params[0]!, c.body, c.session.actor) },
   { method: 'DELETE', path: re(`news/sources/${ID}`), access: 'admin', run: async (c) => { await news(c).deleteSource(c.params[0]!, c.session.actor); return { ok: true }; } },
 
+  { method: 'GET', path: re('languages'), access: 'viewer', run: (c) => languageService(c.deps).get() },
+  { method: 'POST', path: re('languages'), access: 'admin', run: (c) => languageService(c.deps).add(c.body.code, c.session.actor) },
+  { method: 'POST', path: re('languages/reorder'), access: 'admin', run: (c) => languageService(c.deps).reorder(c.body.codes, c.session.actor) },
+  { method: 'PUT', path: re(`languages/${ID}`), access: 'admin', run: (c) => languageService(c.deps).setLive(c.params[0]!, c.body.live === true, c.session.actor) },
+  { method: 'DELETE', path: re(`languages/${ID}`), access: 'admin', run: (c) => languageService(c.deps).remove(c.params[0]!, c.session.actor) },
+  { method: 'GET', path: re(`languages/${ID}/plan`), access: 'admin', run: (c) => languageService(c.deps).plan(c.params[0]!, mode(q(c, 'mode'))) },
+  { method: 'GET', path: re(`languages/${ID}/ui`), access: 'admin', run: (c) => languageService(c.deps).getUi(c.params[0]!) },
+  { method: 'PUT', path: re(`languages/${ID}/ui`), access: 'admin', run: (c) => languageService(c.deps).saveUi(c.params[0]!, c.body.values, c.session.actor) },
+  { method: 'POST', path: re(`languages/${ID}/ui/translate`), access: 'admin', run: async (c) => { await auth(c).limit(`ai-tr:${c.session.actor.id}`, 400, 10); return languageService(c.deps).translateUi(c.params[0]!, mode(c.body.mode), c.session.actor); } },
+  { method: 'POST', path: re('ai/translate'), access: 'editor', run: async (c) => { await auth(c).limit(`ai-tr:${c.session.actor.id}`, 400, 10); return languageService(c.deps).translateEntry(String(c.body.id), String(c.body.lang), mode(c.body.mode), c.body.publish === true, c.session.actor); } },
+
   { method: 'GET', path: re('users'), access: 'admin', run: (c) => auth(c).listUsers() },
   { method: 'POST', path: re('users'), access: 'admin', run: (c) => auth(c).createUser(c.body, c.session.actor) },
   { method: 'PUT', path: re(`users/${ID}`), access: 'admin', run: (c) => auth(c).updateUser(c.params[0]!, c.body, c.session.actor) },
@@ -195,6 +208,7 @@ export async function handleApi(req: Request, deps: AppDeps, client: ClientInfo)
         ctx.body = body as Record<string, unknown>;
       }
     }
+    await syncLanguages(deps.db);
     const out = await route.run(ctx);
     return out instanceof Response ? out : json(out ?? { ok: true });
   } catch (e) {

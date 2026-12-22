@@ -1,4 +1,5 @@
-import { AppError, isLang, type Actor, type AppDeps, type Lang, type NewsSnapshotItem } from '../core/types.ts';
+import { AppError, isLang, type Actor, type AppDeps, type NewsSnapshotItem } from '../core/types.ts';
+import { langInfo } from '../core/languages.ts';
 import { newId, sha256Hex } from '../core/util.ts';
 import { newsRepo, type NewsRow, type SourceRow } from '../repositories/news.ts';
 import { auditRepo, metaRepo } from '../repositories/misc.ts';
@@ -30,7 +31,6 @@ export function parseRss(xml: string, now: Date): Omit<NewsSnapshotItem, 'catego
   return out;
 }
 
-const GOOGLE: Record<Lang, [string, string, string]> = { vi: ['vi', 'VN', 'VN:vi'], en: ['en-US', 'US', 'US:en'], 'zh-cn': ['zh-CN', 'CN', 'CN:zh-Hans'] };
 
 /** Chặn SSRF: chỉ https, tên miền công khai, không phải địa chỉ IP hay tên nội bộ. */
 export function assertPublicUrl(raw: string): string {
@@ -87,7 +87,7 @@ export function newsService(deps: AppDeps) {
       const report: { id: string; name: string; ok: boolean; message: string }[] = [];
       for (const s of (await repo.sources()).filter((x) => (onlyId ? x.id === onlyId : x.enabled))) {
         try {
-          const [hl, gl, ceid] = GOOGLE[s.lang as Lang] ?? GOOGLE.vi;
+          const [hl, gl, ceid] = langInfo(s.lang).news;
           const url = s.type === 'google' ? `https://news.google.com/rss/search?${new URLSearchParams({ q: `${s.query} when:14d`, hl, gl, ceid })}` : s.query;
           const items = parseRss(await download(url), deps.now()).filter((i) => s.type !== 'google' || i.url.startsWith('https://news.google.com/'));
           await db.batch((await rows(items.map((i) => ({ ...i, category: s.category })), s.lang, s.auto_publish ? 'published' : 'pending', s.id)).map(repo.insertStmt));

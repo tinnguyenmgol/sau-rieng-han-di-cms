@@ -1,16 +1,16 @@
 ---
 import { getDeps } from '#platform';
-import { isLang, LANGS } from '../../core/types.ts';
+import { isVisibleLang, PUBLIC_LANGS } from '../../core/languages.ts';
 import { siteService } from '../../services/site.ts';
 import Site from '../../layouts/Site.astro';
 import News from '../../components/MarketNews.astro';
 import ContactBlock from '../../components/ContactBlock.astro';
 import Cards from '../../components/Cards.astro';
-import { altOf, images, items, str, ui } from '../../i18n/ui.ts';
+import { altOf, hreflang, images, items, str, ui } from '../../i18n/ui.ts';
 import Icon from '../../components/Icon.astro';
 
 const { lang } = Astro.params;
-if (!isLang(lang)) return new Response(null, { status: 404 });
+if (!isVisibleLang(lang, Astro.locals.preview)) return new Response(null, { status: 404 });
 const site = await siteService(getDeps()).load(lang, Astro.locals.preview, Astro.locals.themePreview);
 const { home, services, products, img, settings } = site;
 const h = home.v, t = ui(lang);
@@ -23,7 +23,7 @@ const order = ['about', 'services', 'process', 'products', 'quality', 'partners'
 const no = (k: string) => String(order.indexOf(k) + 1).padStart(2, '0');
 const eyebrow = (k: string) => (h[`${k}_eyebrow`] ? `${no(k)} / ${h[`${k}_eyebrow`]}` : '');
 const title = str(h.metaTitle) || str(h.hero_title);
-const alternates = Object.fromEntries(LANGS.map((l) => [l, `/${l}/`]));
+const alternates = Object.fromEntries(PUBLIC_LANGS.map((l) => [l, `/${l}/`]));
 const heroImg = img(h.hero_image);
 // Giao diện A/B/C: banner đổi ảnh, dải số liệu, biểu tượng, phóng to ảnh. Cổ điển giữ nguyên.
 const fancy = site.theme.id !== 'classic';
@@ -31,14 +31,14 @@ const fancy = site.theme.id !== 'classic';
 const pool = [h.hero_image, ...images(h.gallery_images).map((i) => i.src)].filter((x, i, a) => x && a.indexOf(x) === i).map((x) => img(x));
 const slides = !fancy ? [] : site.theme.motion ? pool.slice(0, 3) : pool.slice(0, 1);
 if (slides.length === 2) slides.push(slides[0]!);
-const num = (v: unknown) => (typeof v === 'number' && v > 0 ? new Intl.NumberFormat(lang === 'zh-cn' ? 'zh-CN' : lang).format(v) : '');
+const num = (v: unknown) => (typeof v === 'number' && v > 0 ? new Intl.NumberFormat(hreflang(lang)).format(v) : '');
 const stats = fancy ? [
   { v: num(settings.statFarms), unit: '+', k: t('statFarms') }, { v: num(settings.statTons), unit: ` ${t('tons')}`, k: t('statTons') },
   { v: num(settings.statYears), unit: ` ${t('years')}`, k: t('statYears') },
 ].filter((x) => x.v) : [];
 if (stats.length && services.length) stats.push({ v: String(services.length), unit: '', k: t('statServices') });
 const stepIcons = ['leaf', 'knife', 'snow', 'truck'], partnerIcons = ['home', 'shield', 'snow', 'bag'];
-const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Hân Di', url: `${getDeps().config.siteUrl || Astro.url.origin}/${lang}/`, inLanguage: lang }];
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Hân Di', url: `${getDeps().config.siteUrl || Astro.url.origin}/${lang}/`, inLanguage: hreflang(lang) }];
 ---
 <Site {site} {title} description={str(h.metaDescription) || str(h.hero_text)} path={`/${lang}/`} {alternates} canonical={str(h.canonical)} image={h.ogImage || h.hero_image} noindex={h.noindex === true} preload={h.hero_show ? heroImg : undefined} {jsonLd}>
   {h.hero_show && <section class="hero" style={`background-image:linear-gradient(90deg,#061f16e8,#061f1633),url("${heroImg}")`}>{slides.length > 0 && <div class="hero-slides" aria-hidden="true">{slides.map((src, i) => <img src={src} alt="" loading={i ? 'lazy' : 'eager'} decoding="async" />)}</div>}<div class="wrap">
@@ -69,6 +69,6 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'H
   {h.insights_show && <section id="insights"><div class="wrap"><div class:list={{ split: h.insights_image }}>{h.insights_image && <img src={img(h.insights_image)} alt={str(h.insights_title)} loading="lazy" decoding="async" />}<div>
     <div class="eyebrow">{eyebrow('insights')}</div><h2>{h.insights_title}</h2>{h.insights_subtitle && <h3>{h.insights_subtitle}</h3>}{h.insights_text && <p class="pre">{h.insights_text}</p>}</div></div>
     {posts.items.length > 0 && <div class="posts-block"><Cards {site} items={posts.items} mode="post" /></div>}</div></section>}
-  {h.news_show && <News {lang} {limit} items={news} title={str(h.news_title)} note={str(h.news_text)} />}
+  {h.news_show && news.length > 0 && <News {lang} {limit} items={news} title={str(h.news_title)} note={str(h.news_text)} />}
   {h.contact_show && <ContactBlock {site} number={no('contact')} />}
 </Site>

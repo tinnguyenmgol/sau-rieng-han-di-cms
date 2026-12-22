@@ -1,4 +1,5 @@
-import { AppError, LANGS, type Actor, type AppDeps, type EntryData } from '../core/types.ts';
+import { AppError, type Actor, type AppDeps, type EntryData } from '../core/types.ts';
+import { isKnownLang } from '../core/languages.ts';
 import { MEDIA_FOLDERS, kindOf } from '../core/schema.ts';
 import { imageUrl, isMediaKey, slugify } from '../core/util.ts';
 import { mediaRepo, type MediaRow } from '../repositories/media.ts';
@@ -81,7 +82,7 @@ export function mediaService(deps: AppDeps) {
     },
     async setAlt(key: string, alt: unknown, actor: Actor) {
       await need(key);
-      const a = Object.fromEntries(LANGS.map((l) => [l, String((alt as Record<string, unknown>)?.[l] ?? '').trim().slice(0, 300)]));
+      const a = Object.fromEntries(Object.keys((alt as object) ?? {}).filter(isKnownLang).map((l) => [l, String((alt as Record<string, unknown>)?.[l] ?? '').trim().slice(0, 300)]));
       await repo.setAlt(key, JSON.stringify(a));
       await audit.add(iso(), actor, 'media.alt', 'media', key);
       return view(await need(key));

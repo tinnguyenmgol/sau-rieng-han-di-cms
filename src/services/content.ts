@@ -22,7 +22,7 @@ export function slugStmts(kind: string, id: string, data: EntryData, now: string
   ];
 }
 
-const title = (k: Kind, d: EntryData) => String(d.i18n.vi?.[k.titleField] || d.i18n.en?.[k.titleField] || d.i18n['zh-cn']?.[k.titleField] || '(chưa đặt tên)');
+const title = (k: Kind, d: EntryData) => String(LANGS.map((l) => d.i18n[l]?.[k.titleField]).find(Boolean) || '(chưa đặt tên)');
 
 export function contentService(deps: AppDeps) {
   const db = requireDb(deps);

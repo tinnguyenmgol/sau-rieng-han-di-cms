@@ -42,3 +42,17 @@ Dùng ảnh thật của Hân Di. Ảnh tự thu nhỏ và chuyển WebP, không
 Admin làm được mọi việc. Editor sửa và xuất bản nội dung. Viewer chỉ xem.
 
 Chỉ đăng giá, năng lực sản xuất và chứng nhận có thật. Không dùng chung tài khoản. Dùng máy lạ thì đăng xuất khi xong.
+
+## Ngôn ngữ (chỉ Admin)
+
+1. Vào **Ngôn ngữ**, chọn ngôn ngữ, bấm **Thêm và dịch bằng AI**. Cần cài key ở **Viết bài bằng AI** trước.
+2. Giữ trang mở đến khi dịch xong. Bị ngắt thì bấm **Dịch phần còn thiếu**, phần đã dịch không mất.
+3. Bấm **Xem trước**, nhờ người biết ngôn ngữ đó đọc lại, rồi bấm **Bật hiển thị**.
+
+- Ngôn ngữ đang chuẩn bị thì khách và Google chưa thấy.
+- Có bài mới: bấm **Dịch phần còn thiếu**, hoặc mở bài, chọn ngôn ngữ, bấm **Dịch ô còn trống**.
+- Sửa bản tiếng Việt thì bản dịch cũ không tự đổi. Mở mục đó, chọn ngôn ngữ, bấm **Dịch lại cả mục**.
+- **Chữ giao diện**: sửa các nút và nhãn cố định của từng ngôn ngữ.
+- **Ẩn** hoặc **Bỏ** vẫn giữ bản dịch. Link cũ chuyển về trang tiếng Việt.
+
+Muốn có ngôn ngữ chưa nằm trong danh sách: thêm một dòng vào `src/core/languages.ts`.

@@ -1,5 +1,5 @@
 // Dựng dữ liệu cho website công khai từ nội dung đã xuất bản.
-import { DEFAULT_LANG, LANGS, type AppDeps, type EntryData, type EntryRow, type FieldValue, type Lang, type NewsSnapshotItem } from '../core/types.ts';
+import { DEFAULT_LANG, PUBLIC_LANGS, type AppDeps, type EntryData, type EntryRow, type FieldValue, type Lang, type NewsSnapshotItem } from '../core/types.ts';
 import { i18nFields, kindOf, withDefaults } from '../core/schema.ts';
 import { SEED } from '../core/seed.ts';
 import { plainText } from '../core/richtext.ts';
@@ -34,7 +34,7 @@ export function resolveEntry(row: Base['rows'][number]['row'], data: EntryData, 
   }
   const path = (l: Lang) => `/${l}/${kind.path}/${encodeURIComponent(String(data.i18n[l]?.slug || vi.slug || row.id))}/`;
   const alternates: PublicEntry['alternates'] = {};
-  if (kind.path) for (const l of LANGS) if (!empty(data.i18n[l]?.[kind.titleField])) alternates[l] = path(l);
+  if (kind.path) for (const l of PUBLIC_LANGS) if (!empty(data.i18n[l]?.[kind.titleField])) alternates[l] = path(l);
   return { id: row.id, kind: row.kind, v, translated, slug: String(v.slug ?? ''), path: kind.path ? path(lang) : `/${lang}/`, alternates, publishedAt: row.published_at, updatedAt: row.updated_at, hidden: !!row.hidden };
 }
 
@@ -124,7 +124,7 @@ export function siteService(deps: AppDeps) {
       const add = (alternates: Partial<Record<Lang, string>>, lastmod?: string | null) => {
         for (const p of Object.values(alternates)) pages.push({ loc: site + p, alternates: Object.fromEntries(Object.entries(alternates).map(([l, x]) => [l, site + x])), lastmod: lastmod || undefined });
       };
-      const all = (suffix: string) => Object.fromEntries(LANGS.map((l) => [l, `/${l}/${suffix}`]));
+      const all = (suffix: string) => Object.fromEntries(PUBLIC_LANGS.map((l) => [l, `/${l}/${suffix}`]));
       const homeRow = base.rows.find((r) => r.row.kind === 'home');
       add(all(''), homeRow?.row.updated_at); add(all('products/')); add(all('services/')); add(all('news/'));
       const rows = [...base.rows];

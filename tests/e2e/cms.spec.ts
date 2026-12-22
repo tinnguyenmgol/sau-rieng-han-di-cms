@@ -97,7 +97,7 @@ test('sửa trang chủ: nháp, xem trước, xuất bản lên website', async 
   await login(page);
   await page.getByRole('link', { name: 'Sửa trang chủ' }).click();
   await page.getByLabel('Tiêu đề lớn').fill('Sầu riêng Hân Di, bản thử');
-  await page.getByRole('tab', { name: 'English' }).click();
+  await page.getByRole('tab', { name: 'Tiếng Anh' }).click();
   await page.getByLabel('Tiêu đề lớn').fill('Han Di durian test');
   await page.getByRole('button', { name: 'Lưu bản nháp' }).click();
   await expect(page.getByText('Đã lưu bản nháp.')).toBeVisible();
@@ -178,6 +178,40 @@ test('phân quyền: Viewer chỉ xem, phải đổi mật khẩu lần đầu',
   await v.getByRole('button', { name: 'Đăng xuất' }).click(); await expect(v.getByRole('button', { name: 'Đăng nhập' })).toBeVisible();
 });
 
+test('thêm ngôn ngữ, dịch toàn bộ bằng AI, bật lên website rồi ẩn', async ({ page, browser }) => {
+  test.skip(cf, 'AI giả chỉ chạy trong máy chủ Node');
+  await login(page);
+  await page.goto('/admin/#/ai');
+  await page.getByLabel('Nhà cung cấp').selectOption('openrouter'); await page.getByLabel('API key').fill('sk-or-v1-chi-de-kiem-thu'); await page.locator('input[list=ai-models]').fill('a/b');
+  await page.getByRole('button', { name: 'Lưu cài đặt' }).click(); await expect(page.getByText('Đã lưu cài đặt AI.')).toBeVisible();
+  await page.getByRole('link', { name: 'Ngôn ngữ', exact: true }).click();
+  await page.getByLabel('Chọn ngôn ngữ').selectOption('ko'); await page.getByRole('button', { name: 'Thêm và dịch bằng AI' }).click();
+  const anon = await (await browser.newContext()).newPage();
+  expect((await anon.request.get('/ko/', { maxRedirects: 0 })).status()).toBe(302);
+  await page.getByRole('button', { name: 'Bắt đầu dịch' }).click();
+  await expect(page.getByRole('heading', { name: 'Đã dịch xong: Tiếng Hàn' })).toBeVisible({ timeout: 40_000 });
+  await page.locator('.lang-row', { hasText: 'Tiếng Hàn' }).getByRole('button', { name: 'Bật hiển thị' }).click();
+  await page.locator('.modal').getByRole('button', { name: 'Bật' }).click(); await expect(page.getByText('Đã bật trên website.')).toBeVisible();
+  await anon.goto('/ko/'); await expect(anon.locator('h1')).toHaveText('KR Giải pháp toàn diện về sầu riêng'); await expect(anon.locator('html')).toHaveAttribute('lang', 'ko');
+  await expect(anon.locator('link[hreflang=ko]')).toHaveCount(1); await expect(anon.locator('#products')).toContainText('KR Xem tất cả sản phẩm');
+  await anon.goto('/vi/'); await expect(anon.locator('.langs a')).toHaveCount(4);
+  await page.getByLabel('Chọn ngôn ngữ').selectOption('ja'); await page.getByRole('button', { name: 'Thêm và dịch bằng AI' }).click(); await page.getByRole('button', { name: 'Bắt đầu dịch' }).click();
+  await expect(page.getByRole('heading', { name: 'Đã dịch xong: Tiếng Nhật' })).toBeVisible({ timeout: 40_000 });
+  await page.locator('.lang-row', { hasText: 'Tiếng Nhật' }).getByRole('button', { name: 'Bật hiển thị' }).click(); await page.locator('.modal').getByRole('button', { name: 'Bật' }).click();
+  await expect(page.locator('.lang-row', { hasText: 'Tiếng Nhật' })).toContainText('Đang hiển thị');
+  for (const width of [1280, 360]) {
+    await anon.setViewportSize({ width, height: 800 }); await anon.goto('/ko/products/');
+    await anon.locator('.lang-menu summary').click(); await expect(anon.locator('.lang-menu a')).toHaveCount(5); await expect(anon.locator('.lang-menu a').last()).toBeInViewport();
+    expect(await anon.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    if (process.env.SHOTS) await anon.screenshot({ path: `${process.env.SHOTS}/menu-${width}.png` });
+  }
+  await anon.locator('.lang-menu a', { hasText: '日本語' }).click(); await expect(anon).toHaveURL(/\/ja\/products\/$/);
+  if (process.env.SHOTS) { await page.screenshot({ path: `${process.env.SHOTS}/langs.png` }); await page.goto('/admin/#/edit/product-fresh'); await page.getByRole('tab', { name: 'Tiếng Hàn' }).click(); await page.screenshot({ path: `${process.env.SHOTS}/edit.png` }); await page.goto('/admin/#/languages'); }
+  for (const n of ['Tiếng Hàn', 'Tiếng Nhật']) { await page.locator('.lang-row', { hasText: n }).getByRole('button', { name: 'Bỏ' }).click(); await page.locator('.modal').getByRole('button', { name: 'Bỏ ngôn ngữ' }).click(); await expect(page.locator('.lang-row', { hasText: n })).toHaveCount(0); }
+  const old = await anon.request.get('/ko/products/abc/', { maxRedirects: 0 }); expect(old.status()).toBe(302); expect(old.headers().location).toMatch(/\/vi\/products\/$/);
+  await page.goto('/admin/#/ai'); await page.getByRole('button', { name: 'Xóa key' }).click(); await page.locator('.modal').getByRole('button', { name: 'Xóa key' }).click(); await expect(page.getByText('Đã xóa API key.')).toBeVisible();
+});
+
 test('sao lưu, phục hồi qua giao diện', async ({ page }) => {
   await login(page);
   await page.goto('/admin/#/backup');
@@ -206,7 +240,7 @@ test('responsive: không tràn ngang, menu điện thoại, ảnh tải được
   await page.setViewportSize({ width: 360, height: 800 }); await page.goto('/vi/');
   await expect(page.locator('.nav-links')).toBeHidden(); await page.locator('.menu-button').click(); await expect(page.locator('.nav-links')).toBeVisible();
   await login(page); await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
-  for (const h of ['#/', '#/list/product', '#/edit/home', '#/edit/settings', '#/media', '#/news', '#/users', '#/backup', '#/account', '#/audit']) {
+  for (const h of ['#/', '#/list/product', '#/edit/home', '#/edit/settings', '#/media', '#/news', '#/users', '#/languages', '#/backup', '#/account', '#/audit']) {
     await page.goto(`/admin/${h}`); await page.waitForLoadState('networkidle');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `admin ${h}`).toBeLessThanOrEqual(0);
   }

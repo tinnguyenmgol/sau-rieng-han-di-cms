@@ -1,11 +1,11 @@
 ---
 import { getDeps } from '#platform';
-import { isLang } from '../core/types.ts';
+import { isVisibleLang } from '../core/languages.ts';
 import { siteService } from '../services/site.ts';
 import Site from '../layouts/Site.astro';
 import { ui } from '../i18n/ui.ts';
 const seg = Astro.url.pathname.split('/')[1];
-const lang = isLang(seg) ? seg : 'vi';
+const lang = isVisibleLang(seg) ? seg : 'vi';
 const site = await siteService(getDeps()).load(lang);
 const t = ui(lang);
 ---

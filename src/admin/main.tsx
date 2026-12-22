@@ -1,8 +1,9 @@
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { api, session, type Me, type State } from './api.ts';
+import { api, session, setLangs, type Me, type State } from './api.ts';
 import { ask, attempt, Button, Confirm, Input, toast, Toasts } from './ui.tsx';
 import { EditPage, ListPage } from './content.tsx';
+import { LanguagesPage } from './languages.tsx';
 import { MediaPage } from './media.tsx';
 import { ThemePage } from './theme.tsx';
 import { AiSettingsPage } from './ai.tsx';
@@ -28,13 +29,13 @@ type Item = [string, string, ('admin' | 'editor')?];
 const NAV: [string, Item[]][] = [
   ['', [['#/', 'Tổng quan'], ['#/edit/home', 'Trang chủ']]],
   ['Nội dung', [['#/list/product', 'Sản phẩm'], ['#/list/product_category', 'Danh mục sản phẩm'], ['#/list/service', 'Dịch vụ'], ['#/list/post', 'Bài viết'], ['#/list/post_category', 'Danh mục tin tức'], ['#/news', 'Tin thị trường'], ['#/media', 'Hình ảnh']]],
-  ['Quản trị', [['#/edit/settings', 'Cài đặt doanh nghiệp', 'admin'], ['#/theme', 'Giao diện', 'admin'], ['#/ai', 'Viết bài bằng AI', 'admin'], ['#/users', 'Nhân viên', 'admin'], ['#/audit', 'Nhật ký', 'admin'], ['#/backup', 'Sao lưu', 'admin']]],
+  ['Quản trị', [['#/edit/settings', 'Cài đặt doanh nghiệp', 'admin'], ['#/languages', 'Ngôn ngữ', 'admin'], ['#/theme', 'Giao diện', 'admin'], ['#/ai', 'Viết bài bằng AI', 'admin'], ['#/users', 'Nhân viên', 'admin'], ['#/audit', 'Nhật ký', 'admin'], ['#/backup', 'Sao lưu', 'admin']]],
 ];
 let current = location.hash || '#/';
 
 function App() {
   const [st, setSt] = useState<State>(); const [hash, setHash] = useState(current); const [menu, setMenu] = useState(false); const [err, setErr] = useState('');
-  const load = () => api<State>('GET', 'state').then((s) => { session.csrf = s.csrf ?? ''; session.mediaBase = s.mediaBaseUrl ?? '/media'; setSt(s); }, (e) => setErr(e.message));
+  const load = () => api<State>('GET', 'state').then((s) => { session.csrf = s.csrf ?? ''; session.mediaBase = s.mediaBaseUrl ?? '/media'; setLangs(s.languages); setSt(s); }, (e) => setErr(e.message));
   useEffect(() => {
     void load();
     session.onExpired = () => setSt((s) => { if (s?.user) toast('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.', true); return s && { ...s, user: null }; });
@@ -50,7 +51,7 @@ function App() {
   if (err) return <Shell title="Không mở được trang quản trị"><p>{err}</p><Button onClick={() => location.reload()}>Thử lại</Button></Shell>;
   if (!st) return <p class="boot">Đang mở trang quản trị…</p>;
   if (!st.ready) return <Shell title="Chưa có cơ sở dữ liệu"><p>{st.preview ? 'Đây là bản xem trước của giao diện, không nối với dữ liệu thật.' : 'Máy chủ chưa gắn cơ sở dữ liệu cho CMS.'}</p></Shell>;
-  const onIn = (r: { user: Me; csrf: string }) => { session.csrf = r.csrf; setSt({ ...st, needsSetup: false, user: r.user }); };
+  const onIn = (r: { user: Me; csrf: string }) => { session.csrf = r.csrf; void load(); };
   if (st.needsSetup) return <Setup onIn={onIn} />;
   if (!st.user) return <Login onIn={onIn} />;
   const me = st.user;
@@ -63,6 +64,7 @@ function App() {
   else if (page === 'new') body = <EditPage key={`new${arg}`} kind={arg} me={me} />;
   else if (page === 'media') body = <MediaPage canEdit={canEdit} isAdmin={admin} />;
   else if (page === 'news') body = <NewsPage me={me} />;
+  else if (page === 'languages' && admin) body = <LanguagesPage onChange={load} />;
   else if (page === 'users' && admin) body = <UsersPage me={me} />;
   else if (page === 'theme' && admin) body = <ThemePage />;
   else if (page === 'ai' && admin) body = <AiSettingsPage />;

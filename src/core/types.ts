@@ -1,10 +1,8 @@
 // Kiểu dữ liệu và "cổng" (port) mà business logic phụ thuộc vào.
 // Không import bất cứ thứ gì của Cloudflare, Node hay Astro trong src/core, src/repositories, src/services, src/api.
 
-export const LANGS = ['vi', 'en', 'zh-cn'] as const;
-export type Lang = (typeof LANGS)[number];
-export const DEFAULT_LANG: Lang = 'vi';
-export const isLang = (v: unknown): v is Lang => LANGS.includes(v as Lang);
+export { DEFAULT_LANG, isLang, LANGS, PUBLIC_LANGS, type Lang } from './languages.ts';
+import type { Lang } from './languages.ts';
 
 export type SqlValue = string | number | null;
 export interface Statement { sql: string; params?: SqlValue[] }

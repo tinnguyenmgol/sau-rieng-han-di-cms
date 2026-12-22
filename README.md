@@ -1,6 +1,6 @@
 # Website và CMS Sầu Riêng Hân Di
 
-Website ba ngôn ngữ (Việt, Anh, Trung giản thể) và trang quản trị tại `/admin/`. Chạy trên Cloudflare Workers (D1 + R2) hoặc Node.js/Docker (SQLite + ổ đĩa hoặc S3).
+Website nhiều ngôn ngữ (thêm bớt trong CMS, dịch bằng AI) và trang quản trị tại `/admin/`. Chạy trên Cloudflare Workers (D1 + R2) hoặc Node.js/Docker (SQLite + ổ đĩa hoặc S3).
 
 | Việc cần làm | Tài liệu |
 | --- | --- |

@@ -1,6 +1,7 @@
 // Viết bài bằng AI: nhà cung cấp, lời nhắc và đọc kết quả. Không phụ thuộc hosting (chỉ dùng fetch).
 // Nguyên tắc: bài AI viết luôn là BẢN NHÁP; không bịa giá, sản lượng, chứng nhận hay thông tin công ty.
 import { AppError, LANGS, type Lang } from './types.ts';
+import { langInfo } from './languages.ts';
 import { slugify } from './util.ts';
 
 export type ProviderId = 'anthropic' | 'openai' | 'gemini' | 'openrouter' | 'custom';
@@ -83,7 +84,7 @@ export function validateWrite(b: Record<string, unknown>): WriteInput {
     tone: (b.tone as keyof typeof TONES) in TONES ? (b.tone as keyof typeof TONES) : 'friendly', notes: s(b.notes, 4000), langs, category: s(b.category, 64) };
 }
 
-const LANG_NAME: Record<Lang, string> = { vi: 'tiếng Việt', en: 'tiếng Anh (English)', 'zh-cn': 'tiếng Trung giản thể (简体中文)' };
+const langName = (l: Lang) => `${langInfo(l).name} (${langInfo(l).native})`;
 export const MISSING = '[CẦN BỔ SUNG]';
 
 export function buildPrompt(w: WriteInput, company: { name: string; services: string[]; address: string }) {
@@ -101,7 +102,7 @@ export function buildPrompt(w: WriteInput, company: { name: string; services: st
   const shape = Object.fromEntries(w.langs.map((l) => [l, { name: 'tiêu đề', summary: 'tóm tắt 1-2 câu', body: '<h2>…</h2><p>…</p>', slug: 'duong-dan-khong-dau', metaTitle: 'tối đa 60 ký tự', metaDescription: 'tối đa 155 ký tự' }]));
   const user = [
     `Chủ đề: ${w.topic}`, w.keywords ? `Từ khóa SEO: ${w.keywords}` : '', `Độ dài bản tiếng Việt: ${LENGTHS[w.length]}.`, `Giọng văn: ${TONES[w.tone]}.`,
-    `Ngôn ngữ cần viết: ${w.langs.map((l) => LANG_NAME[l]).join(', ')}.`,
+    `Ngôn ngữ cần viết: ${w.langs.map((l) => langName(l)).join(', ')}.`,
     `Thông tin thật từ doanh nghiệp: ${w.notes || '(không có — mọi chỗ cần thông tin doanh nghiệp ghi ' + MISSING + ')'}`,
     'Thêm khóa "imageSuggestion" (tiếng Việt): mô tả ngắn loại ảnh thật của doanh nghiệp nên dùng làm ảnh đại diện.',
     `Trả về JSON đúng dạng: ${JSON.stringify({ ...shape, imageSuggestion: '…' })}`,
