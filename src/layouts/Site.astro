@@ -1,10 +1,10 @@
 ---
 import type { Lang } from '../core/types.ts';
-import { LANGS } from '../core/types.ts';
+import { langInfo, PUBLIC_LANGS } from '../core/languages.ts';
 import type { Site } from '../services/site.ts';
 import { jsonForScript } from '../core/util.ts';
 import { getDeps } from '#platform';
-import { HREFLANG, LANG_LABEL, phoneHref, str, ui, zaloHref } from '../i18n/ui.ts';
+import { hreflang, phoneHref, str, ui, zaloHref } from '../i18n/ui.ts';
 import { onAccent, themeInfo } from '../core/theme.ts';
 
 interface Props {
@@ -26,6 +26,7 @@ const og = img(image || s.ogImage);
 const brand = 'Hân Di';
 const fullTitle = title.includes(brand) || title.includes('HÂN DI') ? title : `${title} | ${brand}`;
 const home = `/${lang}/`;
+const langs = PUBLIC_LANGS.includes(lang) ? PUBLIC_LANGS : [...PUBLIC_LANGS, lang];
 const langHref = (l: Lang) => alternates[l] ?? `/${l}/`;
 const org = {
   '@context': 'https://schema.org', '@type': 'Organization', '@id': `${origin}/#organization`, name: str(s.legalName) || str(s.companyName), alternateName: 'Hân Di', url: `${origin}/vi/`,
@@ -36,7 +37,7 @@ const org = {
 const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']] as const).filter(([k]) => s[k]);
 ---
 <!doctype html>
-<html lang={HREFLANG[lang]} class:list={[`theme-${theme.id}`, { motion: fancy && theme.motion }]} style={themeStyle}>
+<html lang={hreflang(lang)} class:list={[`theme-${theme.id}`, { motion: fancy && theme.motion }]} style={themeStyle}>
 <head>
   {!preview && <Fragment><script is:inline define:vars={{ gtmId }}>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);</script></Fragment>}
   <meta charset="utf-8" />
@@ -45,17 +46,17 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
   {description && <meta name="description" content={description} />}
   {(noindex || preview) && <meta name="robots" content="noindex" />}
   <link rel="canonical" href={canon} />
-  {LANGS.filter((l) => alternates[l]).map((l) => <link rel="alternate" hreflang={HREFLANG[l]} href={abs(alternates[l]!)} />)}
+  {PUBLIC_LANGS.filter((l) => alternates[l]).map((l) => <link rel="alternate" hreflang={hreflang(l)} href={abs(alternates[l]!)} />)}
   {alternates.vi && <link rel="alternate" hreflang="x-default" href={abs(alternates.vi)} />}
   <meta property="og:type" content={type} /><meta property="og:site_name" content={str(s.companyName)} />
   <meta property="og:title" content={fullTitle} />{description && <meta property="og:description" content={description} />}
-  <meta property="og:url" content={canon} /><meta property="og:locale" content={{ vi: 'vi_VN', en: 'en_US', 'zh-cn': 'zh_CN' }[lang]} />
+  <meta property="og:url" content={canon} /><meta property="og:locale" content={langInfo(lang).og} />
   {og && <meta property="og:image" content={abs(og)} />}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content={themeColor} />
   <link rel="icon" href="/assets/favicon.png" />
   {preload && <link rel="preload" as="image" href={preload} fetchpriority="high" />}
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href={`/style.css?v=${ver}`} />
   {fancy && info.fonts && <Fragment><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${info.fonts}&display=swap`} /></Fragment>}
   {fancy && <Fragment><link rel="stylesheet" href={`/themes/theme.css?v=${ver}`} /><link rel="stylesheet" href={`/themes/${theme.id}.css?v=${ver}`} /></Fragment>}
   {[org, ...jsonLd].map((x) => <script is:inline type="application/ld+json" set:html={jsonForScript(x)} />)}
@@ -70,7 +71,8 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
       <a href={`${home}#about`}>{s.navAbout}</a><a href={`/${lang}/services/`}>{s.navServices}</a><a href={`/${lang}/products/`}>{s.navProducts}</a>
       <a href={`/${lang}/news/`}>{s.navNews}</a><a href={`${home}#contact`}>{s.navContact}</a>
     </div>
-    <div class="langs">{LANGS.map((l) => <a href={langHref(l)} hreflang={HREFLANG[l]} lang={HREFLANG[l]} aria-current={l === lang ? 'page' : undefined}>{LANG_LABEL[l]}</a>)}</div>
+    {langs.length <= 4 ? <div class="langs">{langs.map((l) => <a href={langHref(l)} hreflang={hreflang(l)} lang={hreflang(l)} aria-current={l === lang ? 'page' : undefined}>{langInfo(l).label}</a>)}</div>
+      : <details class="langs lang-menu"><summary><span lang={hreflang(lang)}>{langInfo(lang).native}</span></summary><div>{langs.map((l) => <a href={langHref(l)} hreflang={hreflang(l)} lang={hreflang(l)} aria-current={l === lang ? 'page' : undefined}>{langInfo(l).native}</a>)}</div></details>}
   </nav></header>
   <main><slot /></main>
   <footer><div class="wrap footer-grid">

@@ -1,6 +1,6 @@
 // Viết bài bằng AI: trang cài đặt (Admin) và hộp "Viết bằng AI" trong mục Bài viết (Editor trở lên).
 import { useEffect, useState } from 'preact/hooks';
-import { api, type Me } from './api.ts';
+import { api, LANGS, type Me } from './api.ts';
 import { attempt, ask, Button, Input, Modal, Page, toast } from './ui.tsx';
 
 interface Provider { id: string; name: string; keyHint: string; modelHint: string; defaultModel: string; docs: string }
@@ -33,13 +33,11 @@ export function AiSettingsPage() {
   </Page>;
 }
 
-const LANG_OPTS: [string, string][] = [['vi', 'Tiếng Việt'], ['en', 'Tiếng Anh'], ['zh-cn', 'Tiếng Trung']];
-
 /** Nút + hộp "Viết bằng AI" trong danh sách Bài viết. */
 export function AiWriteButton({ me }: { me: Me }) {
   const [open, setOpen] = useState(false); const [st, setSt] = useState<{ hasKey: boolean; enabled: boolean; model: string; usage: { today: number }; dailyLimit: number }>();
   const [cats, setCats] = useState<{ id: string; title: string }[]>([]); const [busy, setBusy] = useState(false);
-  const [v, set] = useState({ topic: '', keywords: '', length: 'medium', tone: 'friendly', notes: '', langs: ['vi', 'en', 'zh-cn'], category: '' });
+  const [v, set] = useState({ topic: '', keywords: '', length: 'medium', tone: 'friendly', notes: '', langs: LANGS.slice(0, 3).map(([l]) => l), category: '' });
   useEffect(() => { void api('GET', 'ai').then(setSt, () => {}); }, []);
   if (me.role === 'viewer' || !st) return null;
   const ready = st.hasKey && st.enabled && !!st.model;
@@ -63,7 +61,7 @@ export function AiWriteButton({ me }: { me: Me }) {
           <label class="field"><span>Giọng văn</span><select value={v.tone} onChange={(e) => set({ ...v, tone: e.currentTarget.value })}><option value="friendly">Gần gũi</option><option value="expert">Chuyên môn (đối tác)</option><option value="news">Tin tức</option></select></label>
           <label class="field"><span>Danh mục</span><select value={v.category} onChange={(e) => set({ ...v, category: e.currentTarget.value })}><option value="">(không chọn)</option>{cats.map((c) => <option value={c.id}>{c.title}</option>)}</select></label>
         </div>
-        <fieldset class="langs-pick"><legend>Ngôn ngữ</legend>{LANG_OPTS.map(([l, n]) => <label class="check"><input type="checkbox" checked={v.langs.includes(l)} disabled={l === 'vi'} onChange={(e) => set({ ...v, langs: e.currentTarget.checked ? [...v.langs, l] : v.langs.filter((x) => x !== l) })} /> {n}</label>)}</fieldset>
+        <fieldset class="langs-pick"><legend>Ngôn ngữ (nên chọn tối đa 3, ngôn ngữ khác dịch sau bằng nút Dịch)</legend>{LANGS.map(([l, n]) => <label class="check"><input type="checkbox" checked={v.langs.includes(l)} disabled={l === 'vi'} onChange={(e) => set({ ...v, langs: e.currentTarget.checked ? [...v.langs, l] : v.langs.filter((x) => x !== l) })} /> {n}</label>)}</fieldset>
         <label class="field"><span>Thông tin thật của Hân Di muốn đưa vào (tùy chọn)</span><textarea rows={4} maxLength={4000} placeholder="Ví dụ: Hân Di thu mua tại vườn ở Đạ Huoai; cấp đông theo lô; liên hệ hotline 0828 691 313. AI chỉ dùng thông tin bạn ghi ở đây, không tự bịa." value={v.notes} onInput={(e) => set({ ...v, notes: e.currentTarget.value })} /></label>
         <p class="muted">Bài sẽ lưu dạng <b>bản nháp</b> để bạn đọc và sửa trước khi xuất bản. Chọn ảnh đại diện từ thư viện ảnh thật. Thường mất 20–90 giây. Hôm nay còn {Math.max(0, st.dailyLimit - st.usage.today)} lượt.</p>
         <div class="actions"><Button type="submit" busy={busy}>{busy ? 'AI đang viết…' : 'Viết bài nháp'}</Button><Button kind="ghost" type="button" disabled={busy} onClick={() => setOpen(false)}>Hủy</Button></div>

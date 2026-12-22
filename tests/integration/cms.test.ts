@@ -14,6 +14,7 @@ import { siteService } from '../../src/services/site.ts';
 import { runScheduled } from '../../src/services/cron.ts';
 import { backupService } from '../../src/services/backup.ts';
 import { migrate } from '../../src/services/system.ts';
+import { applyLanguages, DEFAULT_CONFIG } from '../../src/core/languages.ts';
 import { SEED } from '../../src/core/seed.ts';
 import { Client, makeDeps, ORIGIN, PW, staff, tinyWebp, TOKEN } from '../helpers.ts';
 
@@ -21,7 +22,7 @@ let cf: Awaited<ReturnType<typeof getPlatformProxy<Record<string, unknown>>>>, d
 let n = 0;
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'handi-'));
-  const configPath = join(dir, 'wrangler.json'), ids = Array.from({ length: 60 }, (_, i) => i);
+  const configPath = join(dir, 'wrangler.json'), ids = Array.from({ length: 90 }, (_, i) => i);
   writeFileSync(configPath, JSON.stringify({ name: 'test', compatibility_date: '2026-12-01', d1_databases: ids.map((i) => ({ binding: `DB${i}`, database_name: `db${i}`, database_id: `db${i}` })), r2_buckets: ids.map((i) => ({ binding: `R2${i}`, bucket_name: `r2${i}` })) }));
   cf = await getPlatformProxy({ configPath, persist: false });
 });
@@ -34,7 +35,7 @@ const targets: [string, () => Promise<{ db: Database; media: MediaStorage }>][] 
 
 describe.each(targets)('CMS trên %s', (_name, make) => {
   let deps: ReturnType<typeof makeDeps>, admin: Client;
-  beforeEach(async () => { const t = await make(); deps = makeDeps(t.db, t.media); admin = new Client(deps); });
+  beforeEach(async () => { applyLanguages(DEFAULT_CONFIG); const t = await make(); deps = makeDeps(t.db, t.media); admin = new Client(deps); });
   const site = (lang: 'vi' | 'en' | 'zh-cn' = 'vi', preview = false) => siteService(deps).load(lang, preview);
   const newProduct = async (c: Client, name = 'Ri6 nguyên trái') => (await c.call('POST', 'content', { kind: 'product', data: { shared: { image: 'products/a.webp', featured: true }, i18n: { vi: { name } } } })).data;
 
@@ -237,6 +238,106 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
     // Sao lưu JSON giữ giao diện; phục hồi vào database mới dùng lại đúng giao diện.
     const backup = (await admin.raw('GET', 'backup')).clone();
     expect(await backup.text()).toContain('"theme"');
+  });
+
+  describe('ngôn ngữ', () => {
+    let sent: { system: string; items: Record<string, string> }[];
+    /** AI giả: thêm mã ngôn ngữ trước phần chữ, giữ nguyên thẻ HTML. */
+    const fakeAi = (hook?: (o: Record<string, string>) => unknown) => { sent = []; deps.fetch = (async (_u: string, init: RequestInit) => {
+      const b = JSON.parse(String(init.body)), items = JSON.parse(b.messages[1].content) as Record<string, string>;
+      sent.push({ system: b.messages[0].content, items });
+      const out = Object.fromEntries(Object.entries(items).map(([k, v]) => [k, k === 'slug' ? `ko ${k} ${v}`.replace(/[^a-z ]/gi, '') : v.startsWith('<') ? v.replace(/>([^<]+)</g, '>KO $1<') : `KO ${v}`]));
+      return Response.json({ choices: [{ message: { content: JSON.stringify(hook?.(out) ?? out) } }] });
+    }) as unknown as typeof fetch; };
+    const translate = (id: string, more = {}) => admin.call('POST', 'ai/translate', { id, lang: 'ko', mode: 'missing', publish: true, ...more });
+    beforeEach(async () => { await admin.setup(); await admin.call('PUT', 'ai', { provider: 'openrouter', apiKey: 'sk-or-v1-chi-de-kiem-thu', model: 'a/b', enabled: true }); });
+
+    it('mặc định giữ nguyên ba ngôn ngữ; thêm ngôn ngữ chưa lộ ra ngoài; dịch hết rồi mới bật được', async () => {
+      const d = (await admin.call('GET', 'languages')).data;
+      expect(d.list.map((l: any) => [l.code, l.live])).toEqual([['vi', true], ['en', true], ['zh-cn', true]]);
+      expect((await admin.call('POST', 'languages', { code: 'xx' })).status).toBe(422);
+      expect((await admin.call('POST', 'languages', { code: 'ko' })).data.list.at(-1)).toMatchObject({ code: 'ko', live: false, full: 0 });
+      expect((await admin.call('POST', 'languages', { code: 'ko' })).status).toBe(409);
+      expect((await siteService(deps).sitemap()).some((p) => p.loc.includes('/ko/'))).toBe(false);
+      expect((await admin.call('PUT', 'languages/ko', { live: true })).data.code).toBe('not_ready');
+      fakeAi();
+      const plan = (await admin.call('GET', 'languages/ko/plan?mode=missing')).data;
+      expect(plan.items).toHaveLength(9); expect(plan.ui).toBeGreaterThan(40);
+      for (const i of plan.items) expect((await translate(i.id)).data).toMatchObject({ published: true });
+      expect((await admin.call('PUT', 'languages/ko', { live: true })).data.code).toBe('not_ready');
+      expect((await admin.call('POST', 'languages/ko/ui/translate', { mode: 'missing' })).data.translated).toBe(plan.ui);
+      expect((await admin.call('GET', 'languages/ko/plan?mode=missing')).data).toEqual({ items: [], ui: 0 });
+      expect((await admin.call('GET', 'languages')).data.list.at(-1)).toMatchObject({ full: 9, total: 9, uiMissing: 0 });
+      expect((await admin.call('PUT', 'languages/ko', { live: true })).status).toBe(200);
+      const map = await siteService(deps).sitemap();
+      expect(map.filter((p) => p.loc.includes('/ko/'))).toHaveLength(11);
+      const s = await siteService(deps).load('ko');
+      expect(s.home.v.hero_title).toBe('KO Giải pháp toàn diện về sầu riêng');
+      expect((s.home.v.process_steps as any)[0].title).toBe('KO Thu mua tại vườn');
+      expect((s.home.v.gallery_images as any)[3].alt).toMatchObject({ vi: 'Công nhân sơ chế', en: 'Processing workers', ko: 'KO Công nhân sơ chế' });
+      expect(s.products[0]!.slug).toMatch(/^ko-slug-/); expect(s.products[0]!.alternates.ko).toContain('/ko/products/ko-slug-');
+      // Bản tiếng Việt và tiếng Anh không bị đụng tới
+      expect((await site()).home.v.hero_title).toBe(SEED[0]!.data.i18n.vi!.hero_title); expect((await site('en')).home.v).toMatchObject({ hero_title: SEED[0]!.data.i18n.en!.hero_title });
+      expect(sent[0]!.system).toMatch(/한국어/); expect(JSON.stringify(sent)).not.toContain('sk-or');
+    });
+
+    it('mục có thay đổi chưa xuất bản: chỉ dịch vào nháp, không tự đưa bản nháp lên website', async () => {
+      await admin.call('POST', 'languages', { code: 'ko' });
+      let p = (await admin.call('GET', 'content/product-fresh')).data;
+      p.data.i18n.vi.name = 'Tên đang sửa dở';
+      p = (await admin.call('PUT', 'content/product-fresh', { data: p.data, version: p.version })).data;
+      fakeAi();
+      const r = (await translate('product-fresh')).data;
+      expect(r.published).toBe(false); expect(r.note).toContain('chưa xuất bản');
+      expect((await site()).products.find((x) => x.id === 'product-fresh')!.v.name).toBe('Trái tươi');
+      expect((await admin.call('GET', 'content/product-fresh')).data.data.i18n.ko.name).toBe('KO Tên đang sửa dở');
+    });
+
+    it('chế độ còn thiếu giữ bản sửa tay; AI trả hỏng hoặc mất ảnh thì không lưu gì', async () => {
+      await admin.call('POST', 'languages', { code: 'ko' });
+      let p = (await admin.call('POST', 'content', { kind: 'post', data: { i18n: { vi: { name: 'Bài', summary: 'Tóm tắt', body: '<p>Chữ</p><img src="/media/news/a.webp" alt="x"><p>Hết</p>' }, ko: { name: 'Sửa tay' } } } })).data;
+      fakeAi((o) => ({ ...o, 't:body': '<p>mất ảnh</p>' }));
+      expect((await translate(p.id)).data.code).toBe('ai_parse'); expect(sent).toHaveLength(2);
+      fakeAi(() => ({ 't:summary': 'x' }));
+      expect((await translate(p.id)).data.code).toBe('ai_parse');
+      expect((await admin.call('GET', `content/${p.id}`)).data.version).toBe(p.version);
+      fakeAi((o) => ({ ...o, 't:body': `${o['t:body']}<script>alert(1)</script>` }));
+      expect((await translate(p.id)).status).toBe(200);
+      p = (await admin.call('GET', `content/${p.id}`)).data;
+      expect(p.data.i18n.ko).toMatchObject({ name: 'Sửa tay', summary: 'KO Tóm tắt' }); expect(p.data.i18n.ko.body).toContain('/media/news/a.webp'); expect(p.data.i18n.ko.body).not.toContain('script');
+      expect(p.status).toBe('draft');
+    });
+
+    it('bài dài được chia nhỏ và ghép lại đúng thứ tự', async () => {
+      await admin.call('POST', 'languages', { code: 'ko' });
+      const body = Array.from({ length: 60 }, (_, i) => `<p>Đoạn ${i} ${'chữ '.repeat(60)}</p>`).join('');
+      const p = (await admin.call('POST', 'content', { kind: 'post', data: { i18n: { vi: { name: 'Dài', body } } } })).data;
+      fakeAi();
+      expect((await translate(p.id)).status).toBe(200); expect(sent.length).toBeGreaterThan(2);
+      const out = (await admin.call('GET', `content/${p.id}`)).data.data.i18n.ko.body as string;
+      expect([...out.matchAll(/KO Đoạn (\d+) /g)].map((m) => Number(m[1]))).toEqual(Array.from({ length: 60 }, (_, i) => i));
+    });
+
+    it('ẩn, bỏ rồi thêm lại vẫn giữ bản dịch; tiếng Việt không bỏ được; phân quyền', async () => {
+      const editor = await staff(admin, 'editor');
+      expect((await editor.call('POST', 'languages', { code: 'ja' })).status).toBe(403);
+      expect((await editor.call('POST', 'ai/translate', { id: 'settings', lang: 'en', mode: 'all' })).status).toBe(403);
+      expect((await admin.call('DELETE', 'languages/vi')).status).toBe(409); expect((await admin.call('PUT', 'languages/vi', { live: false })).status).toBe(409);
+      const before = (await site('en')).products[0]!.path;
+      await admin.call('PUT', 'languages/en', { live: false });
+      expect((await site()).products[0]!.alternates.en).toBeUndefined();
+      await admin.call('DELETE', 'languages/en');
+      // Sửa và xuất bản trong lúc tiếng Anh đã bỏ không được làm mất bản dịch
+      const p = (await admin.call('GET', 'content/product-fresh')).data;
+      const p2 = (await admin.call('PUT', 'content/product-fresh', { data: p.data, version: p.version })).data;
+      await admin.call('POST', 'content/product-fresh/publish', { version: p2.version });
+      await admin.call('POST', 'languages', { code: 'en' });
+      expect((await admin.call('PUT', 'languages/en', { live: true })).status).toBe(200);
+      expect((await site('en')).products[0]!.path).toBe(before); expect((await site('en')).products[0]!.v.name).toBe('Fresh fruit');
+      const ui = { ...Object.fromEntries((await admin.call('GET', 'languages/vi/ui')).data.map((r: any) => [r.key, r.value])), home: 'Về đầu trang' };
+      await admin.call('PUT', 'languages/vi/ui', { values: ui });
+      expect((await admin.call('GET', 'languages/vi/ui')).data.find((r: any) => r.key === 'home')).toMatchObject({ value: 'Về đầu trang', original: 'Trang chủ' });
+    });
   });
 
   it('gọi AI đúng cách Workers cho phép, không đi theo chuyển hướng', async () => {

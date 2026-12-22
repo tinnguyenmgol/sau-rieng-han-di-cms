@@ -1,4 +1,5 @@
 import { AppError, LANGS, type EntryData, type FieldValue, type Lang } from './types.ts';
+import { isKnownLang } from './languages.ts';
 import { i18nFields, sharedFields, type Field, type Kind } from './schema.ts';
 import { sanitizeHtml, plainText } from './richtext.ts';
 import { isMediaKey, isSlug, safeUrl, slugify } from './util.ts';
@@ -40,7 +41,7 @@ function normalize(f: Field, value: unknown, problem: (m: string) => void): Fiel
         const src = typeof it?.src === 'string' ? it.src : '';
         if (!isImageRef(src)) { problem(`"${f.label}" có ảnh không hợp lệ.`); return []; }
         const alt: Record<string, string> = {};
-        for (const l of LANGS) if (typeof it.alt?.[l] === 'string') alt[l] = clean(it.alt[l]).slice(0, 300);
+        for (const l of Object.keys(it?.alt ?? {}).filter(isKnownLang)) if (typeof it.alt[l] === 'string') alt[l] = clean(it.alt[l]).slice(0, 300);
         return [{ src, alt }];
       });
     }
@@ -85,7 +86,9 @@ export function normalizeEntry(kind: Kind, input: unknown): { data: EntryData; p
     const raw = src.shared?.[f.name];
     data.shared[f.name] = normalize(f, raw === undefined && f.default !== undefined ? f.default : raw, (message) => problems.push({ field: f.name, message }));
   }
-  for (const lang of LANGS) {
+  // Giữ cả bản dịch của ngôn ngữ đang tắt, để bật lại không phải dịch lại.
+  const langs = [...new Set([...LANGS, ...Object.keys(src.i18n ?? {}).filter(isKnownLang)])];
+  for (const lang of langs) {
     const out: Record<string, FieldValue> = {};
     for (const f of i18nFields(kind)) {
       out[f.name] = normalize(f, src.i18n?.[lang]?.[f.name], (message) => problems.push({ field: f.name, lang, message }));
@@ -94,7 +97,7 @@ export function normalizeEntry(kind: Kind, input: unknown): { data: EntryData; p
   }
   // Slug tự sinh từ tên nếu bỏ trống
   if (kind.path) {
-    for (const lang of LANGS) {
+    for (const lang of langs) {
       const l = data.i18n[lang]!;
       if (!l.slug && l[kind.titleField]) l.slug = slugify(String(l[kind.titleField]));
     }

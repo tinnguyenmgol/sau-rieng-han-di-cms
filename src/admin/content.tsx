@@ -11,7 +11,7 @@ interface Entry extends Summary { data: EntryData; slugs: { lang: string; slug: 
 const LABEL = { draft: 'Bản nháp', changed: 'Có thay đổi chưa xuất bản', published: 'Đã xuất bản' };
 
 export const Badge = ({ e }: { e: Summary }) => <span class="badges"><span class={`badge ${e.status}`}>{LABEL[e.status]}</span>{e.hidden && <span class="badge hidden-b">Đang ẩn</span>}{e.scheduledAt && <span class="badge sched">Hẹn {when(e.scheduledAt)}</span>}</span>;
-const Trans = ({ t }: { t: Summary['translations'] }) => <span class="trans">{LANGS.map(([l, n]) => <span class={t[l]} title={`${n}: ${{ full: 'đủ', partial: 'thiếu một phần', missing: 'chưa dịch' }[t[l]!]}`}>{l === 'zh-cn' ? '中' : l.toUpperCase()}</span>)}</span>;
+const Trans = ({ t }: { t: Summary['translations'] }) => <span class="trans">{LANGS.map(([l, n]) => <span class={t[l] ?? 'missing'} title={`${n}: ${{ full: 'đủ', partial: 'thiếu một phần', missing: 'chưa dịch' }[t[l] ?? 'missing']}`}>{l.toUpperCase()}</span>)}</span>;
 
 export function ListPage({ kind, me }: { kind: string; me: Me }) {
   const k = KINDS.find((x) => x.kind === kind)!; const canEdit = me.role !== 'viewer';
@@ -48,13 +48,13 @@ function History({ entry, onRestore, onClose }: { entry: Entry; onRestore: (id: 
 const localInput = (d: Date) => new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 export function EditPage({ id, kind, me }: { id?: string; kind?: string; me: Me }) {
-  const [entry, setEntry] = useState<Entry | null>(null); const [data, setData] = useState<EntryData>({ shared: {}, i18n: { vi: {}, en: {}, 'zh-cn': {} } });
-  const [lang, setLang] = useState<'vi' | 'en' | 'zh-cn'>('vi'); const [dirty, setDirty] = useState(false); const [busy, setBusy] = useState(''); const [errs, setErrs] = useState<{ field: string; lang?: string; message: string }[]>([]);
+  const [entry, setEntry] = useState<Entry | null>(null); const [data, setData] = useState<EntryData>({ shared: {}, i18n: { vi: {} } });
+  const [lang, setLang] = useState('vi'); const [dirty, setDirty] = useState(false); const [busy, setBusy] = useState(''); const [errs, setErrs] = useState<{ field: string; lang?: string; message: string }[]>([]);
   const [history, setHistory] = useState(false); const [sched, setSched] = useState(''); const [refs, setRefs] = useState<Record<string, { id: string; title: string }[]>>({}); const [err, setErr] = useState('');
   const k: Kind | undefined = KINDS.find((x) => x.kind === (entry?.kind ?? kind));
   const canEdit = me.role !== 'viewer' && (!k?.adminOnly || me.role === 'admin');
   const accept = (e: Entry) => { setEntry(e); setData(withDefaults(KINDS.find((x) => x.kind === e.kind), e.data)); setDirty(false); setErrs([]); };
-  useEffect(() => { setEntry(null); setErr(''); if (id) api<Entry>('GET', `content/${id}`).then(accept, (e) => setErr(e.message)); else setData({ shared: kind === 'product' ? { priceMode: 'contact', currency: 'VND' } : {}, i18n: { vi: {}, en: {}, 'zh-cn': {} } }); }, [id, kind]);
+  useEffect(() => { setEntry(null); setErr(''); if (id) api<Entry>('GET', `content/${id}`).then(accept, (e) => setErr(e.message)); else setData({ shared: kind === 'product' ? { priceMode: 'contact', currency: 'VND' } : {}, i18n: { vi: {} } }); }, [id, kind]);
   const refKinds = useMemo(() => [...new Set(k?.groups.flatMap((g) => g.shared ?? []).flatMap((f) => (f.ref ? [f.ref] : [])) ?? [])], [k]);
   useEffect(() => { for (const r of refKinds) void attempt(async () => { const l = await api('GET', `content?kind=${r}`); setRefs((x) => ({ ...x, [r]: l })); }); }, [refKinds]);
   useEffect(() => { const h = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); }; addEventListener('beforeunload', h); (window as any).__dirty = dirty; return () => { removeEventListener('beforeunload', h); (window as any).__dirty = false; }; }, [dirty]);
@@ -88,6 +88,11 @@ export function EditPage({ id, kind, me }: { id?: string; kind?: string; me: Me 
     if (!e || !w) { w?.close(); return; }
     w.location.href = k.path ? `/${lang}/${k.path}/${e.id}/?preview=1` : `/${lang}/?preview=1`;
   };
+  const translate = async (mode: 'missing' | 'all') => {
+    if (dirty) return toast('Hãy lưu bản nháp trước khi dịch.', true);
+    if (mode === 'all' && !(await ask('Dịch lại cả mục sẽ thay bản dịch hiện có ở ngôn ngữ này, gồm cả phần bạn đã sửa tay. Tiếp tục?', 'Dịch lại', true))) return;
+    await guard('ai', async () => { const r = await api<{ translated: number }>('POST', 'ai/translate', { id: entry!.id, lang, mode, publish: false }); if (!r.translated) { toast('Mục này đã dịch đủ.'); return undefined; } return api<Entry>('GET', `content/${entry!.id}`); }, 'Đã dịch vào bản nháp. Hãy đọc lại rồi bấm Xuất bản.');
+  };
   const errOf = (f: string, l?: string) => errs.find((x) => x.field === f && (x.lang ?? undefined) === l)?.message;
   const title = entry ? (k.singleton ? k.label : entry.title) : `Thêm ${k.label.toLowerCase()}`;
   const groupBad = (g: (typeof k.groups)[number]) => errs.some((x) => [...(g.shared ?? []), ...(g.i18n ?? [])].some((f) => f.name === x.field));
@@ -97,10 +102,10 @@ export function EditPage({ id, kind, me }: { id?: string; kind?: string; me: Me 
     {entry && <Button kind="ghost" onClick={() => setHistory(true)}>Lịch sử</Button>}</>}>
     {entry && <p><Badge e={entry} /> {dirty && <span class="badge changed">Chưa lưu</span>}</p>}
     <div class="langtabs" role="tablist" aria-label="Ngôn ngữ">{LANGS.map(([l, n]) => <button type="button" role="tab" aria-selected={l === lang} class={l === lang ? 'on' : ''} onClick={() => setLang(l)}>{n}{entry && <i class={entry.translations[l]} aria-hidden="true" />}</button>)}</div>
-    {lang !== 'vi' && <p class="muted">Ô nào để trống thì website hiện nội dung tiếng Việt (chữ mờ trong ô).</p>}
+    {lang !== 'vi' && <div class="row"><p class="muted grow">Ô nào để trống thì website hiện nội dung tiếng Việt (chữ mờ trong ô).</p>{canEdit && entry && <><Button kind="ghost" busy={busy === 'ai'} disabled={!!busy} onClick={() => translate('missing')}>✦ Dịch ô còn trống</Button><Button kind="ghost" disabled={!!busy} onClick={() => translate('all')}>Dịch lại cả mục</Button></>}</div>}
     {k.groups.map((g, gi) => <details class={groupBad(g) ? 'group bad' : 'group'} open={gi === 0 || k.groups.length < 4 && g.id !== 'seo' || groupBad(g)}><summary>{g.label}</summary><div class="group-body">{g.help && <p class="muted">{g.help}</p>}
       {g.i18n?.length ? <div key={lang}>{g.i18n.map((f) => <FieldView key={f.name} field={f} value={data.i18n[lang]?.[f.name]} hint={lang === 'vi' ? undefined : data.i18n.vi?.[f.name]} onChange={(v) => setI18n(f.name, v)} disabled={!canEdit} folder={k.mediaFolder} refs={refs} error={errOf(f.name, lang)} lang={lang} />)}</div> : null}
-      {g.shared?.length ? <div class="shared">{g.i18n?.length ? <p class="tag">Dùng chung cho cả 3 ngôn ngữ</p> : null}{g.shared.map((f) => <FieldView key={f.name} field={f} value={data.shared[f.name]} onChange={(v) => setShared(f.name, v)} disabled={!canEdit} folder={g.id === 'warehouse' ? 'warehouse' : k.mediaFolder} refs={refs} error={errOf(f.name)} />)}</div> : null}
+      {g.shared?.length ? <div class="shared">{g.i18n?.length ? <p class="tag">Dùng chung cho mọi ngôn ngữ</p> : null}{g.shared.map((f) => <FieldView key={f.name} field={f} value={data.shared[f.name]} onChange={(v) => setShared(f.name, v)} disabled={!canEdit} folder={g.id === 'warehouse' ? 'warehouse' : k.mediaFolder} refs={refs} error={errOf(f.name)} />)}</div> : null}
     </div></details>)}
     {canEdit && <div class="actionbar"><Button kind="ghost" busy={busy === 'save'} disabled={!!busy || (!dirty && !!entry)} onClick={save}>Lưu bản nháp</Button><Button kind="ghost" disabled={!!busy || k.kind.endsWith('_category')} onClick={preview}>Xem trước</Button>
       <Button busy={busy === 'publish'} disabled={!!busy || (entry?.status === 'published' && !dirty)} onClick={() => publish()}>Xuất bản</Button>

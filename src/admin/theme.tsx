@@ -24,7 +24,7 @@ export function ThemePage() {
   };
   const shownAccent = accent || info.accent;
   return <Page title="Giao diện">
-    <p class="muted">Chọn cách trình bày website. Chữ, ảnh, sản phẩm, 3 ngôn ngữ, SEO, GTM và bản đồ dùng chung cho mọi giao diện. Bấm "Xem trước" để thử trước khi áp dụng (chỉ người đăng nhập thấy).</p>
+    <p class="muted">Chọn cách trình bày website. Chữ, ảnh, sản phẩm, ngôn ngữ, SEO, GTM và bản đồ dùng chung cho mọi giao diện. Bấm "Xem trước" để thử trước khi áp dụng (chỉ người đăng nhập thấy).</p>
     <ul class="themes">{d.themes.map((t) => <li class={t.id === cur.id ? 'on' : ''}>
       <img src={`/themes/thumb-${t.id}.webp`} alt={`Ảnh minh họa giao diện ${t.name}`} loading="lazy" width="480" height="300" />
       <div class="theme-body"><h2>{t.name} {t.id === cur.id && <span class="badge published">Đang dùng</span>}</h2><p class="muted">{t.summary}</p>

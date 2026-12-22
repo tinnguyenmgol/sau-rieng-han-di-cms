@@ -1,6 +1,7 @@
 // Dịch vụ viết bài bằng AI. Key mã hóa trong meta ("secret:ai"), không bao giờ trả về trình duyệt, không nằm trong sao lưu.
 import { AppError, type Actor, type AppDeps, type EntryData } from '../core/types.ts';
 import { buildPrompt, chatRequest, isProvider, modelsRequest, parseDraft, PROVIDERS, providerError, readModels, readText, safeBaseUrl, validateWrite, type Connection, type ProviderId } from '../core/ai.ts';
+import { readTranslation, translatePrompt, type Item } from '../core/translate.ts';
 import { maskSecret, openSecret, sealSecret } from '../core/secret.ts';
 import { auditStmt, metaRepo } from '../repositories/misc.ts';
 import { requireDb } from './system.ts';
@@ -74,6 +75,12 @@ export function aiService(deps: AppDeps) {
       const c = { provider: s.provider, baseUrl: s.baseUrl, apiKey: await openSecret(s.key, deps.config.cmsToken), model: s.model };
       return { ok: true, models: readModels(s.provider, await call(c, modelsRequest(c))) };
     },
+    /** Dịch một gói chữ. Thử lại một lần khi AI trả kết quả hỏng. */
+    async translate(items: Item[], lang: string): Promise<Record<string, string>> {
+      const c = await connection(), { system, user } = translatePrompt(items, lang, 'Hân Di');
+      const once = async () => readTranslation(readText(c.provider, await call(c, chatRequest(c, system, user, 16000))), items);
+      try { return await once(); } catch (e) { if (e instanceof AppError && e.code === 'ai_parse') return once(); throw e; }
+    },
     /** Viết một bài nháp. Không bao giờ tự xuất bản. */
     async write(b: Record<string, unknown>, actor: Actor) {
       const w = validateWrite(b), c = await connection(), u = await usage();
@@ -88,7 +95,7 @@ export function aiService(deps: AppDeps) {
       for (const [l, x] of Object.entries(draft.i18n)) data.i18n[l as keyof typeof data.i18n] = { ...x, author: '', canonical: '' };
       const entry = await contentService(deps).create('post', data, actor);
       await db.batch([auditStmt(deps.now().toISOString(), actor, 'ai.generate', 'post', entry.id, `${c.provider} · ${c.model} · ${w.topic.slice(0, 120)}`)]);
-      return { id: entry.id, imageSuggestion: draft.imageSuggestion, langs: Object.keys(draft.i18n), missing: Object.values(draft.i18n).some((x) => /\[CẦN BỔ SUNG\]/.test(x.body + x.summary)) };
+      return { id: entry.id, imageSuggestion: draft.imageSuggestion, langs: Object.keys(draft.i18n), missing: Object.values(draft.i18n).some((x) => /\[CẦN BỔ SUNG\]/.test((x?.body ?? '') + (x?.summary ?? ''))) };
     },
   };
   return self;

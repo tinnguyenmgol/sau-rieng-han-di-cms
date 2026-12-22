@@ -1,11 +1,11 @@
 ---
 import { getDeps } from '#platform';
-import { isLang } from '../../../core/types.ts';
+import { isVisibleLang } from '../../../core/languages.ts';
 import { siteService } from '../../../services/site.ts';
 import Detail from '../../../components/Detail.astro';
 
 const { lang, slug = '' } = Astro.params;
-if (!isLang(lang)) return new Response(null, { status: 404 });
+if (!isVisibleLang(lang, Astro.locals.preview)) return new Response(null, { status: 404 });
 const site = await siteService(getDeps()).load(lang, Astro.locals.preview, Astro.locals.themePreview);
 const { entry, redirect } = await site.find('service', slug);
 if (redirect) return Astro.redirect(redirect, 301);

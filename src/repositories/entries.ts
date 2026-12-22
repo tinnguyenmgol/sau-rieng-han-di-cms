@@ -1,7 +1,9 @@
+import { LANGS } from '../core/languages.ts';
 import type { Database, EntryRow, Statement } from '../core/types.ts';
 
 export interface RevisionRow { id: string; entry_id: string; version: number; action: string; data: string; user_id: string | null; user_name: string | null; created_at: string }
-const NO_BODY = `json_remove(published,'$.i18n.vi.body','$.i18n.en.body','$.i18n."zh-cn".body')`;
+// Danh sách bài không cần nội dung chi tiết. Mã ngôn ngữ lấy từ danh mục cố định nên an toàn khi ghép SQL.
+const noBody = () => `json_remove(published,${LANGS.map((l) => `'$.i18n."${l}".body'`).join(',')})`;
 
 export const entriesRepo = (db: Database) => ({
   byId: async (id: string) => (await db.query<EntryRow>('SELECT * FROM entries WHERE id=?', [id]))[0],
@@ -12,7 +14,7 @@ export const entriesRepo = (db: Database) => ({
     `SELECT id,kind,position,hidden,published,published_at,scheduled_at,updated_at,version,has_changes${preview ? ',draft' : ''} FROM entries
      WHERE deleted_at IS NULL AND kind<>'post' ORDER BY kind, position, created_at DESC`),
   publicPosts: (limit: number, offset: number) => db.query<EntryRow>(
-    `SELECT id,kind,position,hidden,published_at,updated_at,${NO_BODY} published FROM entries
+    `SELECT id,kind,position,hidden,published_at,updated_at,${noBody()} published FROM entries
      WHERE kind='post' AND deleted_at IS NULL AND hidden=0 AND published IS NOT NULL ORDER BY published_at DESC, id LIMIT ? OFFSET ?`, [limit, offset]),
   countPosts: async () => (await db.query<{ n: number }>("SELECT COUNT(*) n FROM entries WHERE kind='post' AND deleted_at IS NULL AND hidden=0 AND published IS NOT NULL"))[0]!.n,
   due: (now: string) => db.query<EntryRow>('SELECT * FROM entries WHERE scheduled_at IS NOT NULL AND scheduled_at<=? AND deleted_at IS NULL', [now]),

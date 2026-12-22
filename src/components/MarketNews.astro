@@ -1,12 +1,13 @@
 ---
 import type { NewsSnapshotItem } from '../core/types.ts';
-interface Props { lang: 'vi'|'en'|'zh-cn'; limit?: number; items: NewsSnapshotItem[]; title?: string; note?: string; heading?: 'h1'|'h2' }
+import { hreflang, ui } from '../i18n/ui.ts';
+interface Props { lang: string; limit?: number; items: NewsSnapshotItem[]; title?: string; note?: string; heading?: 'h1'|'h2' }
 const {lang,limit=24,items:all,title,note,heading:H='h2'}=Astro.props;
-const labels={vi:['Tin tức & Thị trường','Sầu riêng','Nông sản','Đọc nguồn gốc','Chưa có bản tin cập nhật.','Xem tất cả tin tức','Tin tổng hợp từ nguồn bên ngoài; không phải báo giá Hân Di.','Tất cả','Tìm theo tiêu đề hoặc nguồn báo','Không tìm thấy tin phù hợp.','Tin sầu riêng nổi bật','Ảnh minh họa Hân Di','Tin mới cập nhật','Lọc chuyên mục'],en:['News & Markets','Durian','Agriculture','Read original','No news updates yet.','All news','External headlines; not Hân Di price quotations.','All','Search headlines or publishers','No matching news.','Featured durian news','Hân Di illustrative photo','Latest news','Filter category'],'zh-cn':['新闻与市场','榴莲','农产品','阅读原文','暂无新闻更新。','查看全部新闻','外部新闻资讯，并非 Hân Di 报价。','全部','搜索标题或媒体','没有匹配的新闻。','榴莲焦点新闻','Hân Di 示意图片','最新资讯','筛选分类']};
-const l=labels[lang as keyof typeof labels];
+const t=ui(lang as string);
+const l=(['newsTitle','newsDurian','newsAgri','newsRead','newsNone','newsAll','newsNote','newsFilterAll','newsSearch','newsNoMatch','newsFeatured','newsPhoto','newsLatest','newsFilter'] as const).map((k)=>t(k));
 const featured=all.find(x=>x.category===0)||all[0];
 const rest=all.filter(x=>x!==featured).slice(0,limit-1);
-const date=(s:string)=>new Date(s).toLocaleDateString(lang,{timeZone:'Asia/Ho_Chi_Minh'});
+const date=(s:string)=>new Date(s).toLocaleDateString(hreflang(lang),{timeZone:'Asia/Ho_Chi_Minh'});
 ---
 <section class="white market-news" id="news" data-market-news><div class="wrap"><div class="news-heading"><div><div class="eyebrow">HÂN DI / MARKET INSIGHTS</div><H>{title||l[0]}</H><p>{note||l[6]}</p></div>{limit<24 && <a class="news-more" href={'/'+lang+'/news/'}>{l[5]} →</a>}</div>
 {limit===24 && <div class="news-controls"><label>{l[13]}<select data-category><option value="all">{l[7]}</option><option value="0">{l[1]}</option><option value="1">{l[2]}</option></select></label><label>{l[8]}<input type="search" data-search placeholder={l[8]}/></label></div>}
