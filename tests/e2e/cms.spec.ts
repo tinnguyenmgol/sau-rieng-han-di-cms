@@ -4,7 +4,10 @@ import { readFileSync } from 'node:fs';
 const TOKEN = 'e2e-bootstrap-token-000', PW = 'Vuon-sau-rieng-xanh-88', ADMIN = 'chu@handi.vn';
 const cf = process.env.E2E_TARGET === 'cloudflare';
 test.describe.configure({ mode: 'serial' });
-test.beforeEach(async ({ page }) => { await page.route(/googletagmanager\.com/, (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.__gtm=1' })); });
+test.beforeEach(async ({ page }) => {
+  await page.route(/googletagmanager\.com/, (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.__gtm=1' }));
+  await page.route(/^https:\/\/(maps|www)\.google\.com\//, (r) => r.fulfill({ contentType: 'text/html', body: '<p>map</p>' }));
+});
 
 async function login(page: Page, email = ADMIN, pw = PW) {
   await page.goto('/admin/');
@@ -29,6 +32,29 @@ async function checkOriginal(page: Page) {
 }
 
 test('website chạy trước khi khởi tạo CMS và không mất nội dung cũ', async ({ page }) => { await checkOriginal(page); });
+
+test('bản đồ Google Maps ở phần Liên hệ: 3 ngôn ngữ, lazy, responsive, CSP cho phép', async ({ page }) => {
+  const names = { vi: ['Chỉ đường đến cơ sở', 'Mở Google Maps', 'vi'], en: ['Get directions', 'Open in Google Maps', 'en'], 'zh-cn': ['导航到工厂', '在 Google 地图中打开', 'zh-CN'] } as const;
+  for (const [lang, [dir, open, hl]] of Object.entries(names)) {
+    const res = await page.goto(`/${lang}/`);
+    const csp = res!.headers()['content-security-policy'] ?? '';
+    expect(csp).not.toMatch(/(^|;)\s*(default-src|frame-src|child-src)\b/);
+    const frame = page.locator('#contact .map iframe');
+    await expect(frame).toHaveAttribute('loading', 'lazy');
+    await expect(frame).toHaveAttribute('src', `https://maps.google.com/maps?q=11.4156996%2C107.6726387&hl=${hl}&z=16&output=embed`);
+    await expect(frame).toHaveAttribute('title', /.+/);
+    await expect(page.getByRole('link', { name: dir })).toHaveAttribute('href', `https://www.google.com/maps/dir/?api=1&destination=11.4156996%2C107.6726387&hl=${hl}`);
+    await expect(page.getByRole('link', { name: open })).toHaveAttribute('href', /maps\/search\/\?api=1&query=11\.4156996%2C107\.6726387/);
+    await expect(page.locator('#contact a[href^="tel:+84828691313"]')).toHaveCount(1);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.goto('/vi/#contact');
+  expect(Math.round((await page.locator('#contact .map iframe').boundingBox())!.height)).toBe(400);
+  await page.setViewportSize({ width: 390, height: 800 }); await page.goto('/vi/#contact');
+  const box = (await page.locator('#contact .map iframe').boundingBox())!;
+  expect(Math.round(box.height)).toBe(280); expect(box.width).toBeLessThanOrEqual(390);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 720 });
+});
 
 test('khởi tạo Admin đầu tiên', async ({ page }) => {
   await page.goto('/admin/');

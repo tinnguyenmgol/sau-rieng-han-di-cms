@@ -23,7 +23,8 @@ function normalize(f: Field, value: unknown, problem: (m: string) => void): Fiel
     case 'number': {
       if (value === '' || value === null || value === undefined) return null;
       const n = Number(value);
-      if (!Number.isFinite(n) || n < 0) { problem(`"${f.label}" phải là số không âm.`); return null; }
+      const min = f.min ?? 0;
+      if (!Number.isFinite(n) || n < min) { problem(min === 0 ? `"${f.label}" phải là số không âm.` : `"${f.label}" tối thiểu ${min}.`); return null; }
       if (f.max && n > f.max) problem(`"${f.label}" tối đa ${f.max}.`);
       return n;
     }
@@ -81,7 +82,8 @@ export function normalizeEntry(kind: Kind, input: unknown): { data: EntryData; p
   const problems: FieldProblem[] = [];
   const data: EntryData = { shared: {}, i18n: {} };
   for (const f of sharedFields(kind)) {
-    data.shared[f.name] = normalize(f, src.shared?.[f.name], (message) => problems.push({ field: f.name, message }));
+    const raw = src.shared?.[f.name];
+    data.shared[f.name] = normalize(f, raw === undefined && f.default !== undefined ? f.default : raw, (message) => problems.push({ field: f.name, message }));
   }
   for (const lang of LANGS) {
     const out: Record<string, FieldValue> = {};

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { KINDS, type Kind } from '../core/schema.ts';
+import { KINDS, withDefaults, type Kind } from '../core/schema.ts';
 import type { EntryData } from '../core/types.ts';
 import { api, ApiError, imgUrl, LANGS, when, type Me } from './api.ts';
 import { ask, attempt, Button, Empty, Modal, Page, toast, useLoad } from './ui.tsx';
@@ -52,7 +52,7 @@ export function EditPage({ id, kind, me }: { id?: string; kind?: string; me: Me 
   const [history, setHistory] = useState(false); const [sched, setSched] = useState(''); const [refs, setRefs] = useState<Record<string, { id: string; title: string }[]>>({}); const [err, setErr] = useState('');
   const k: Kind | undefined = KINDS.find((x) => x.kind === (entry?.kind ?? kind));
   const canEdit = me.role !== 'viewer' && (!k?.adminOnly || me.role === 'admin');
-  const accept = (e: Entry) => { setEntry(e); setData(e.data); setDirty(false); setErrs([]); };
+  const accept = (e: Entry) => { setEntry(e); setData(withDefaults(KINDS.find((x) => x.kind === e.kind), e.data)); setDirty(false); setErrs([]); };
   useEffect(() => { setEntry(null); setErr(''); if (id) api<Entry>('GET', `content/${id}`).then(accept, (e) => setErr(e.message)); else setData({ shared: kind === 'product' ? { priceMode: 'contact', currency: 'VND' } : {}, i18n: { vi: {}, en: {}, 'zh-cn': {} } }); }, [id, kind]);
   const refKinds = useMemo(() => [...new Set(k?.groups.flatMap((g) => g.shared ?? []).flatMap((f) => (f.ref ? [f.ref] : [])) ?? [])], [k]);
   useEffect(() => { for (const r of refKinds) void attempt(async () => { const l = await api('GET', `content?kind=${r}`); setRefs((x) => ({ ...x, [r]: l })); }); }, [refKinds]);

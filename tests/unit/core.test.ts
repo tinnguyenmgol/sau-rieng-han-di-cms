@@ -3,7 +3,9 @@ import { hashPassword, passwordProblem, verifyPassword } from '../../src/core/pa
 import { renderRichText, sanitizeHtml } from '../../src/core/richtext.ts';
 import { isMediaKey, jsonForScript, safeUrl, slugify, splitSql } from '../../src/core/util.ts';
 import { normalizeEntry, publishProblems, translationStatus } from '../../src/core/validate.ts';
-import { KINDS, kindOf } from '../../src/core/schema.ts';
+import { KINDS, kindOf, MAP_DEFAULT, withDefaults } from '../../src/core/schema.ts';
+import { mapLinks } from '../../src/i18n/ui.ts';
+import { cspAllowsFrame, PUBLIC_CSP } from '../../src/core/csp.ts';
 import { SEED } from '../../src/core/seed.ts';
 import { inspectWebp, pickFolder } from '../../src/services/media.ts';
 import { assertPublicUrl, parseRss, titleKey } from '../../src/services/news.ts';
@@ -84,4 +86,49 @@ describe('tin tức', () => {
   it('báo lỗi khi không phải RSS', () => expect(() => parseRss('<html>captcha</html>', now)).toThrow());
   it('khóa chống trùng bỏ qua dấu câu, hoa thường', () => expect(titleKey('Giá Sầu Riêng: “tăng”!')).toBe(titleKey('giá sầu riêng tăng')));
   it.each(['http://a.vn/rss', 'https://localhost/x', 'https://127.0.0.1/', 'https://[::1]/', 'https://metadata.internal/', 'https://10.0.0.1/', 'https://a.vn:8080/', 'https://u:p@a.vn/', 'https://2130706433/', 'file:///etc/passwd'])('chặn SSRF %s', (u) => expect(() => assertPublicUrl(u)).toThrow());
+});
+
+describe('bản đồ Google Maps', () => {
+  const settingsKind = kindOf('settings')!;
+  it('tọa độ mặc định đúng cơ sở Hân Di, có trong dữ liệu gốc', () => {
+    expect(MAP_DEFAULT).toEqual({ lat: 11.4156996, lng: 107.6726387 });
+    expect(SEED.find((x) => x.id === 'settings')!.data.shared).toMatchObject({ mapEnabled: true, mapLatitude: 11.4156996, mapLongitude: 107.6726387 });
+  });
+  it('database đã khởi tạo (thiếu trường mới) vẫn nhận mặc định, không đụng giá trị đã có', () => {
+    const old = { shared: { hotline: '0828691313', zalo: '' }, i18n: {} };
+    const filled = withDefaults(settingsKind, old);
+    expect(filled.shared).toMatchObject({ hotline: '0828691313', mapEnabled: true, mapLatitude: 11.4156996, mapLongitude: 107.6726387 });
+    expect(old.shared).not.toHaveProperty('mapEnabled');
+    expect(withDefaults(settingsKind, { shared: { mapEnabled: false, mapLatitude: 10.5 }, i18n: {} }).shared).toMatchObject({ mapEnabled: false, mapLatitude: 10.5 });
+  });
+  it('lưu cài đặt từ dữ liệu cũ không tắt bản đồ; kiểm tra phạm vi tọa độ', () => {
+    const base = structuredClone(SEED.find((x) => x.id === 'settings')!.data);
+    for (const k of ['mapEnabled', 'mapLatitude', 'mapLongitude']) delete (base.shared as Record<string, unknown>)[k];
+    const { data, problems } = normalizeEntry(settingsKind, base);
+    expect(problems).toEqual([]);
+    expect(data.shared).toMatchObject({ mapEnabled: true, mapLatitude: 11.4156996, mapLongitude: 107.6726387 });
+    const bad = normalizeEntry(settingsKind, { ...base, shared: { ...base.shared, mapLatitude: 95, mapLongitude: -200 } });
+    expect(bad.problems.map((p) => p.field).sort()).toEqual(['mapLatitude', 'mapLongitude']);
+    expect(normalizeEntry(settingsKind, { ...base, shared: { ...base.shared, mapLatitude: -33.8, mapLongitude: -70.6 } }).problems).toEqual([]);
+    expect(normalizeEntry(settingsKind, { ...base, shared: { ...base.shared, newsLimit: -1 } }).problems[0]?.message).toContain('không âm');
+  });
+  it.each([['vi', 'vi'], ['en', 'en'], ['zh-cn', 'zh-CN']] as const)('link nhúng, mở bản đồ, chỉ đường theo ngôn ngữ %s', (lang, hl) => {
+    const m = mapLinks({ mapEnabled: true, mapLatitude: 11.4156996, mapLongitude: 107.6726387 }, lang)!;
+    expect(m.embed).toBe(`https://maps.google.com/maps?q=11.4156996%2C107.6726387&hl=${hl}&z=16&output=embed`);
+    expect(m.open).toBe(`https://www.google.com/maps/search/?api=1&query=11.4156996%2C107.6726387&hl=${hl}`);
+    expect(m.directions).toBe(`https://www.google.com/maps/dir/?api=1&destination=11.4156996%2C107.6726387&hl=${hl}`);
+    expect(m.embed).not.toMatch(/key=/);
+  });
+  it('tắt bản đồ hoặc tọa độ hỏng thì không hiện', () => {
+    expect(mapLinks({ mapEnabled: false, mapLatitude: 11.4, mapLongitude: 107.6 }, 'vi')).toBeNull();
+    expect(mapLinks({ mapEnabled: true, mapLatitude: null, mapLongitude: 107.6 }, 'vi')).toBeNull();
+    expect(mapLinks({ mapEnabled: true, mapLatitude: 'x', mapLongitude: 107.6 }, 'vi')).toBeNull();
+    expect(mapLinks({ mapEnabled: true, mapLatitude: 91, mapLongitude: 107.6 }, 'vi')).toBeNull();
+  });
+  it('CSP trang công khai cho phép iframe Google Maps, vẫn chặn object và nhúng ngược', () => {
+    for (const o of ['https://maps.google.com', 'https://www.google.com']) expect(cspAllowsFrame(PUBLIC_CSP, o)).toBe(true);
+    expect(PUBLIC_CSP).toContain("object-src 'none'");
+    expect(PUBLIC_CSP).toContain("frame-ancestors 'self'");
+    expect(cspAllowsFrame("default-src 'self'", 'https://maps.google.com')).toBe(false);
+  });
 });

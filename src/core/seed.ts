@@ -1,6 +1,7 @@
 // Nội dung gốc của website Astro V4, giữ nguyên câu chữ và ảnh.
 // Dùng cho hai việc: nạp vào CMS lần đầu, và làm nội dung dự phòng khi database chưa sẵn sàng.
 import { LANGS, type EntryData, type Lang } from './types.ts';
+import { MAP_DEFAULT } from './schema.ts';
 
 type T3 = [string, string, string];
 const tr = (o: Record<string, T3 | [T3, ...unknown[]]>, extra: (i: number) => Record<string, unknown> = () => ({})): EntryData['i18n'] =>
@@ -87,6 +88,7 @@ const settings: EntryData = {
     logo: '/assets/logo.webp', brandName: 'HÂN DI', brandTagline: 'AGRICULTURE', taxId: '5801569566',
     hotline: '0828691313', zalo: '', email: '', facebook: '', youtube: '', tiktok: '', instagram: '',
     gtmId: '', ogImage: '/assets/hero.webp', newsLimit: 6,
+    mapEnabled: true, mapLatitude: MAP_DEFAULT.lat, mapLongitude: MAP_DEFAULT.lng,
   },
   i18n: tr({
     companyName: ['HÂN DI AGRICULTURE', 'HÂN DI AGRICULTURE', 'HÂN DI AGRICULTURE'],

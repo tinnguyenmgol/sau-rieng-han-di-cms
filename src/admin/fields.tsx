@@ -38,7 +38,7 @@ export function FieldView(p: Props) {
     case 'bool': return <label class="check"><input type="checkbox" id={id} checked={value === true} disabled={disabled} onChange={(e) => onChange(e.currentTarget.checked)} /> {f.label}</label>;
     case 'textarea': body = <textarea {...common} rows={3} value={value ?? ''} placeholder={hint} />; break;
     case 'richtext': body = <RichText value={value ?? ''} onChange={onChange} disabled={disabled} folder={folder} label={f.label} />; break;
-    case 'number': body = <input {...common} type="number" min="0" step="any" value={value ?? ''} onInput={(e) => onChange(e.currentTarget.value === '' ? null : Number(e.currentTarget.value))} />; break;
+    case 'number': body = <input {...common} type="number" min={String(f.min ?? 0)} max={f.max !== undefined ? String(f.max) : undefined} step="any" value={value ?? ''} onInput={(e) => onChange(e.currentTarget.value === '' ? null : Number(e.currentTarget.value))} />; break;
     case 'select': body = <select {...common} value={value ?? f.options![0]!.value}>{f.options!.map((o) => <option value={o.value}>{o.label}</option>)}</select>; break;
     case 'ref': body = <select {...common} value={value ?? ''}><option value="">Không có</option>{(p.refs[f.ref!] ?? []).map((o) => <option value={o.id}>{o.title}</option>)}</select>; break;
     case 'image': body = <div class="image-field">{value ? <img src={imgUrl(value)} alt="" /> : <div class="no-image">Chưa có ảnh</div>}{!disabled && <div class="row"><button type="button" class="btn ghost" onClick={() => setPick(true)}>{value ? 'Đổi ảnh' : 'Chọn ảnh'}</button>{value && <button type="button" class="btn ghost" onClick={() => onChange('')}>Bỏ ảnh</button>}</div>}</div>; break;
