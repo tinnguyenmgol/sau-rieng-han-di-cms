@@ -22,9 +22,11 @@ export function aiService(deps: AppDeps) {
   async function call(c: Connection, req: { url: string; init: RequestInit }) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), TIMEOUT);
     let res: Response;
-    try { res = await deps.fetch(req.url, { ...req.init, signal: ctl.signal, redirect: 'error' }); }
-    catch (e) { throw new AppError(504, ctl.signal.aborted ? 'AI phản hồi quá lâu. Thử độ dài ngắn hơn hoặc thử lại.' : 'Không kết nối được nhà cung cấp AI.', 'ai_network'); }
+    try { res = await deps.fetch(req.url, { ...req.init, signal: ctl.signal, redirect: 'manual' }); }
+    catch (e) { if (!ctl.signal.aborted) console.error('CMS AI: không gọi được', new URL(req.url).hostname, e instanceof Error ? e.message : e); throw new AppError(504, ctl.signal.aborted ? 'AI phản hồi quá lâu. Thử độ dài ngắn hơn hoặc thử lại.' : 'Không kết nối được nhà cung cấp AI.', 'ai_network'); }
     finally { clearTimeout(t); }
+    // Workers không hỗ trợ redirect 'error', nên tự chặn: không bao giờ gửi API key sang địa chỉ khác.
+    if (res.status >= 300 && res.status < 400) throw new AppError(502, 'Nhà cung cấp AI chuyển hướng sang địa chỉ khác. Kiểm tra lại địa chỉ API.', 'ai_redirect');
     const body = await res.json().catch(() => null);
     if (!res.ok) throw providerError(res.status, body);
     void c; return body;
