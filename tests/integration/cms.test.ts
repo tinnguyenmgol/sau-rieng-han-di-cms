@@ -279,7 +279,7 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
     expect(post.data.i18n.vi).toMatchObject({ name: 'Cách chọn sầu riêng Ri6', slug: 'chon-ri6' });
     expect(post.data.i18n.vi.body).not.toContain('<script');
     expect(post.data.i18n.en.name).toBe('How to pick Ri6 durian');
-    expect((await (await site()).news(20)).some((x: { id: string }) => x.id === w.data.id)).toBe(false);
+    expect((await (await site()).find('post', 'chon-ri6')).entry).toBeFalsy(); // bản nháp chưa lên website
     // AI trả rác: không tốn lượt
     deps.fetch = (async () => Response.json({ content: [{ type: 'text', text: 'Xin lỗi' }] })) as unknown as typeof fetch;
     expect((await editor.call('POST', 'ai/write', { topic: 'Chủ đề thứ hai' })).data.code).toBe('ai_parse');
