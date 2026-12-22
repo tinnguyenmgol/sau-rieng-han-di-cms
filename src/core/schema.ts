@@ -13,6 +13,10 @@ export interface Field {
   options?: { value: string; label: string }[];
   ref?: string;
   fields?: Field[];
+  /** Giá trị dùng khi dữ liệu đã lưu chưa có trường này (database tạo trước khi thêm trường). */
+  default?: boolean | number | string;
+  /** Số nhỏ nhất cho kiểu number (mặc định 0). */
+  min?: number;
 }
 export interface Group { id: string; label: string; help?: string; shared?: Field[]; i18n?: Field[] }
 export interface Kind {
@@ -28,6 +32,9 @@ export interface Kind {
   mediaFolder: string;
   groups: Group[];
 }
+
+/** Vị trí cơ sở Hân Di (Đạ Huoai 2, Lâm Đồng). */
+export const MAP_DEFAULT = { lat: 11.4156996, lng: 107.6726387 } as const;
 
 const text = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'text', max: 300, ...o });
 const area = (name: string, label: string, o: Partial<Field> = {}): Field => ({ name, label, type: 'textarea', max: 3000, ...o });
@@ -105,6 +112,15 @@ export const KINDS: Kind[] = [
           { name: 'email', label: 'Email', type: 'email' },
         ],
         i18n: [text('callLabel', 'Chữ trên nút gọi điện', { required: true, max: 60 }), text('zaloLabel', 'Chữ trên nút Zalo', { max: 60 })],
+      },
+      {
+        id: 'map', label: 'Bản đồ',
+        help: 'Bản đồ Google Maps ở phần Liên hệ (miễn phí, không cần API key). Lấy tọa độ: mở Google Maps, nhấn giữ vào vị trí cơ sở, chép 2 số hiện ra.',
+        shared: [
+          { name: 'mapEnabled', label: 'Hiện bản đồ ở phần Liên hệ', type: 'bool', default: true },
+          { name: 'mapLatitude', label: 'Vĩ độ (latitude)', type: 'number', min: -90, max: 90, default: MAP_DEFAULT.lat, help: 'Ví dụ 11.4156996' },
+          { name: 'mapLongitude', label: 'Kinh độ (longitude)', type: 'number', min: -180, max: 180, default: MAP_DEFAULT.lng, help: 'Ví dụ 107.6726387' },
+        ],
       },
       {
         id: 'social', label: 'Mạng xã hội',
@@ -208,5 +224,12 @@ export const KINDS: Kind[] = [
 
 export const kindOf = (k: string): Kind | undefined => KINDS.find((x) => x.kind === k);
 export const sharedFields = (k: Kind) => k.groups.flatMap((g) => g.shared ?? []);
+/** Điền giá trị mặc định cho trường dùng chung còn thiếu (dữ liệu cũ chưa có trường mới). Không sửa object gốc. */
+export function withDefaults<T extends { shared: Record<string, unknown> }>(k: Kind | undefined, data: T): T {
+  if (!k) return data;
+  let shared: Record<string, unknown> | null = null;
+  for (const f of sharedFields(k)) if (f.default !== undefined && data.shared?.[f.name] === undefined) (shared ??= { ...data.shared })[f.name] = f.default;
+  return shared ? { ...data, shared } : data;
+}
 export const i18nFields = (k: Kind) => k.groups.flatMap((g) => g.i18n ?? []);
 export const MEDIA_FOLDERS = ['products', 'frozen', 'processing', 'warehouse', 'orchard', 'news', 'banners'] as const;

@@ -1,9 +1,10 @@
 ---
 import type { Site } from '../services/site.ts';
-import { phoneHref, phoneText, str, ui, zaloHref } from '../i18n/ui.ts';
+import { mapLinks, phoneHref, phoneText, str, ui, zaloHref } from '../i18n/ui.ts';
 interface Props { site: Site; number?: string }
 const { site, number } = Astro.props;
 const h = site.home.v, s = site.settings, t = ui(site.lang);
+const map = mapLinks(s, site.lang);
 ---
 <section class="contact" id="contact"><div class="wrap">
   {h.contact_eyebrow && <div class="eyebrow">{number ? `${number} / ` : ''}{h.contact_eyebrow}</div>}
@@ -11,4 +12,11 @@ const h = site.home.v, s = site.settings, t = ui(site.lang);
   <a class="btn" href={phoneHref(s.hotline)}>{s.callLabel} · {phoneText(s.hotline)}</a>
   {s.zalo && <a class="btn outline" href={zaloHref(s.zalo)} target="_blank" rel="noopener noreferrer">{str(s.zaloLabel) || 'Zalo'} · {phoneText(s.zalo)}</a>}
   {s.email && <a class="btn outline" href={`mailto:${s.email}`}>{t('email')}: {s.email}</a>}
+  {map && <div class="map">
+    <iframe src={map.embed} title={t('mapTitle')} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+    <div class="map-actions">
+      <a class="btn" href={map.directions} target="_blank" rel="noopener noreferrer">{t('directions')}</a>
+      <a class="btn outline" href={map.open} target="_blank" rel="noopener noreferrer">{t('openMap')}</a>
+    </div>
+  </div>}
 </div></section>

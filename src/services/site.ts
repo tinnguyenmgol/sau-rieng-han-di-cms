@@ -1,6 +1,6 @@
 // Dựng dữ liệu cho website công khai từ nội dung đã xuất bản.
 import { DEFAULT_LANG, LANGS, type AppDeps, type EntryData, type EntryRow, type FieldValue, type Lang, type NewsSnapshotItem } from '../core/types.ts';
-import { i18nFields, kindOf } from '../core/schema.ts';
+import { i18nFields, kindOf, withDefaults } from '../core/schema.ts';
 import { SEED } from '../core/seed.ts';
 import { plainText } from '../core/richtext.ts';
 import { imageUrl, sha256Hex } from '../core/util.ts';
@@ -23,6 +23,7 @@ const empty = (v: FieldValue | undefined) => v === undefined || v === null || v 
 /** Trường nào thiếu bản dịch thì lấy tiếng Việt. */
 export function resolveEntry(row: Base['rows'][number]['row'], data: EntryData, lang: Lang): PublicEntry {
   const kind = kindOf(row.kind)!;
+  data = withDefaults(kind, data);
   const own = data.i18n[lang] ?? {}, vi = data.i18n[DEFAULT_LANG] ?? {};
   const translated = !empty(own[kind.titleField]);
   const v: Values = { ...data.shared };

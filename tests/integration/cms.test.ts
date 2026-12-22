@@ -195,6 +195,29 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
     expect(await site()).toMatchObject({ gtmId: 'GTM-ABC1234', settings: { zalo: '0828691313' } });
   });
 
+  it('bản đồ: database cũ chưa có trường bản đồ vẫn dùng tọa độ mặc định; Admin tắt/sửa được', async () => {
+    await admin.setup();
+    // Giả lập database khởi tạo trước khi có bản đồ: xóa 3 trường khỏi bản nháp và bản công khai.
+    for (const col of ['draft', 'published']) {
+      const row = (await deps.db!.query<{ j: string }>(`SELECT ${col} AS j FROM entries WHERE id='settings'`))[0]!;
+      const d = JSON.parse(row.j); delete d.shared.mapEnabled; delete d.shared.mapLatitude; delete d.shared.mapLongitude;
+      await deps.db!.run(`UPDATE entries SET ${col}=? WHERE id='settings'`, [JSON.stringify(d)]);
+    }
+    expect((await site('en')).settings).toMatchObject({ mapEnabled: true, mapLatitude: 11.4156996, mapLongitude: 107.6726387 });
+    const s = (await admin.call('GET', 'content/settings')).data;
+    expect(JSON.parse((await deps.db!.query<{ j: string }>("SELECT published AS j FROM entries WHERE id='settings'"))[0]!.j).shared).not.toHaveProperty('mapEnabled');
+    delete s.data.shared.mapEnabled; delete s.data.shared.mapLatitude; delete s.data.shared.mapLongitude;
+    // Lưu cài đặt từ dữ liệu cũ (không gửi trường bản đồ) không được tắt bản đồ.
+    const kept = (await admin.call('PUT', 'content/settings', { data: s.data, version: s.version })).data;
+    expect(kept.data.shared).toMatchObject({ mapEnabled: true, mapLatitude: 11.4156996, mapLongitude: 107.6726387 });
+    kept.data.shared.mapEnabled = false; kept.data.shared.mapLatitude = 11.5;
+    const off = (await admin.call('PUT', 'content/settings', { data: kept.data, version: kept.version })).data;
+    await admin.call('POST', 'content/settings/publish', { version: off.version });
+    expect((await site()).settings).toMatchObject({ mapEnabled: false, mapLatitude: 11.5, hotline: '0828691313' });
+    const cur = (await admin.call('GET', 'content/settings')).data; cur.data.shared.mapLatitude = 200;
+    expect((await admin.call('PUT', 'content/settings', { data: cur.data, version: cur.version })).status).toBe(422);
+  });
+
   it('đa ngôn ngữ: fallback tiếng Việt, hreflang chỉ gồm bản có thật, slug riêng', async () => {
     await admin.setup();
     let p = await newProduct(admin, 'Monthong');

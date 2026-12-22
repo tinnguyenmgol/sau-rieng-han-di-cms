@@ -2,6 +2,7 @@ import { defineMiddleware } from 'astro:middleware';
 import { getDeps } from '#platform';
 import { authService } from './services/auth.ts';
 import { readSessionToken } from './api/handler.ts';
+import { PUBLIC_CSP } from './core/csp.ts';
 
 const ADMIN_CSP = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
@@ -36,7 +37,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     h.set('X-Robots-Tag', 'noindex, nofollow');
     h.set('X-Frame-Options', 'DENY');
   } else if (!isApi && !isMedia) {
-    h.set('Content-Security-Policy', "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+    h.set('Content-Security-Policy', PUBLIC_CSP);
     if (ctx.locals.preview) { h.set('Cache-Control', 'no-store, private'); h.set('X-Robots-Tag', 'noindex, nofollow'); }
     else if (!h.has('Cache-Control')) h.set('Cache-Control', 'public, max-age=0, must-revalidate');
     if (deps.config.isPreviewDeployment) h.set('X-Robots-Tag', 'noindex, nofollow');

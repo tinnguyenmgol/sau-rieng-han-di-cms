@@ -12,6 +12,9 @@ const S = {
   prev: ['Trang trước', 'Previous', '上一页'], next: ['Trang sau', 'Next', '下一页'], email: ['Email', 'Email', '邮箱'], address: ['Địa chỉ', 'Address', '地址'],
   hours: ['Giờ làm việc', 'Business hours', '营业时间'], taxId: ['MST', 'Tax ID', '税号'], breadcrumb: ['Đường dẫn trang', 'Breadcrumb', '导航路径'],
   notFound: ['Không tìm thấy trang', 'Page not found', '页面不存在'], notFoundText: ['Trang này không tồn tại hoặc đã được chuyển đi.', 'This page does not exist or has moved.', '该页面不存在或已移动。'],
+  mapTitle: ['Bản đồ vị trí cơ sở Hân Di', 'Map of the Hân Di facility', 'Hân Di 工厂位置地图'],
+  openMap: ['Mở Google Maps', 'Open in Google Maps', '在 Google 地图中打开'],
+  directions: ['Chỉ đường đến cơ sở', 'Get directions', '导航到工厂'],
   empty: ['Nội dung đang được cập nhật.', 'Content is being updated.', '内容正在更新。'], preview: ['Bạn đang xem bản nháp. Khách truy cập chưa thấy nội dung này.', 'Draft preview. Visitors cannot see this yet.', '草稿预览，访客尚不可见。'],
 } as const;
 export type UiKey = keyof typeof S;
@@ -29,4 +32,18 @@ export const dateText = (s: string | null, lang: Lang) => (s ? new Date(s).toLoc
 export function priceText(v: Record<string, FieldValue>, lang: Lang, contact: string) {
   if (v.priceMode !== 'fixed' || typeof v.price !== 'number') return contact;
   return `${new Intl.NumberFormat(HREFLANG[lang], { style: 'currency', currency: str(v.currency) || 'VND' }).format(v.price)}${v.priceUnit ? ` / ${v.priceUnit}` : ''}`;
+}
+
+/** Google Maps nhúng miễn phí, không cần API key. Trả về null nếu tọa độ không hợp lệ hoặc đã tắt bản đồ. */
+export function mapLinks(v: Record<string, FieldValue>, lang: Lang) {
+  if (v.mapEnabled === false) return null;
+  const lat = Number(v.mapLatitude), lng = Number(v.mapLongitude);
+  if (v.mapLatitude === null || v.mapLatitude === '' || v.mapLongitude === null || v.mapLongitude === '') return null;
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  const at = `${lat},${lng}`, hl = HREFLANG[lang];
+  return {
+    embed: `https://maps.google.com/maps?q=${encodeURIComponent(at)}&hl=${hl}&z=16&output=embed`,
+    open: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(at)}&hl=${hl}`,
+    directions: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(at)}&hl=${hl}`,
+  };
 }

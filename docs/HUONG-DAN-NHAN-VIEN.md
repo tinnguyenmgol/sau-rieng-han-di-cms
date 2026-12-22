@@ -22,6 +22,7 @@ Mở `https://saurienghandi.com/admin/`, đăng nhập bằng email và mật kh
 | Lấy lại mục đã xóa | Thùng rác > Khôi phục |
 | Tải nhiều ảnh | Hình ảnh > kéo thả vào khung |
 | Đổi hotline, Zalo, địa chỉ | Cài đặt doanh nghiệp (chỉ Admin) |
+| Bật/tắt bản đồ Google Maps, sửa tọa độ cơ sở | Cài đặt doanh nghiệp → Bản đồ (chỉ Admin) |
 
 ## Ảnh
 
