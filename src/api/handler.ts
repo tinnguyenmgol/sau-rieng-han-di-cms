@@ -10,6 +10,7 @@ import { runScheduled } from '../services/cron.ts';
 import { isSeeded, migrate, pendingMigrations } from '../services/system.ts';
 import { auditRepo, auditStmt, metaRepo } from '../repositories/misc.ts';
 import { parseTheme, THEMES, validateTheme } from '../core/theme.ts';
+import { aiService } from '../services/ai.ts';
 import { usersRepo } from '../repositories/users.ts';
 
 interface Ctx { req: Request; url: URL; deps: AppDeps; client: ClientInfo; session: Session; params: string[]; body: Record<string, unknown> }
@@ -73,6 +74,12 @@ export const ROUTES: Route[] = [
   } },
 
   { method: 'GET', path: re('schema'), access: 'viewer', run: async () => KINDS },
+  // Viết bài bằng AI: Admin cài key; Editor trở lên viết bài nháp. Key không bao giờ trả về trình duyệt.
+  { method: 'GET', path: re('ai'), access: 'editor', run: async (c) => { const p = await aiService(c.deps).getPublic(); return c.session.actor.role === 'admin' ? p : { hasKey: p.hasKey, enabled: p.enabled, model: p.model, provider: p.provider, usage: p.usage, dailyLimit: p.dailyLimit }; } },
+  { method: 'PUT', path: re('ai'), access: 'admin', run: (c) => aiService(c.deps).save(c.body, c.session.actor) },
+  { method: 'DELETE', path: re('ai'), access: 'admin', run: (c) => aiService(c.deps).remove(c.session.actor) },
+  { method: 'POST', path: re('ai/test'), access: 'admin', run: async (c) => { await auth(c).limit(`ai-test:${c.session.actor.id}`, 20, 10); return aiService(c.deps).test(); } },
+  { method: 'POST', path: re('ai/write'), access: 'editor', run: async (c) => { await auth(c).limit(`ai-write:${c.session.actor.id}`, 10, 10); return aiService(c.deps).write(c.body, c.session.actor); } },
   // Giao diện website: chỉ Admin đổi; ghi nhật ký.
   { method: 'GET', path: re('theme'), access: 'admin', run: async (c) => ({ current: parseTheme(await metaRepo(c.deps.db!).get('theme')), themes: THEMES }) },
   { method: 'PUT', path: re('theme'), access: 'admin', run: async (c) => {

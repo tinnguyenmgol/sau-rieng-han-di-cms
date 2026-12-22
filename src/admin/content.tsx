@@ -4,6 +4,7 @@ import type { EntryData } from '../core/types.ts';
 import { api, ApiError, imgUrl, LANGS, when, type Me } from './api.ts';
 import { ask, attempt, Button, Empty, Modal, Page, toast, useLoad } from './ui.tsx';
 import { FieldView } from './fields.tsx';
+import { AiWriteButton } from './ai.tsx';
 
 export interface Summary { id: string; kind: string; title: string; image: string; status: 'draft' | 'changed' | 'published'; hidden: boolean; version: number; scheduledAt: string | null; publishedAt: string | null; updatedAt: string; updatedBy: string | null; translations: Record<string, 'full' | 'partial' | 'missing'>; featured: boolean; deletedAt: string | null }
 interface Entry extends Summary { data: EntryData; slugs: { lang: string; slug: string }[] }
@@ -23,7 +24,7 @@ export function ListPage({ kind, me }: { kind: string; me: Me }) {
   const shift = (i: number, d: number) => { const l = [...order]; const [x] = l.splice(i, 1); l.splice(i + d, 0, x!); void saveOrder(l); };
   const list = order.filter((r) => r.title.toLowerCase().includes(q.toLowerCase()) && (!filter || (filter === 'missing' ? Object.values(r.translations).some((t) => t !== 'full') : filter === 'hidden' ? r.hidden : r.status === filter)));
   const sortable = canEdit && !trash && !q && !filter && kind !== 'post';
-  return <Page title={k.plural} actions={<><Button kind="ghost" onClick={() => setTrash(!trash)}>{trash ? 'Về danh sách' : 'Thùng rác'}</Button>{canEdit && <a class="btn" href={`#/new/${kind}`}>Thêm {k.label.toLowerCase()}</a>}</>}>
+  return <Page title={k.plural} actions={<><Button kind="ghost" onClick={() => setTrash(!trash)}>{trash ? 'Về danh sách' : 'Thùng rác'}</Button>{canEdit && kind === 'post' && !trash && <AiWriteButton me={me} />}{canEdit && <a class="btn" href={`#/new/${kind}`}>Thêm {k.label.toLowerCase()}</a>}</>}>
     <div class="filters"><input type="search" placeholder="Tìm theo tên" aria-label="Tìm" value={q} onInput={(e) => setQ(e.currentTarget.value)} /><select aria-label="Lọc trạng thái" value={filter} onChange={(e) => setFilter(e.currentTarget.value)}><option value="">Tất cả trạng thái</option><option value="published">Đã xuất bản</option><option value="changed">Có thay đổi</option><option value="draft">Bản nháp</option><option value="hidden">Đang ẩn</option><option value="missing">Thiếu bản dịch</option></select></div>
     {err && <Empty>{err}</Empty>}{rows && !list.length && <Empty>{trash ? 'Thùng rác trống.' : `Chưa có ${k.label.toLowerCase()} nào.`}</Empty>}
     <ul class="cards">{list.map((r, i) => <li key={r.id} draggable={sortable} class={drag === r.id ? 'dragging' : ''} onDragStart={() => setDrag(r.id)} onDragEnd={() => setDrag(null)} onDragOver={(e) => sortable && e.preventDefault()}

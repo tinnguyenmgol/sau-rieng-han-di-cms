@@ -24,6 +24,8 @@ export function backupService(deps: AppDeps) {
     async exportJson(includeUsers = false): Promise<Backup> {
       const tables: Backup['tables'] = {};
       for (const t of [...CONTENT_TABLES, ...(includeUsers ? ['users'] : [])]) if ((await columns(db, t)).length) tables[t] = await readAll(db, t);
+      // Bí mật (API key AI…) không bao giờ nằm trong bản sao lưu.
+      if (tables.meta) tables.meta = tables.meta.filter((r) => !String(r.key).startsWith('secret:'));
       return { format: 'handi-cms-backup', version: 1, createdAt: deps.now().toISOString(), includesUsers: includeUsers, tables };
     },
     async exportSql(includeUsers = false): Promise<string> {
@@ -49,8 +51,9 @@ export function backupService(deps: AppDeps) {
         const cols = new Set(await columns(db, t));
         if (!cols.size) continue;
         const keep = t === 'users' || t === 'audit_log' || t === 'content';
-        if (!keep) stmts.push({ sql: `DELETE FROM ${t}` });
+        if (!keep) stmts.push({ sql: t === 'meta' ? "DELETE FROM meta WHERE key NOT LIKE 'secret:%'" : `DELETE FROM ${t}` });
         for (const r of rows) {
+          if (t === 'meta' && String(r.key).startsWith('secret:')) continue;
           const keys = Object.keys(r).filter((k) => cols.has(k));
           if (t === 'entries') { JSON.parse(String(r.draft)); if (r.published) JSON.parse(String(r.published)); }
           if (keys.some((k) => r[k] !== null && !['string', 'number'].includes(typeof r[k]))) throw new AppError(422, `Dữ liệu bảng ${t} không hợp lệ.`, 'validation');

@@ -24,6 +24,8 @@ Mở `https://saurienghandi.com/admin/`, đăng nhập bằng email và mật kh
 | Đổi hotline, Zalo, địa chỉ | Cài đặt doanh nghiệp (chỉ Admin) |
 | Bật/tắt bản đồ Google Maps, sửa tọa độ cơ sở | Cài đặt doanh nghiệp → Bản đồ (chỉ Admin) |
 | Đổi giao diện website (4 giao diện), màu nhấn, hiệu ứng | Giao diện (chỉ Admin): Xem trước rồi Áp dụng |
+| Cài API key AI (Claude, ChatGPT, Gemini, OpenRouter, DeepSeek…) | Viết bài bằng AI (chỉ Admin): chọn nhà cung cấp, dán key, Lưu, Kiểm tra key, chọn model |
+| Nhờ AI viết bài | Bài viết → ✦ Viết bằng AI: nhập chủ đề, thông tin thật của Hân Di → AI tạo **bản nháp** 3 thứ tiếng; đọc lại, điền chỗ [CẦN BỔ SUNG], chọn ảnh thật rồi mới Xuất bản |
 | Số liệu nổi bật (nhà vườn, sản lượng, năm kinh nghiệm) | Cài đặt doanh nghiệp → Số liệu nổi bật (chỉ Admin) |
 
 ## Ảnh
