@@ -1,17 +1,17 @@
 ---
-import news from '../news.json';
-const {lang,limit=24}=Astro.props;
+import type { NewsSnapshotItem } from '../core/types.ts';
+interface Props { lang: 'vi'|'en'|'zh-cn'; limit?: number; items: NewsSnapshotItem[]; title?: string; note?: string; heading?: 'h1'|'h2' }
+const {lang,limit=24,items:all,title,note,heading:H='h2'}=Astro.props;
 const labels={vi:['Tin tức & Thị trường','Sầu riêng','Nông sản','Đọc nguồn gốc','Chưa có bản tin cập nhật.','Xem tất cả tin tức','Tin tổng hợp từ nguồn bên ngoài; không phải báo giá Hân Di.','Tất cả','Tìm theo tiêu đề hoặc nguồn báo','Không tìm thấy tin phù hợp.','Tin sầu riêng nổi bật','Ảnh minh họa Hân Di','Tin mới cập nhật','Lọc chuyên mục'],en:['News & Markets','Durian','Agriculture','Read original','No news updates yet.','All news','External headlines; not Hân Di price quotations.','All','Search headlines or publishers','No matching news.','Featured durian news','Hân Di illustrative photo','Latest news','Filter category'],'zh-cn':['新闻与市场','榴莲','农产品','阅读原文','暂无新闻更新。','查看全部新闻','外部新闻资讯，并非 Hân Di 报价。','全部','搜索标题或媒体','没有匹配的新闻。','榴莲焦点新闻','Hân Di 示意图片','最新资讯','筛选分类']};
 const l=labels[lang as keyof typeof labels];
-const all=news[lang as keyof typeof news] || [];
 const featured=all.find(x=>x.category===0)||all[0];
-const items=all.filter(x=>x!==featured).slice(0,limit-1);
+const rest=all.filter(x=>x!==featured).slice(0,limit-1);
 const date=(s:string)=>new Date(s).toLocaleDateString(lang,{timeZone:'Asia/Ho_Chi_Minh'});
 ---
-<section class="white market-news" id="news" data-market-news><div class="wrap"><div class="news-heading"><div><div class="eyebrow">HÂN DI / MARKET INSIGHTS</div><h2>{l[0]}</h2><p>{l[6]}</p></div>{limit<24 && <a class="news-more" href={'/'+lang+'/news/'}>{l[5]} →</a>}</div>
+<section class="white market-news" id="news" data-market-news><div class="wrap"><div class="news-heading"><div><div class="eyebrow">HÂN DI / MARKET INSIGHTS</div><H>{title||l[0]}</H><p>{note||l[6]}</p></div>{limit<24 && <a class="news-more" href={'/'+lang+'/news/'}>{l[5]} →</a>}</div>
 {limit===24 && <div class="news-controls"><label>{l[13]}<select data-category><option value="all">{l[7]}</option><option value="0">{l[1]}</option><option value="1">{l[2]}</option></select></label><label>{l[8]}<input type="search" data-search placeholder={l[8]}/></label></div>}
 {featured && <article class="news-feature" data-news-item data-kind={featured.category}><div class="news-photo"><img src={featured.category===0?'/assets/fresh.webp':'/assets/orchard.webp'} alt={l[11]} loading="lazy"/><span>{l[11]}</span></div><div class="news-feature-copy"><div class="eyebrow">{featured.category===0?l[10]:l[12]}</div><small>{featured.source} · <time datetime={featured.date}>{date(featured.date)}</time></small><h3><a href={featured.url} target="_blank" rel="noopener noreferrer">{featured.title}</a></h3><a class="news-more" href={featured.url} target="_blank" rel="noopener noreferrer">{l[3]} →</a></div></article>}
-<div class="news-grid">{items.map(item=><article data-news-item data-kind={item.category}><div class="news-tag">{l[item.category+1]}</div><small>{item.source} · <time datetime={item.date}>{date(item.date)}</time></small><h3><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a></h3><a class="news-more" href={item.url} target="_blank" rel="noopener noreferrer">{l[3]} →</a></article>)}</div>
+<div class="news-grid">{rest.map(item=><article data-news-item data-kind={item.category}><div class="news-tag">{l[item.category+1]}</div><small>{item.source} · <time datetime={item.date}>{date(item.date)}</time></small><h3><a href={item.url} target="_blank" rel="noopener noreferrer">{item.title}</a></h3><a class="news-more" href={item.url} target="_blank" rel="noopener noreferrer">{l[3]} →</a></article>)}</div>
 {!all.length && <p>{l[4]}</p>}<p data-empty hidden role="status">{l[9]}</p></div></section>
 <script>
 function setup(){document.querySelectorAll<HTMLElement>('[data-market-news]').forEach(root=>{const search=root.querySelector<HTMLInputElement>('[data-search]');const cat=root.querySelector<HTMLSelectElement>('[data-category]');if(!search||!cat)return;const apply=()=>{let count=0;root.querySelectorAll<HTMLElement>('[data-news-item]').forEach(item=>{const match=(cat.value==='all'||item.dataset.kind===cat.value)&&(item.textContent||'').toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase());item.hidden=!match;if(match)count++});const empty=root.querySelector<HTMLElement>('[data-empty]');if(empty)empty.hidden=count>0};search.addEventListener('input',apply);cat.addEventListener('change',apply)})}setup();

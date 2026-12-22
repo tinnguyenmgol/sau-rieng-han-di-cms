@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.astro
+.wrangler
+.env
+.env.*
+.dev.vars*
+data
+backups
+test-results
+playwright-report
+dist-node

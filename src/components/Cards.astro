@@ -1,0 +1,14 @@
+---
+import type { PublicEntry, Site } from '../services/site.ts';
+import { dateText, priceText, ui } from '../i18n/ui.ts';
+interface Props { site: Site; items: PublicEntry[]; mode: 'product' | 'post' }
+const { site, items, mode } = Astro.props;
+const { lang, img } = site, t = ui(lang);
+---
+<div class={mode === 'post' ? 'posts' : 'products'}>{items.map((e) => <article>
+  <a href={e.path}>{e.v.image && <img src={img(e.v.image)} alt={String(e.v.name)} loading="lazy" decoding="async" />}</a>
+  {mode === 'post' && <small>{dateText(e.publishedAt, lang)}</small>}
+  <h3><a href={e.path}>{e.v.name}</a></h3>
+  {e.v.summary && <p>{e.v.summary}</p>}
+  {mode === 'product' && <p class="price">{priceText(e.v, lang, t('contactPrice'))}</p>}
+</article>)}</div>

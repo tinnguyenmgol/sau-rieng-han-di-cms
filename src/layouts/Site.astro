@@ -1,0 +1,82 @@
+---
+import type { Lang } from '../core/types.ts';
+import { LANGS } from '../core/types.ts';
+import type { Site } from '../services/site.ts';
+import { jsonForScript } from '../core/util.ts';
+import { getDeps } from '#platform';
+import { HREFLANG, LANG_LABEL, phoneHref, str, ui, zaloHref } from '../i18n/ui.ts';
+
+interface Props {
+  site: Site; title: string; description?: string; path: string; alternates?: Partial<Record<Lang, string>>; canonical?: string;
+  image?: unknown; noindex?: boolean; type?: 'website' | 'article' | 'product'; jsonLd?: object[]; preload?: string;
+}
+const { site, title, description = '', path, alternates = {}, canonical, image, noindex, type = 'website', jsonLd = [], preload } = Astro.props;
+const { lang, settings: s, img, gtmId, preview } = site;
+const t = ui(lang);
+const origin = getDeps().config.siteUrl || Astro.url.origin;
+const abs = (u: string) => new URL(u, origin).href;
+const canon = canonical || abs(path);
+const og = img(image || s.ogImage);
+const brand = 'Hân Di';
+const fullTitle = title.includes(brand) || title.includes('HÂN DI') ? title : `${title} | ${brand}`;
+const home = `/${lang}/`;
+const langHref = (l: Lang) => alternates[l] ?? `/${l}/`;
+const org = {
+  '@context': 'https://schema.org', '@type': 'Organization', '@id': `${origin}/#organization`, name: str(s.legalName) || str(s.companyName), alternateName: 'Hân Di', url: `${origin}/vi/`,
+  logo: abs(img(s.logo)), telephone: phoneHref(s.hotline).slice(4), ...(s.taxId ? { taxID: s.taxId } : {}), ...(s.email ? { email: s.email } : {}),
+  ...(s.address ? { address: { '@type': 'PostalAddress', streetAddress: s.address, addressCountry: 'VN' } } : {}),
+  ...([s.facebook, s.youtube, s.tiktok, s.instagram].some(Boolean) ? { sameAs: [s.facebook, s.youtube, s.tiktok, s.instagram].filter(Boolean) } : {}),
+};
+const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']] as const).filter(([k]) => s[k]);
+---
+<!doctype html>
+<html lang={HREFLANG[lang]}>
+<head>
+  {!preview && <Fragment><script is:inline define:vars={{ gtmId }}>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);</script></Fragment>}
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{fullTitle}</title>
+  {description && <meta name="description" content={description} />}
+  {(noindex || preview) && <meta name="robots" content="noindex" />}
+  <link rel="canonical" href={canon} />
+  {LANGS.filter((l) => alternates[l]).map((l) => <link rel="alternate" hreflang={HREFLANG[l]} href={abs(alternates[l]!)} />)}
+  {alternates.vi && <link rel="alternate" hreflang="x-default" href={abs(alternates.vi)} />}
+  <meta property="og:type" content={type} /><meta property="og:site_name" content={str(s.companyName)} />
+  <meta property="og:title" content={fullTitle} />{description && <meta property="og:description" content={description} />}
+  <meta property="og:url" content={canon} /><meta property="og:locale" content={{ vi: 'vi_VN', en: 'en_US', 'zh-cn': 'zh_CN' }[lang]} />
+  {og && <meta property="og:image" content={abs(og)} />}
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#092b20" />
+  <link rel="icon" href="/assets/favicon.png" />
+  {preload && <link rel="preload" as="image" href={preload} fetchpriority="high" />}
+  <link rel="stylesheet" href="/style.css" />
+  {[org, ...jsonLd].map((x) => <script is:inline type="application/ld+json" set:html={jsonForScript(x)} />)}
+</head>
+<body>
+  {!preview && <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>}
+  {preview && <div class="preview-bar" role="status">{t('preview')}</div>}
+  <header><nav aria-label="Navigation">
+    <a class="brand" href={home}><img src={img(s.logo)} alt="HD" width="64" height="64" /><span>{s.brandName}<small>{s.brandTagline}</small></span></a>
+    <input type="checkbox" id="menu-toggle" aria-label={t('menu')} /><label for="menu-toggle" class="menu-button" aria-hidden="true"><span></span></label>
+    <div class="nav-links">
+      <a href={`${home}#about`}>{s.navAbout}</a><a href={`/${lang}/services/`}>{s.navServices}</a><a href={`/${lang}/products/`}>{s.navProducts}</a>
+      <a href={`/${lang}/news/`}>{s.navNews}</a><a href={`${home}#contact`}>{s.navContact}</a>
+    </div>
+    <div class="langs">{LANGS.map((l) => <a href={langHref(l)} hreflang={HREFLANG[l]} lang={HREFLANG[l]} aria-current={l === lang ? 'page' : undefined}>{LANG_LABEL[l]}</a>)}</div>
+  </nav></header>
+  <main><slot /></main>
+  <footer><div class="wrap footer-grid">
+    <div><img src={img(s.logo)} alt="HD" loading="lazy" /><p>{s.companyName}</p>{s.footerText && <p class="muted pre">{s.footerText}</p>}</div>
+    <div><p>{[s.legalName, s.taxId].filter(Boolean).join(' · ')}</p>{s.address && <p>{s.address}</p>}{s.legalInfo && <p class="muted pre">{s.legalInfo}</p>}</div>
+    <div>
+      <p><a href={phoneHref(s.hotline)}>{s.callLabel}: {s.hotline}</a></p>
+      {s.email && <p><a href={`mailto:${s.email}`}>{s.email}</a></p>}{s.hours && <p>{t('hours')}: {s.hours}</p>}
+      {socials.length > 0 && <p class="socials">{socials.map(([k, n]) => <a href={str(s[k])} target="_blank" rel="noopener noreferrer">{n}</a>)}</p>}
+    </div>
+  </div></footer>
+  <div class="float-cta">
+    {s.zalo && <a class="chat zalo" href={zaloHref(s.zalo)} target="_blank" rel="noopener noreferrer">{s.zaloLabel || 'Zalo'}</a>}
+    <a class="chat" href={phoneHref(s.hotline)}>{s.callLabel}</a>
+  </div>
+</body>
+</html>

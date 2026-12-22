@@ -1,0 +1,16 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "noUncheckedIndexedAccess": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "types": ["node", "astro/client"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "paths": { "#platform": ["./src/platform/node.ts"] }
+  },
+  "include": ["src", "tests", "scripts", "server", "*.config.ts"],
+  "exclude": ["dist", "dist-node", "node_modules"]
+}
