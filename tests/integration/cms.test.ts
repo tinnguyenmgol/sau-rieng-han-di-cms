@@ -239,6 +239,21 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
     expect(await backup.text()).toContain('"theme"');
   });
 
+  it('gọi AI đúng cách Workers cho phép, không đi theo chuyển hướng', async () => {
+    await admin.setup();
+    await admin.call('PUT', 'ai', { provider: 'openrouter', apiKey: 'sk-or-v1-chi-de-kiem-thu', model: '', enabled: true });
+    let status = 200;
+    deps.fetch = (async (_u: string, init: RequestInit) => {
+      // Workers ném TypeError với mọi giá trị khác follow/manual
+      if (!['follow', 'manual', undefined].includes(init.redirect)) throw new TypeError('Invalid redirect value');
+      expect(init.redirect).toBe('manual');
+      return status === 200 ? Response.json({ data: [{ id: 'a/b' }] }) : new Response(null, { status, headers: { location: 'https://evil.test/' } });
+    }) as unknown as typeof fetch;
+    expect((await admin.call('POST', 'ai/test')).data).toEqual({ ok: true, models: ['a/b'] });
+    status = 302;
+    expect((await admin.call('POST', 'ai/test')).data.code).toBe('ai_redirect');
+  });
+
   it('viết bài AI: Admin cài key (mã hóa, không trả về, không vào sao lưu); Editor viết bài nháp; giới hạn ngày', async () => {
     await admin.setup();
     const editor = await staff(admin, 'editor'), viewer = await staff(admin, 'viewer');
