@@ -11,7 +11,7 @@ const body={vi,en,'zh-cn':zh}[lang];
 const site=Astro.site;
 const newsLabel={vi:'Tin tức',en:'News','zh-cn':'新闻'}[lang];
 const [header,rest]=body.split('<main>');
-const [main,footer]=rest.split('</main>');
+const [main,footer]=rest.split('<section id="cms-published" hidden><div class="wrap"><h2>{lang==='vi'?'Nội dung mới':lang==='en'?'Latest updates':'最新内容'}</h2><div id="cms-items"></div></div></section><script is:inline src="/cms-public.js"></script></main>');
 const marker='<section class="contact"';
 const at=main.indexOf(marker);
 const before=at>=0?main.slice(0,at):main;
