@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import { s3Storage } from '../../src/adapters/storage-s3.ts';
 import { tinyWebp } from '../helpers.ts';
 
-// Có S3_ENDPOINT (MinIO trong CI) thì chạy với máy chủ S3 thật, nếu không dùng máy chủ giả tối thiểu.
+// Có S3_ENDPOINT (trong CI) thì chạy với máy chủ S3 thật, nếu không dùng máy chủ giả tối thiểu.
 const real = process.env.S3_ENDPOINT;
 const files = new Map<string, { b: Buffer; t: string }>();
 const srv = createServer(async (q, r) => {
