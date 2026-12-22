@@ -123,6 +123,15 @@ export const KINDS: Kind[] = [
         ],
       },
       {
+        id: 'stats', label: 'Số liệu nổi bật',
+        help: 'Dải số liệu dưới banner ở giao diện A, B, C (chọn ở mục Giao diện). Chỉ nhập số thật; ô để trống thì không hiện, để trống cả 3 thì ẩn dải số liệu.',
+        shared: [
+          { name: 'statFarms', label: 'Số nhà vườn liên kết', type: 'number', max: 1000000 },
+          { name: 'statTons', label: 'Sản lượng mỗi mùa (tấn)', type: 'number', max: 10000000 },
+          { name: 'statYears', label: 'Số năm kinh nghiệm', type: 'number', max: 200 },
+        ],
+      },
+      {
         id: 'social', label: 'Mạng xã hội',
         shared: [
           { name: 'facebook', label: 'Facebook', type: 'url' }, { name: 'youtube', label: 'YouTube', type: 'url' },

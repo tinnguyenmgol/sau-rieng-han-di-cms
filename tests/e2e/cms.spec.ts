@@ -212,3 +212,58 @@ test('responsive: không tràn ngang, menu điện thoại, ảnh tải được
   }
   expect(errors).toEqual([]);
 });
+
+test('giao diện: Admin xem trước, áp dụng, tùy chỉnh; khách chỉ thấy giao diện đã áp dụng', async ({ page, browser }) => {
+  const visitor = await browser.newPage();
+  await visitor.route(/googletagmanager\.com|fonts\.(googleapis|gstatic)\.com|^https:\/\/(maps|www)\.google\.com\//, (r) => r.fulfill({ body: '' }));
+  const errors: string[] = []; visitor.on('pageerror', (e) => errors.push(e.message));
+  await login(page);
+  await page.getByRole('link', { name: 'Giao diện' }).click();
+  await expect(page.getByRole('heading', { name: 'Giao diện', exact: true })).toBeVisible();
+  await expect(page.locator('.themes li')).toHaveCount(4);
+  await expect(page.locator('.themes li.on')).toContainText('Cổ điển');
+  for (const id of ['classic', 'a', 'b', 'c']) expect((await page.request.get(`/themes/thumb-${id}.webp`)).status()).toBe(200);
+  // Xem trước: người đăng nhập thấy giao diện B, khách vẫn thấy cổ điển.
+  await expect(page.locator('.themes li').nth(2).getByRole('link', { name: /Xem trước/ })).toHaveAttribute('href', '/vi/?preview=1&theme=b');
+  const pv = await page.context().newPage(); await pv.route(/googletagmanager|fonts\.g|google\.com/, (r) => r.fulfill({ body: '' }));
+  await pv.goto('/vi/?preview=1&theme=b'); await expect(pv.locator('html')).toHaveClass(/theme-b/); await pv.close();
+  await visitor.goto('/vi/?preview=1&theme=b'); await expect(visitor.locator('html')).toHaveClass(/theme-classic/);
+  await expect(visitor.locator('link[href^="/themes/"]')).toHaveCount(0);
+  // Áp dụng A: khách thấy ngay, có CSS giao diện, banner 3 ảnh, biểu tượng, ảnh phóng to được.
+  await page.locator('.themes li').nth(1).getByRole('button', { name: 'Áp dụng' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Áp dụng' }).click();
+  await expect(page.locator('.themes li.on')).toContainText('Sang trọng');
+  await visitor.goto('/vi/');
+  await expect(visitor.locator('html')).toHaveClass(/theme-a/); await expect(visitor.locator('html')).toHaveClass(/motion/);
+  for (const href of await visitor.locator('link[href^="/themes/"]').evaluateAll((l) => l.map((x) => (x as HTMLLinkElement).getAttribute('href')!))) expect((await visitor.request.get(href)).status()).toBe(200);
+  await expect(visitor.locator('.hero-slides img')).toHaveCount(3);
+  await expect(visitor.locator('.chain .step-icon').first()).toBeVisible(); await expect(visitor.locator('.partners .partner-icon').first()).toBeVisible();
+  await expect(visitor.locator('.stats')).toHaveCount(0); // chưa nhập số liệu thật thì không hiện
+  await visitor.locator('.gallery a[data-lightbox]').first().click();
+  await expect(visitor.locator('dialog.lightbox')).toBeVisible(); await visitor.locator('.lightbox-close').click(); await expect(visitor.locator('dialog.lightbox')).toBeHidden();
+  await visitor.goto('/en/products/'); await expect(visitor.locator('html')).toHaveClass(/theme-a/);
+  // Tùy chỉnh: màu nhấn + tắt hiệu ứng.
+  await page.getByLabel('Mã màu').fill('#2266aa'); await page.getByText('Bật hiệu ứng chuyển động').click();
+  await page.getByRole('button', { name: 'Lưu tùy chỉnh' }).click(); await expect(page.getByText('Đã lưu tùy chỉnh giao diện.')).toBeVisible();
+  await visitor.goto('/zh-cn/');
+  expect(await visitor.locator('html').getAttribute('style')).toContain('--accent:#2266aa');
+  await expect(visitor.locator('html')).not.toHaveClass(/motion/); await expect(visitor.locator('.hero-slides img')).toHaveCount(1);
+  // B và C trên điện thoại: không tràn ngang, không lỗi JavaScript.
+  for (const [i, id] of [[2, 'b'], [3, 'c']] as const) {
+    await page.locator('.themes li').nth(i).getByRole('button', { name: 'Áp dụng' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Áp dụng' }).click();
+    await expect(page.locator('.themes li').nth(i)).toHaveClass(/on/);
+    for (const w of [390, 1280]) {
+      await visitor.setViewportSize({ width: w, height: 900 }); await visitor.goto('/vi/');
+      await expect(visitor.locator('html')).toHaveClass(new RegExp(`theme-${id}`));
+      expect(await visitor.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${id} ${w}px tràn ngang`).toBe(true);
+    }
+  }
+  // Quay về cổ điển: trang như ban đầu.
+  await page.locator('.themes li').nth(0).getByRole('button', { name: 'Áp dụng' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Áp dụng' }).click();
+  await expect(page.locator('.themes li.on')).toContainText('Cổ điển');
+  await visitor.goto('/vi/'); await expect(visitor.locator('html')).toHaveClass(/theme-classic/); await expect(visitor.locator('.hero-slides')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Nhật ký' }).click(); await expect(page.getByText(/đổi giao diện website/).first()).toBeVisible();
+  expect(errors).toEqual([]); await visitor.close();
+});

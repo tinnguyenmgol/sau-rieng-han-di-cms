@@ -7,6 +7,7 @@ import { imageUrl, sha256Hex } from '../core/util.ts';
 import { entriesRepo } from '../repositories/entries.ts';
 import { metaRepo } from '../repositories/misc.ts';
 import { contentService } from './content.ts';
+import { parseTheme, isThemeId, type ThemeConfig } from '../core/theme.ts';
 import { newsService } from './news.ts';
 
 export type Values = Record<string, FieldValue>;
@@ -68,14 +69,17 @@ export function siteService(deps: AppDeps) {
   }
 
   return {
-    async load(lang: Lang, preview = false) {
+    async load(lang: Lang, preview = false, themePreview?: string | null) {
       const base = await loadBase(preview);
+      // Giao diện đã áp dụng; Admin đang xem trước có thể thử giao diện khác qua ?theme= (khách không thấy).
+      const saved = parseTheme(base.meta.theme);
+      const theme: ThemeConfig = preview && isThemeId(themePreview) ? { ...saved, id: themePreview, accent: themePreview === saved.id ? saved.accent : '' } : saved;
       const of = (kind: string) => base.rows.filter((r) => r.row.kind === kind).map((r) => resolveEntry(r.row, r.data, lang));
       const seeded = (id: string) => { const s = SEED.find((x) => x.id === id)!; return resolveEntry({ id, kind: s.kind, hidden: 0, published_at: null, updated_at: '' }, s.data, lang); };
       const settings = (of('settings')[0] ?? seeded('settings')).v;
       const db = base.source === 'db' ? deps.db : null;
       return {
-        lang, preview, source: base.source, settings, home: of('home')[0] ?? seeded('home'),
+        lang, preview, theme, source: base.source, settings, home: of('home')[0] ?? seeded('home'),
         services: of('service'), products: of('product'), categories: [...of('product_category'), ...of('post_category')],
         img: (v: unknown) => imageUrl(v, deps.config.mediaBaseUrl),
         gtmId: String(settings.gtmId || deps.config.gtmId),

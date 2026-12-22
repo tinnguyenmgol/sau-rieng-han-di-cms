@@ -23,6 +23,8 @@ Mở `https://saurienghandi.com/admin/`, đăng nhập bằng email và mật kh
 | Tải nhiều ảnh | Hình ảnh > kéo thả vào khung |
 | Đổi hotline, Zalo, địa chỉ | Cài đặt doanh nghiệp (chỉ Admin) |
 | Bật/tắt bản đồ Google Maps, sửa tọa độ cơ sở | Cài đặt doanh nghiệp → Bản đồ (chỉ Admin) |
+| Đổi giao diện website (4 giao diện), màu nhấn, hiệu ứng | Giao diện (chỉ Admin): Xem trước rồi Áp dụng |
+| Số liệu nổi bật (nhà vườn, sản lượng, năm kinh nghiệm) | Cài đặt doanh nghiệp → Số liệu nổi bật (chỉ Admin) |
 
 ## Ảnh
 
