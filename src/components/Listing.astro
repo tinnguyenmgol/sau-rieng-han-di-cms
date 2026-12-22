@@ -1,0 +1,17 @@
+---
+import type { Site } from '../services/site.ts';
+import Cards from './Cards.astro';
+import ContactBlock from './ContactBlock.astro';
+import { ui } from '../i18n/ui.ts';
+interface Props { site: Site; kind: 'product' | 'service'; title: string }
+const { site, kind, title } = Astro.props;
+const list = kind === 'product' ? site.products : site.services;
+const cats = site.categories.filter((c) => c.kind === `${kind}_category` && list.some((p) => p.v.category === c.id));
+const groups = [...cats.map((c) => ({ name: String(c.v.name), items: list.filter((p) => p.v.category === c.id) })), { name: '', items: list.filter((p) => !cats.some((c) => c.id === p.v.category)) }].filter((g) => g.items.length);
+---
+<section class="page-head dark"><div class="wrap"><div class="eyebrow">HÂN DI / {kind === 'product' ? 'PRODUCTS' : 'SERVICES'}</div><h1>{title}</h1></div></section>
+<section><div class="wrap">
+  {!list.length && <p>{ui(site.lang)('empty')}</p>}
+  {groups.map((g) => <div class="group">{g.name && <h2>{g.name}</h2>}<Cards {site} items={g.items} mode={kind === 'product' ? 'product' : 'post'} /></div>)}
+</div></section>
+<ContactBlock {site} />

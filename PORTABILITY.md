@@ -1,6 +1,0 @@
-# Hosting portability
-Keep Astro and the admin frontend independent of hosting. The CMS handler accepts injected database, media, static asset and authentication dependencies. The current adapter uses Cloudflare D1 and R2; other adapters must implement the same contracts or replace them with repository interfaces.
-
-Database: SQLite-compatible schema in migrations/. Export D1 SQL and restore to SQLite on a new host; verify row counts and UTF-8. Media: copy R2 objects through its S3-compatible API, preserving keys and content types. Keep img.saurienghandi.com and switch DNS only after validating the destination. Keep secrets outside Git and rotate on migration. Build Astro with npm run build. Preserve redirects, GTM and scheduled news jobs. Back up SQL and media independently; test restoration before DNS cutover.
-
-Current limitations: Node adapter, automated backup/restore, publication and employee authentication are not implemented. D1/R2-shaped interfaces still require compatibility adapters. No production migration or deployment has been tested.

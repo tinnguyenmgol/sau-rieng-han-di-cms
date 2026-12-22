@@ -1,0 +1,57 @@
+---
+import { getDeps } from '#platform';
+import { describe, type PublicEntry, type Site as SiteData } from '../services/site.ts';
+import { renderRichText } from '../core/richtext.ts';
+import Site from '../layouts/Site.astro';
+import ContactBlock from './ContactBlock.astro';
+import Cards from './Cards.astro';
+import { altOf, dateText, images, phoneHref, priceText, str, ui } from '../i18n/ui.ts';
+
+interface Props { site: SiteData; entry: PublicEntry }
+const { site, entry: e } = Astro.props;
+const { lang, img, settings } = site, v = e.v, t = ui(lang);
+const deps = getDeps(), origin = deps.config.siteUrl || Astro.url.origin;
+const abs = (u: string) => new URL(u, origin).href;
+const section = { product: 'products', service: 'services', post: 'news' }[e.kind as 'product' | 'service' | 'post'];
+const sectionName = str({ product: settings.navProducts, service: settings.navServices, post: settings.navNews }[e.kind as 'product' | 'service' | 'post']);
+const body = renderRichText(v.body, deps.config.mediaBaseUrl);
+const gallery = images(v.images);
+const category = site.categories.find((c) => c.id === v.category);
+// Chưa có bản dịch: hiện tiếng Việt, canonical trỏ về bản gốc để không trùng nội dung.
+const canonical = str(v.canonical) || (e.translated ? '' : abs(e.alternates.vi ?? e.path));
+const others = (e.kind === 'product' ? site.products : e.kind === 'service' ? site.services : (await site.posts(0, 4)).items).filter((x) => x.id !== e.id).slice(0, 3);
+const description = describe(e);
+const image = v.ogImage || v.image;
+const crumbs = [[t('home'), `/${lang}/`], [sectionName, `/${lang}/${section}/`], [str(v.name), e.path]] as const;
+const base = { '@context': 'https://schema.org', name: v.name, ...(description ? { description } : {}), ...(image ? { image: abs(img(image)) } : {}), url: abs(e.path) };
+const org = { '@id': `${origin}/#organization` };
+const jsonLd: object[] = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(url) })) },
+  e.kind === 'service' ? { ...base, '@type': 'Service', provider: org }
+    : e.kind === 'post' ? { ...base, '@type': 'Article', headline: v.name, datePublished: e.publishedAt, dateModified: e.updatedAt, publisher: org, ...(v.author ? { author: { '@type': 'Person', name: v.author } } : { author: org }), ...(v.sourceUrl ? { isBasedOn: v.sourceUrl } : {}) }
+      : { ...base, '@type': 'Product', brand: { '@type': 'Brand', name: 'Hân Di' }, ...(v.priceMode === 'fixed' && typeof v.price === 'number' ? { offers: { '@type': 'Offer', price: v.price, priceCurrency: v.currency || 'VND', url: abs(e.path), seller: org } } : {}) },
+];
+---
+<Site {site} title={str(v.metaTitle) || str(v.name)} {description} path={e.path} alternates={e.alternates} {canonical} {image} noindex={v.noindex === true} type={e.kind === 'post' ? 'article' : e.kind === 'product' ? 'product' : 'website'} {jsonLd}>
+  <article class="detail"><div class="wrap">
+    <nav class="crumbs" aria-label={t('breadcrumb')}>{crumbs.slice(0, 2).map(([n, u]) => <Fragment><a href={u}>{n}</a> / </Fragment>)}<span aria-current="page">{v.name}</span></nav>
+    {!e.translated && <p class="notice">{t('fallback')}</p>}
+    <div class:list={['detail-head', { split: v.image && e.kind !== 'post' }]} lang={e.translated ? undefined : 'vi'}>
+      {v.image && e.kind !== 'post' && <img src={img(v.image)} alt={str(v.name)} decoding="async" fetchpriority="high" />}
+      <div>
+        {category && <div class="eyebrow">{category.v.name}</div>}<h1>{v.name}</h1>
+        {e.kind === 'post' && <p class="muted">{[dateText(e.publishedAt, lang), v.author].filter(Boolean).join(' · ')}</p>}
+        {v.summary && <p class="lead pre">{v.summary}</p>}
+        {e.kind === 'product' && <p class="price">{priceText(v, lang, t('contactPrice'))}</p>}
+        {(v.packaging || v.storage) && <dl>{v.packaging && <Fragment><dt>{t('packaging')}</dt><dd class="pre">{v.packaging}</dd></Fragment>}{v.storage && <Fragment><dt>{t('storage')}</dt><dd class="pre">{v.storage}</dd></Fragment>}</dl>}
+        {e.kind !== 'post' && <a class="btn" href={phoneHref(settings.hotline)}>{settings.callLabel}</a>}
+      </div>
+    </div>
+    {v.image && e.kind === 'post' && <img class="cover" src={img(v.image)} alt={str(v.name)} decoding="async" />}
+    {body && <div class="prose" lang={e.translated ? undefined : 'vi'} set:html={body} />}
+    {v.sourceName && <p class="muted">{t('source')}: {v.sourceUrl ? <a class="news-more" href={str(v.sourceUrl)} target="_blank" rel="noopener noreferrer nofollow">{v.sourceName}</a> : v.sourceName}</p>}
+    {gallery.length > 0 && <div class="gallery detail-gallery">{gallery.map((i) => <img src={img(i.src)} alt={altOf(i, lang, str(v.name))} loading="lazy" decoding="async" />)}</div>}
+  </div></article>
+  {others.length > 0 && <section class="white"><div class="wrap"><h2>{t(e.kind === 'product' ? 'related' : e.kind === 'service' ? 'otherServices' : 'ourPosts')}</h2><Cards {site} items={others} mode={e.kind === 'product' ? 'product' : 'post'} /></div></section>}
+  <ContactBlock {site} />
+</Site>

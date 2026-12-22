@@ -1,0 +1,326 @@
+// Cùng một bộ kiểm thử chạy trên SQLite (Node) và D1 + R2 thật của workerd (Miniflare).
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { getPlatformProxy } from 'wrangler';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { Database, MediaStorage } from '../../src/core/types.ts';
+import { d1Database, type D1Like } from '../../src/adapters/db-d1.ts';
+import { sqliteDatabase } from '../../src/adapters/db-sqlite.ts';
+import { r2Storage, type R2Like } from '../../src/adapters/storage-r2.ts';
+import { localStorageAdapter } from '../../src/adapters/storage-local.ts';
+import { ROUTES } from '../../src/api/handler.ts';
+import { siteService } from '../../src/services/site.ts';
+import { runScheduled } from '../../src/services/cron.ts';
+import { backupService } from '../../src/services/backup.ts';
+import { migrate } from '../../src/services/system.ts';
+import { SEED } from '../../src/core/seed.ts';
+import { Client, makeDeps, ORIGIN, PW, staff, tinyWebp, TOKEN } from '../helpers.ts';
+
+let cf: Awaited<ReturnType<typeof getPlatformProxy<Record<string, unknown>>>>, dir: string;
+let n = 0;
+beforeAll(async () => {
+  dir = mkdtempSync(join(tmpdir(), 'handi-'));
+  const configPath = join(dir, 'wrangler.json'), ids = Array.from({ length: 60 }, (_, i) => i);
+  writeFileSync(configPath, JSON.stringify({ name: 'test', compatibility_date: '2026-12-01', d1_databases: ids.map((i) => ({ binding: `DB${i}`, database_name: `db${i}`, database_id: `db${i}` })), r2_buckets: ids.map((i) => ({ binding: `R2${i}`, bucket_name: `r2${i}` })) }));
+  cf = await getPlatformProxy({ configPath, persist: false });
+});
+afterAll(async () => { await cf?.dispose(); rmSync(dir, { recursive: true, force: true }); });
+
+const targets: [string, () => Promise<{ db: Database; media: MediaStorage }>][] = [
+  ['SQLite + ổ đĩa', async () => ({ db: sqliteDatabase(':memory:'), media: localStorageAdapter(join(dir, String(n++))) })],
+  ['D1 + R2', async () => { const i = n++; return { db: d1Database(cf.env[`DB${i}`] as D1Like), media: r2Storage(cf.env[`R2${i}`] as R2Like) }; }],
+];
+
+describe.each(targets)('CMS trên %s', (_name, make) => {
+  let deps: ReturnType<typeof makeDeps>, admin: Client;
+  beforeEach(async () => { const t = await make(); deps = makeDeps(t.db, t.media); admin = new Client(deps); });
+  const site = (lang: 'vi' | 'en' | 'zh-cn' = 'vi', preview = false) => siteService(deps).load(lang, preview);
+  const newProduct = async (c: Client, name = 'Ri6 nguyên trái') => (await c.call('POST', 'content', { kind: 'product', data: { shared: { image: 'products/a.webp', featured: true }, i18n: { vi: { name } } } })).data;
+
+  it('trước khi khởi tạo: website vẫn chạy bằng nội dung gốc, API đóng', async () => {
+    expect((await site()).source).toBe('seed');
+    expect((await site()).products).toHaveLength(3);
+    expect((await (await site()).news(6))).toHaveLength(2);
+    expect((await admin.call('GET', 'state')).data).toMatchObject({ ready: true, needsSetup: true, user: null });
+    expect((await admin.call('GET', 'content?kind=product')).status).toBe(401);
+  });
+
+  it('khởi tạo Admin: sai mã bị chặn, chỉ làm được một lần', async () => {
+    expect((await admin.call('POST', 'setup', { token: 'sai', email: 'a@b.vn', name: 'A', password: PW })).status).toBe(401);
+    expect((await admin.call('POST', 'setup', { token: TOKEN, email: 'a@b.vn', name: 'A', password: 'ngan' })).status).toBe(422);
+    const ok = await admin.setup();
+    expect(ok.status).toBe(200);
+    expect(ok.res.headers.get('set-cookie')).toMatch(/^__Host-handi_session=.+; Path=\/; HttpOnly; SameSite=Lax; Max-Age=\d+; Secure$/);
+    expect((await new Client(deps).setup()).status).toBe(409);
+    expect((await new Client(deps).raw('GET', 'content?kind=product', undefined, { Authorization: `Bearer ${TOKEN}` })).status).toBe(401);
+    const s = await site();
+    expect(s.source).toBe('db'); expect(s.home.v).toEqual(expect.objectContaining({ hero_title: SEED[0]!.data.i18n.vi!.hero_title }));
+    // Bảng content cũ của chủ doanh nghiệp còn nguyên
+    expect(await deps.db!.query('SELECT COUNT(*) n FROM content')).toEqual([{ n: 0 }]);
+  });
+
+  it('mọi API không công khai đều đòi đăng nhập, CSRF và đúng quyền', async () => {
+    await admin.setup();
+    const editor = await staff(admin, 'editor'), viewer = await staff(admin, 'viewer'), anon = new Client(deps);
+    const rank = { viewer: 1, editor: 2, admin: 3 } as Record<string, number>;
+    for (const r of ROUTES) {
+      const path = r.path.source.replace(/^\^\\\/api\\\/admin\\\//, '').replace(/\$$/, '').replace(/\(\[\\w-\]\{1,64\}\)/g, 'zzz').replace(/\\\//g, '/');
+      if (r.access === 'public') continue;
+      expect((await anon.call(r.method, path, r.method === 'GET' ? undefined : {})).status, `${r.method} ${path} ẩn danh`).toBe(401);
+      if (r.access === 'session') continue;
+      for (const [role, c] of [['editor', editor], ['viewer', viewer]] as const) {
+        if (rank[role]! < rank[r.access]!) expect((await c.call(r.method, path, r.method === 'GET' ? undefined : {})).status, `${r.method} ${path} ${role}`).toBe(403);
+      }
+      if (r.method !== 'GET') {
+        expect((await admin.raw(r.method, path, {}, { 'X-CSRF-Token': 'sai' })).status, `${path} CSRF`).toBe(403);
+        expect((await admin.raw(r.method, path, {}, { Origin: 'https://evil.test' })).status, `${path} origin`).toBe(403);
+      }
+    }
+    expect((await admin.raw('POST', 'login', {}, { Origin: '' })).status).toBe(403);
+  });
+
+  it('đăng nhập, đăng xuất, khóa brute-force, hết hạn phiên', async () => {
+    await admin.setup();
+    const c = new Client(deps, '198.51.100.9');
+    expect((await c.login('chu@handi.vn')).status).toBe(200);
+    expect((await c.call('GET', 'content?kind=product')).status).toBe(200);
+    const old = c.cookie;
+    expect((await c.call('POST', 'logout')).status).toBe(200);
+    c.cookie = old;
+    expect((await c.call('GET', 'content?kind=product')).status).toBe(401);
+    const bad = new Client(deps, '198.51.100.10');
+    const codes = [];
+    for (let i = 0; i < 8; i++) codes.push((await bad.login('chu@handi.vn', 'sai')).status);
+    expect(codes).toEqual([401, 401, 401, 401, 401, 401, 429, 429]);
+    expect((await bad.login('chu@handi.vn')).status).toBe(429);
+    deps.clock.now = new Date(+deps.clock.now + 16 * 60_000);
+    expect((await bad.login('chu@handi.vn')).status).toBe(200);
+    deps.clock.now = new Date(+deps.clock.now + 13 * 3600_000);
+    expect((await bad.call('GET', 'content?kind=product')).status).toBe(401);
+  });
+
+  it('nhân viên: phải đổi mật khẩu lần đầu, khóa thì mất phiên ngay, không khóa được Admin cuối', async () => {
+    await admin.setup();
+    await admin.call('POST', 'users', { email: 'e@handi.vn', name: 'E', role: 'editor', password: 'Mat-ma-tam-thoi-01' });
+    const e = new Client(deps);
+    await e.login('e@handi.vn', 'Mat-ma-tam-thoi-01');
+    expect((await e.call('GET', 'content?kind=product')).data.code).toBe('must_change_password');
+    expect((await e.call('POST', 'password', { current: 'sai', password: PW })).status).toBe(422);
+    expect((await e.call('POST', 'password', { current: 'Mat-ma-tam-thoi-01', password: PW })).status).toBe(200);
+    expect((await e.call('GET', 'content?kind=product')).status).toBe(200);
+    const users = (await admin.call('GET', 'users')).data;
+    expect(JSON.stringify(users)).not.toMatch(/pbkdf2|password_hash/);
+    const id = users.find((u: any) => u.role === 'editor').id, me = users.find((u: any) => u.role === 'admin').id;
+    await admin.call('PUT', `users/${id}`, { status: 'locked' });
+    expect((await e.call('GET', 'content?kind=product')).status).toBe(401);
+    expect((await e.login('e@handi.vn')).status).toBe(401);
+    expect((await admin.call('PUT', `users/${me}`, { role: 'viewer' })).status).toBe(409);
+  });
+
+  it('sản phẩm: thêm, sửa nháp không đụng bản công khai, xuất bản, ẩn, gỡ, xóa mềm, khôi phục', async () => {
+    await admin.setup();
+    let p = await newProduct(admin);
+    expect(p.status).toBe('draft');
+    expect((await site()).products.some((x) => x.id === p.id)).toBe(false);
+    p = (await admin.call('POST', `content/${p.id}/publish`, { version: p.version })).data;
+    expect((await site()).products.find((x) => x.id === p.id)!.v.name).toBe('Ri6 nguyên trái');
+    p.data.i18n.vi.name = 'Ri6 mới';
+    p = (await admin.call('PUT', `content/${p.id}`, { data: p.data, version: p.version })).data;
+    expect(p.status).toBe('changed');
+    expect((await site()).products.find((x) => x.id === p.id)!.v.name).toBe('Ri6 nguyên trái');
+    expect((await site('vi', true)).products.find((x) => x.id === p.id)!.v.name).toBe('Ri6 mới');
+    p = (await admin.call('POST', `content/${p.id}/publish`, { version: p.version })).data;
+    expect((await site()).products.find((x) => x.id === p.id)!.v.name).toBe('Ri6 mới');
+    await admin.call('POST', `content/${p.id}/hidden`, { hidden: true });
+    expect((await site()).products.some((x) => x.id === p.id)).toBe(false);
+    expect((await (await site()).find('product', 'ri6-nguyen-trai')).entry).toBeUndefined();
+    await admin.call('POST', `content/${p.id}/hidden`, { hidden: false });
+    expect((await admin.call('POST', `content/${p.id}/unpublish`)).data.status).toBe('draft');
+    expect((await site()).products.some((x) => x.id === p.id)).toBe(false);
+    expect((await admin.call('DELETE', `content/${p.id}`)).status).toBe(409);
+    await admin.call('POST', `content/${p.id}/trash`);
+    expect((await admin.call('GET', 'content?kind=product&trash=1')).data).toHaveLength(1);
+    expect((await admin.call('POST', `content/${p.id}/untrash`)).data.status).toBe('draft');
+    await admin.call('POST', `content/${p.id}/trash`);
+    expect((await admin.call('DELETE', `content/${p.id}`)).status).toBe(200);
+    expect((await admin.call('GET', `content/${p.id}`)).status).toBe(404);
+  });
+
+  it('dịch vụ: tạo thêm, đổi thứ tự', async () => {
+    await admin.setup();
+    const s = (await admin.call('POST', 'content', { kind: 'service', data: { i18n: { vi: { name: 'Vận chuyển' } } } })).data;
+    await admin.call('POST', `content/${s.id}/publish`, { version: 1 });
+    const ids = (await admin.call('GET', 'content?kind=service')).data.map((x: any) => x.id);
+    await admin.call('POST', 'content/reorder', { kind: 'service', ids: [s.id, ...ids.filter((x: string) => x !== s.id)] });
+    expect((await site()).services.map((x) => x.v.name)).toEqual(['Vận chuyển', 'Thu mua tại vườn', 'Gia công tách múi', 'Cấp đông tiêu chuẩn', 'Bán lẻ trái tươi']);
+  });
+
+  it('hai người cùng sửa: người sau bị báo xung đột, không ghi đè', async () => {
+    await admin.setup();
+    const p = await newProduct(admin);
+    const [a, b] = await Promise.all([admin.call('PUT', `content/${p.id}`, { data: { i18n: { vi: { name: 'A' } } }, version: p.version }), admin.call('PUT', `content/${p.id}`, { data: { i18n: { vi: { name: 'B' } } }, version: p.version })]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect((await admin.call('GET', `content/${p.id}`)).data.version).toBe(p.version + 1);
+  });
+
+  it('trang chủ: sửa, xem trước, xuất bản, khôi phục phiên bản cũ; không gỡ hay xóa được', async () => {
+    await admin.setup();
+    let h = (await admin.call('GET', 'content/home')).data;
+    h.data.i18n.vi.hero_title = 'Tiêu đề mới'; h.data.shared.gallery_show = false;
+    h = (await admin.call('PUT', 'content/home', { data: h.data, version: h.version })).data;
+    expect((await site()).home.v.hero_title).toBe('Giải pháp toàn diện về sầu riêng');
+    expect((await site('vi', true)).home.v.hero_title).toBe('Tiêu đề mới');
+    h = (await admin.call('POST', 'content/home/publish', { version: h.version })).data;
+    expect((await site()).home.v).toMatchObject({ hero_title: 'Tiêu đề mới', gallery_show: false });
+    expect((await site('en')).home.v.hero_title).toBe('Integrated durian solutions');
+    const seedRev = (await admin.call('GET', 'content/home/revisions')).data.find((r: any) => r.action === 'seed');
+    h = (await admin.call('POST', `content/home/revisions/${seedRev.id}/restore`, { version: h.version })).data;
+    expect((await site()).home.v.hero_title).toBe('Tiêu đề mới');
+    await admin.call('POST', 'content/home/publish', { version: h.version });
+    expect((await site()).home.v.hero_title).toBe('Giải pháp toàn diện về sầu riêng');
+    expect((await admin.call('POST', 'content/home/unpublish')).status).toBe(400);
+    expect((await admin.call('POST', 'content/home/trash')).status).toBe(400);
+  });
+
+  it('chỉ Admin sửa cài đặt; số điện thoại và GTM được kiểm tra', async () => {
+    await admin.setup();
+    const editor = await staff(admin, 'editor');
+    const s = (await editor.call('GET', 'content/settings')).data;
+    expect((await editor.call('PUT', 'content/settings', { data: s.data, version: s.version })).status).toBe(403);
+    s.data.shared.gtmId = '"><script>'; expect((await admin.call('PUT', 'content/settings', { data: s.data, version: s.version })).status).toBe(422);
+    s.data.shared.gtmId = 'GTM-ABC1234'; s.data.shared.zalo = '0828 691 313';
+    const ok = (await admin.call('PUT', 'content/settings', { data: s.data, version: s.version })).data;
+    await admin.call('POST', 'content/settings/publish', { version: ok.version });
+    expect(await site()).toMatchObject({ gtmId: 'GTM-ABC1234', settings: { zalo: '0828691313' } });
+  });
+
+  it('đa ngôn ngữ: fallback tiếng Việt, hreflang chỉ gồm bản có thật, slug riêng', async () => {
+    await admin.setup();
+    let p = await newProduct(admin, 'Monthong');
+    p.data.i18n.en = { ...p.data.i18n.en, name: 'Monthong durian' };
+    p = (await admin.call('PUT', `content/${p.id}`, { data: p.data, version: p.version })).data;
+    expect(p.translations).toEqual({ vi: 'full', en: 'full', 'zh-cn': 'missing' });
+    await admin.call('POST', `content/${p.id}/publish`, { version: p.version });
+    const zh = (await (await site('zh-cn')).find('product', 'monthong')).entry!;
+    expect(zh).toMatchObject({ translated: false, v: { name: 'Monthong' }, alternates: { vi: '/vi/products/monthong/', en: '/en/products/monthong-durian/' } });
+    expect(zh.alternates['zh-cn']).toBeUndefined();
+    const map = (await siteService(deps).sitemap()).map((x) => x.loc);
+    expect(map).toContain(`${ORIGIN}/en/products/monthong-durian/`); expect(map).not.toContain(`${ORIGIN}/zh-cn/products/monthong/`);
+  });
+
+  it('đổi slug tạo chuyển hướng 301, trùng slug bị chặn', async () => {
+    await admin.setup();
+    let p = await newProduct(admin, 'Musang King');
+    p = (await admin.call('POST', `content/${p.id}/publish`, { version: p.version })).data;
+    for (const slug of ['musang-king-tuoi', 'musang-king-vip']) {
+      p.data.i18n.vi.slug = slug;
+      p = (await admin.call('PUT', `content/${p.id}`, { data: p.data, version: p.version })).data;
+      p = (await admin.call('POST', `content/${p.id}/publish`, { version: p.version })).data;
+    }
+    const s = await site();
+    expect(await s.find('product', 'musang-king')).toEqual({ redirect: '/vi/products/musang-king-vip/' });
+    expect(await s.find('product', 'musang-king-tuoi')).toEqual({ redirect: '/vi/products/musang-king-vip/' });
+    const dup = await newProduct(admin, 'Trùng'); dup.data.i18n.vi.slug = 'musang-king-vip';
+    const d2 = (await admin.call('PUT', `content/${dup.id}`, { data: dup.data, version: dup.version })).data;
+    expect((await admin.call('POST', `content/${dup.id}/publish`, { version: d2.version })).status).toBe(422);
+  });
+
+  it('bài viết hẹn giờ tự lên đúng giờ, bản nháp không lộ', async () => {
+    await admin.setup();
+    let p = (await admin.call('POST', 'content', { kind: 'post', data: { i18n: { vi: { name: 'Mùa vụ', body: '<p>Chào</p><script>alert(1)</script>' } } } })).data;
+    expect(p.data.i18n.vi.body).toBe('<p>Chào</p>');
+    expect((await admin.call('POST', `content/${p.id}/publish`, { version: p.version, scheduleAt: '2020-01-01T00:00:00Z' })).status).toBe(422);
+    p = (await admin.call('POST', `content/${p.id}/publish`, { version: p.version, scheduleAt: '2026-12-22T04:00:00Z' })).data;
+    let s = await site();
+    expect(await s.find('post', 'mua-vu')).toEqual({}); expect((await s.posts()).items).toHaveLength(0);
+    deps.clock.now = new Date('2026-12-22T04:00:01Z');
+    await Promise.all([site(), site('en'), site('zh-cn')]);
+    s = await site();
+    expect((await s.find('post', 'mua-vu')).entry!.publishedAt).toBe('2026-12-22T04:00:00.000Z'); expect((await s.posts()).total).toBe(1);
+  });
+
+  it('ảnh: tải lên, từ chối file giả, chặn xóa ảnh đang dùng, thùng rác', async () => {
+    await admin.setup();
+    const up = await admin.call('POST', 'media?name=Sầu riêng cấp đông.JPG&folder=', tinyWebp());
+    expect(up.status).toBe(200); expect(up.data.key).toMatch(/^frozen\/sau-rieng-cap-dong-[0-9a-f]{6}\.webp$/); expect(up.data.url).toBe(`https://img.example.com/${up.data.key}`);
+    expect((await deps.media!.get(up.data.key))!.contentType).toBe('image/webp');
+    expect((await admin.call('POST', 'media?name=x', new TextEncoder().encode('<svg onload=alert(1)>'))).status).toBe(422);
+    expect((await admin.call('POST', 'media?name=x', new Uint8Array(5_000_001))).status).toBe(413);
+    const viaPath = await admin.call('POST', 'media?name=../../etc/passwd&folder=../../x', tinyWebp());
+    expect(viaPath.data.key).toMatch(/^products\/etc-passwd-/);
+    const p = (await admin.call('POST', 'content', { kind: 'product', data: { shared: { image: up.data.key }, i18n: { vi: { name: 'X' } } } })).data;
+    expect((await admin.call('POST', 'media/trash', { key: up.data.key })).status).toBe(409);
+    await admin.call('PUT', `content/${p.id}`, { data: { i18n: { vi: { name: 'X' } } }, version: 1 });
+    expect((await admin.call('POST', 'media/purge', { key: up.data.key })).status).toBe(409);
+    expect((await admin.call('POST', 'media/trash', { key: up.data.key })).status).toBe(200);
+    expect((await deps.media!.get(up.data.key))).not.toBeNull();
+    expect((await admin.call('POST', 'media/purge', { key: up.data.key })).status).toBe(200);
+    expect(await deps.media!.get(up.data.key)).toBeNull();
+  });
+
+  it('đồng bộ ảnh có sẵn, ảnh đang dùng trên trang chủ không xóa được', async () => {
+    await deps.media!.put('warehouse/durian-warehouse-01.webp', tinyWebp(), 'image/webp');
+    await admin.setup();
+    expect((await admin.call('POST', 'media/sync')).data.count).toBe(1);
+    expect((await admin.call('POST', 'media/sync')).data.count).toBe(1);
+    expect((await admin.call('GET', 'media?folder=warehouse')).data.items).toHaveLength(1);
+    expect((await admin.call('POST', 'media/trash', { key: 'warehouse/durian-warehouse-01.webp' })).data.code).toBe('in_use');
+  });
+
+  it('tin tự động: nhập từ news.json, RSS mới, chống trùng, duyệt trước khi đăng', async () => {
+    await admin.setup();
+    expect(await (await site()).news(24)).toHaveLength(2);
+    expect(await (await site()).news(24)).toHaveLength(2);
+    const rss = (t: string, u: string) => `<rss><channel><title>G</title><item><title>${t} - Báo C</title><link>${u}</link><pubDate>Mon, 21 Dec 2026 10:00:00 GMT</pubDate><source>Báo C</source></item><item><title>Giá sầu riêng hôm nay! - Báo C</title><link>https://news.google.com/zz</link><pubDate>Mon, 21 Dec 2026 10:00:00 GMT</pubDate><source>Báo C</source></item></channel></rss>`;
+    deps.fetch = (async (u: string) => new Response(rss(`Tin ${new URL(u).searchParams.get('q')}`, `https://news.google.com/${encodeURIComponent(u)}`))) as unknown as typeof fetch;
+    const src = (await admin.call('GET', 'news/sources')).data.find((x: any) => x.id === 'google-vi-durian');
+    await admin.call('PUT', 'news/sources/google-vi-durian', { ...src, enabled: true, autoPublish: false });
+    const run = await runScheduled(deps);
+    expect(run.news!.every((r) => r.ok)).toBe(true);
+    const list = (await admin.call('GET', 'news?lang=vi')).data.items;
+    expect(list.filter((x: any) => /^Giá sầu riêng hôm nay/.test(x.title))).toHaveLength(1);
+    const pend = list.filter((x: any) => x.status === 'pending');
+    expect(pend).toHaveLength(1);
+    expect((await (await site()).news(24)).map((x) => x.title)).not.toContain(pend[0].title);
+    await admin.call('POST', 'news/status', { ids: [pend[0].id], status: 'published' });
+    expect((await (await site()).news(24)).map((x) => x.title)).toContain(pend[0].title);
+    deps.fetch = (async () => new Response('<html>chặn</html>')) as unknown as typeof fetch;
+    expect((await runScheduled(deps)).news!.every((r) => !r.ok)).toBe(true);
+    expect((await (await site()).news(24)).length).toBeGreaterThan(2);
+  });
+
+  it('sao lưu và phục hồi JSON; không kèm mật khẩu, phiên đăng nhập', async () => {
+    await admin.setup();
+    let p = await newProduct(admin, "O'Durian; DROP TABLE users;\n--");
+    p = (await admin.call('POST', `content/${p.id}/publish`, { version: p.version })).data;
+    const text = await (await admin.raw('GET', 'backup?format=json')).text();
+    expect(text).not.toMatch(/pbkdf2|csrf_token|id_hash/);
+    await admin.call('POST', `content/${p.id}/trash`); await admin.call('DELETE', `content/${p.id}`);
+    expect((await admin.call('POST', 'restore', { format: 'x' })).status).toBe(422);
+    expect((await admin.call('POST', 'restore', JSON.parse(text))).status).toBe(200);
+    expect((await site()).products.find((x) => x.id === p.id)!.v.name).toBe("O'Durian; DROP TABLE users; --");
+    expect((await admin.call('GET', 'users')).status).toBe(200);
+  });
+
+  it('bản sao lưu SQL nhập được vào SQLite mới (chuyển D1 sang VPS)', async () => {
+    await admin.setup();
+    const p = await newProduct(admin, "Ba'o; cáo\n;\nSELECT 1;");
+    const db2 = sqliteDatabase(':memory:');
+    db2.raw.exec(await backupService(deps).exportSql(true));
+    const d2 = makeDeps(db2, deps.media!);
+    expect(await migrate(d2)).toEqual([]);
+    const c = new Client(d2);
+    expect((await c.login('chu@handi.vn')).status).toBe(200);
+    expect((await c.call('GET', `content/${p.id}`)).data.data).toEqual(p.data);
+    expect((await c.call('GET', 'media')).status).toBe(200);
+  });
+
+  it('database lỗi: website công khai vẫn trả nội dung', async () => {
+    await admin.setup();
+    await site();
+    deps.db = { query: async () => { throw new Error('D1_ERROR: network'); }, run: async () => { throw new Error('x'); }, batch: async () => { throw new Error('x'); } };
+    const s = await site();
+    expect(s.home.v.hero_title).toBe('Giải pháp toàn diện về sầu riêng');
+  });
+});

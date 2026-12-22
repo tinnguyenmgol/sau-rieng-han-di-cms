@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { hashPassword, passwordProblem, verifyPassword } from '../../src/core/password.ts';
+import { renderRichText, sanitizeHtml } from '../../src/core/richtext.ts';
+import { isMediaKey, jsonForScript, safeUrl, slugify, splitSql } from '../../src/core/util.ts';
+import { normalizeEntry, publishProblems, translationStatus } from '../../src/core/validate.ts';
+import { KINDS, kindOf } from '../../src/core/schema.ts';
+import { SEED } from '../../src/core/seed.ts';
+import { inspectWebp, pickFolder } from '../../src/services/media.ts';
+import { assertPublicUrl, parseRss, titleKey } from '../../src/services/news.ts';
+import { tinyWebp } from '../helpers.ts';
+
+describe('tiện ích', () => {
+  it('slug tiếng Việt và tiếng Trung', () => {
+    expect(slugify('Sầu riêng Đắk Lắk — cấp đông!')).toBe('sau-rieng-dak-lak-cap-dong');
+    expect(slugify('冷冻 榴莲')).toBe('冷冻-榴莲');
+  });
+  it.each(['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'data:text/html,x', '//evil.test', 'https://a b', '/\\evil.test', ' java\tscript:x', 'vbscript:x'])('chặn URL nguy hiểm %s', (u) => expect(safeUrl(u)).toBe(''));
+  it.each(['/vi/', '#contact', 'tel:+84828691313', 'https://zalo.me/1', 'mailto:a@b.vn'])('cho phép %s', (u) => expect(safeUrl(u)).toBe(u));
+  it.each(['../x.webp', '/x.webp', 'a/../b.webp', 'a//b.webp', 'a/b.svg', 'a/b.webp/../../c', 'a\\b.webp', 'a/%2e%2e/b.webp'])('chặn khóa ảnh %s', (k) => expect(isMediaKey(k)).toBe(false));
+  it('JSON-LD không thoát khỏi thẻ script', () => expect(jsonForScript({ a: '</script><script>alert(1)</script>' })).not.toContain('</script'));
+  it('tách SQL và bỏ chú thích', () => expect(splitSql('-- x\nCREATE TABLE a (b);\nSELECT 1;')).toEqual(['CREATE TABLE a (b)', 'SELECT 1']));
+});
+
+describe('mật khẩu', () => {
+  it('hash có muối, kiểm tra đúng sai', async () => {
+    const a = await hashPassword('Durian-Farm-2026', 1), b = await hashPassword('Durian-Farm-2026', 1);
+    expect(a).not.toBe(b);
+    expect(await verifyPassword('Durian-Farm-2026', a)).toBe(true);
+    expect(await verifyPassword('durian-farm-2026', a)).toBe(false);
+    expect(await verifyPassword('x', 'hỏng')).toBe(false);
+  });
+  it('hash 2 lượt tạo ở Node vẫn kiểm tra được', async () => expect(await verifyPassword('Durian-Farm-2026', await hashPassword('Durian-Farm-2026', 2))).toBe(true));
+  it('từ chối mật khẩu yếu', () => {
+    expect(passwordProblem('ngan')).toBeTruthy(); expect(passwordProblem('aaaaaaaaaaaaaaa')).toBeTruthy(); expect(passwordProblem('password1234')).toBeTruthy();
+    expect(passwordProblem('tinnguyen-2026x', 'tinnguyen@x.vn')).toBeTruthy(); expect(passwordProblem('Vuon-sau-rieng-xanh-88')).toBeNull();
+  });
+});
+
+describe('lọc HTML', () => {
+  it.each([
+    '<script>alert(1)</script>', '<img src=x onerror=alert(1)>', '<a href="javascript:alert(1)">x</a>', '<svg onload=alert(1)>', '<iframe src="https://x"></iframe>',
+    '<p onclick="x()">a</p>', '<a href="java&#115;cript:alert(1)">x</a>', '<img src="https://evil.test/x.png">', '<math><mi xlink:href="javascript:x">', '<p style="background:url(javascript:x)">a</p>', '<img src="/media/../x.webp" onerror="x">',
+  ])('làm sạch %s', (h) => { const o = sanitizeHtml(h); expect(o).not.toMatch(/<script|<svg|<iframe|<img|onerror=|onclick=|javascript:|style=/i); });
+  it('giữ định dạng hợp lệ', () => { const h = '<h2>Tiêu đề</h2><p><strong>Đậm</strong> <a href="https://a.vn">link</a></p><img src="/media/news/a.webp" alt="x">'; expect(sanitizeHtml(h)).toBe(h); });
+  it('đổi ảnh sang tên miền ảnh', () => expect(renderRichText('<img src="/media/news/a.webp" alt="">', 'https://img.x.vn')).toContain('src="https://img.x.vn/news/a.webp"'));
+});
+
+describe('dữ liệu nội dung', () => {
+  it('toàn bộ nội dung gốc hợp lệ và xuất bản được', () => {
+    for (const s of SEED) {
+      const { data, problems } = normalizeEntry(kindOf(s.kind)!, s.data);
+      expect(problems).toEqual([]);
+      expect(publishProblems(kindOf(s.kind)!, data)).toEqual([]);
+      expect(data).toEqual(s.data);
+      expect(translationStatus(kindOf(s.kind)!, data)).toEqual({ vi: 'full', en: 'full', 'zh-cn': 'full' });
+    }
+  });
+  it('tên trường không trùng trong một loại', () => { for (const k of KINDS) { const n = k.groups.flatMap((g) => [...(g.shared ?? []), ...(g.i18n ?? [])]).map((f) => f.name); expect(new Set(n).size).toBe(n.length); } });
+  it('bỏ trường lạ, báo lỗi giá trị sai', () => {
+    const { data, problems } = normalizeEntry(kindOf('product')!, { shared: { hack: 1, price: -5, image: 'http://evil/x.svg' }, i18n: { vi: { name: 'Ri6', evil: 'x' } } });
+    expect(data.shared).not.toHaveProperty('hack'); expect(data.i18n.vi).not.toHaveProperty('evil');
+    expect(problems.map((p) => p.field).sort()).toEqual(['image', 'price']); expect(data.i18n.vi!.slug).toBe('ri6');
+  });
+  it('phát hiện thiếu bản dịch', () => expect(translationStatus(kindOf('product')!, normalizeEntry(kindOf('product')!, { i18n: { vi: { name: 'A', summary: 'b' }, en: { name: 'A' } } }).data)).toEqual({ vi: 'full', en: 'partial', 'zh-cn': 'missing' }));
+});
+
+describe('ảnh', () => {
+  it('đọc kích thước WebP', () => expect(inspectWebp(tinyWebp())).toEqual({ width: 1, height: 1 }));
+  it('từ chối file giả, file ghép thêm dữ liệu', () => {
+    expect(inspectWebp(new TextEncoder().encode('RIFF0000WEBP<script>alert(1)</script>........'))).toBeNull();
+    const w = tinyWebp(), j = new Uint8Array(w.length + 20); j.set(w); expect(inspectWebp(j)).toBeNull();
+    expect(inspectWebp(new Uint8Array())).toBeNull();
+  });
+  it('tự chọn thư mục', () => { expect(pickFolder('news', 'x')).toBe('news'); expect(pickFolder('../etc', 'sau-rieng-cap-dong')).toBe('frozen'); expect(pickFolder('', 'kho-lanh-1')).toBe('warehouse'); expect(pickFolder('', 'ri6')).toBe('products'); });
+});
+
+describe('tin tức', () => {
+  const now = new Date('2026-12-22T03:00:00Z');
+  const item = (t: string, u: string, d = 'Mon, 21 Dec 2026 00:30:00 GMT') => `<item><title>${t}</title><link>${u}</link><pubDate>${d}</pubDate><source url="x">Báo A</source></item>`;
+  it('đọc RSS, giải mã, bỏ tên báo ở cuối tiêu đề', () => {
+    const r = parseRss(`<rss><channel><title>G</title>${item('Gi&#225; s&amp;p - Báo A', 'https://news.google.com/1')}${item('<![CDATA[Tin <b>hai</b>]]>', 'https://news.google.com/2')}${item('cũ', 'https://news.google.com/3', 'Mon, 02 Nov 2026 00:00:00 GMT')}${item('xấu', 'javascript:alert(1)')}</channel></rss>`, now);
+    expect(r.map((x) => x.title)).toEqual(['Giá s&p', 'Tin hai']); expect(r[0]!.source).toBe('Báo A');
+  });
+  it('báo lỗi khi không phải RSS', () => expect(() => parseRss('<html>captcha</html>', now)).toThrow());
+  it('khóa chống trùng bỏ qua dấu câu, hoa thường', () => expect(titleKey('Giá Sầu Riêng: “tăng”!')).toBe(titleKey('giá sầu riêng tăng')));
+  it.each(['http://a.vn/rss', 'https://localhost/x', 'https://127.0.0.1/', 'https://[::1]/', 'https://metadata.internal/', 'https://10.0.0.1/', 'https://a.vn:8080/', 'https://u:p@a.vn/', 'https://2130706433/', 'file:///etc/passwd'])('chặn SSRF %s', (u) => expect(() => assertPublicUrl(u)).toThrow());
+});

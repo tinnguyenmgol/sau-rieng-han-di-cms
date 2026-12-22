@@ -1,0 +1,39 @@
+# Hướng dẫn dùng trang quản trị
+
+Mở `https://saurienghandi.com/admin/`, đăng nhập bằng email và mật khẩu được cấp. Lần đầu sẽ được yêu cầu đổi mật khẩu.
+
+## Sửa nội dung
+
+1. Chọn mục bên trái: Trang chủ, Sản phẩm, Dịch vụ hoặc Bài viết.
+2. Sửa chữ, chọn ảnh. Bấm English hoặc 简体中文 để sửa bản dịch. Chấm xanh là đủ, vàng là thiếu một phần, đỏ là chưa dịch.
+3. **Lưu bản nháp**: khách chưa thấy. **Xem trước**: chỉ người đăng nhập thấy. **Xuất bản**: website đổi ngay.
+
+Ô tiếng Anh hoặc tiếng Trung để trống thì website hiện tiếng Việt.
+
+## Việc thường gặp
+
+| Muốn | Làm |
+| --- | --- |
+| Đưa sản phẩm lên trang chủ | Đánh dấu "Sản phẩm nổi bật", rồi Xuất bản |
+| Tạm ẩn sản phẩm | Danh sách > Ẩn |
+| Đổi thứ tự | Kéo thả trong danh sách, hoặc bấm ↑ ↓ |
+| Hẹn giờ đăng | Thêm > Hẹn giờ xuất bản |
+| Quay lại nội dung cũ | Lịch sử > Khôi phục, rồi Xuất bản |
+| Lấy lại mục đã xóa | Thùng rác > Khôi phục |
+| Tải nhiều ảnh | Hình ảnh > kéo thả vào khung |
+| Đổi hotline, Zalo, địa chỉ | Cài đặt doanh nghiệp (chỉ Admin) |
+
+## Ảnh
+
+Dùng ảnh thật của Hân Di. Ảnh tự thu nhỏ và chuyển WebP, không cần xử lý trước. Đặt tên file có nghĩa trước khi tải, ví dụ `sau-rieng-ri6-cap-dong.jpg`, tốt cho Google. Ảnh đang dùng trên website thì không xóa được.
+
+## Tin tức
+
+- **Bài viết**: bài do Hân Di tự viết. Nếu dựa trên báo khác, tóm tắt bằng lời của mình và điền nguồn.
+- **Tin thị trường**: tin tự lấy về, chỉ hiện tiêu đề và link gốc. Bấm Ẩn với tin không phù hợp. Muốn duyệt trước khi đăng, nhờ Admin tắt "Tự đăng" ở nguồn tin.
+
+## Quyền
+
+Admin làm được mọi việc. Editor sửa và xuất bản nội dung. Viewer chỉ xem.
+
+Chỉ đăng giá, năng lực sản xuất và chứng nhận có thật. Không dùng chung tài khoản. Dùng máy lạ thì đăng xuất khi xong.

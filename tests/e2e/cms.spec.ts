@@ -1,0 +1,188 @@
+import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+
+const TOKEN = 'e2e-bootstrap-token-000', PW = 'Vuon-sau-rieng-xanh-88', ADMIN = 'chu@handi.vn';
+const cf = process.env.E2E_TARGET === 'cloudflare';
+test.describe.configure({ mode: 'serial' });
+test.beforeEach(async ({ page }) => { await page.route(/googletagmanager\.com/, (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.__gtm=1' })); });
+
+async function login(page: Page, email = ADMIN, pw = PW) {
+  await page.goto('/admin/');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Mật khẩu').fill(pw);
+  await page.getByRole('button', { name: 'Đăng nhập' }).click();
+}
+const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+
+async function checkOriginal(page: Page) {
+  for (const lang of ['vi', 'en', 'zh-cn']) {
+    const old = readFileSync(`tests/fixtures/original-${lang}.html`, 'utf8');
+    const html = await (await page.request.get(`/${lang}/`)).text();
+    const now = decode(html.replace(/<[^>]+>/g, '\n').replace(/\s+/g, ' '));
+    for (const raw of old.replace(/<[^>]+>/g, '\n').split('\n').map(decode).filter(Boolean)) {
+      const text = raw.replace(/^\d\d \/ (?!HÂN DI$)/, '');
+      expect(now, `${lang}: mất nội dung "${raw}"`).toContain(text.replace(/\s+/g, ' '));
+    }
+    for (const [, src] of old.matchAll(/<img src="([^"]+)"/g)) expect(html, `${lang}: mất ảnh ${src}`).toContain(src!.replace('https://img.saurienghandi.com/', '/media/'));
+    expect(html).toContain('tel:+84828691313');
+  }
+}
+
+test('website chạy trước khi khởi tạo CMS và không mất nội dung cũ', async ({ page }) => { await checkOriginal(page); });
+
+test('khởi tạo Admin đầu tiên', async ({ page }) => {
+  await page.goto('/admin/');
+  await page.getByLabel('Mã CMS_TOKEN').fill(TOKEN);
+  await page.getByLabel('Họ tên').fill('Chủ Hân Di');
+  await page.getByLabel('Email đăng nhập').fill(ADMIN);
+  await page.getByLabel('Mật khẩu', { exact: false }).first().fill(PW);
+  await page.getByLabel('Nhập lại mật khẩu').fill(PW);
+  await page.getByRole('button', { name: 'Tạo tài khoản Admin' }).click();
+  await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
+  await expect(page.locator('.tile').first()).toContainText('3');
+  const cookie = (await page.context().cookies()).find((c) => c.name.endsWith('handi_session'))!;
+  expect(cookie.httpOnly).toBe(true); expect(cookie.sameSite).toBe('Lax');
+  await checkOriginal(page);
+});
+
+test('SEO, GTM, sitemap, robots trên mọi trang', async ({ page }) => {
+  const sm = await (await page.request.get('/sitemap.xml')).text();
+  const paths = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
+  expect(paths.length).toBe(12 + 21);
+  const titles = new Set<string>();
+  for (const p of paths) {
+    const r = await page.request.get(p), h = await r.text();
+    expect(r.status(), p).toBe(200);
+    expect(h, p).toContain('GTM-PS5JGD2H'); expect(h, p).toContain('ns.html?id=GTM-PS5JGD2H');
+    expect(h, p).toMatch(/<link rel="canonical" href="http[^"]+"/); expect((h.match(/rel="alternate"/g) ?? []).length, p).toBe(4);
+    expect((h.match(/<h1/g) ?? []).length, `${p} h1`).toBe(1); expect(h, p).toContain('og:image');
+    for (const [, j] of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) expect(() => JSON.parse(j!)).not.toThrow();
+    titles.add(`${p.split('/')[1]}${/<title>([^<]+)/.exec(h)?.[1]}`);
+  }
+  expect(titles.size).toBe(paths.length);
+  expect(await (await page.request.get('/robots.txt')).text()).toContain('Sitemap:');
+  for (const [from, to] of [['/', '/vi/'], ['/vi', '/vi/'], ['/en/news', '/en/news/']]) { const r = await page.request.get(from!, { maxRedirects: 0 }); expect(r.status()).toBe(301); expect(r.headers().location).toMatch(new RegExp(`${to}$`)); }
+  const nf = await page.request.get('/vi/khong-ton-tai/'); expect(nf.status()).toBe(404); expect(await nf.text()).toContain('Không tìm thấy trang');
+  const adm = await page.request.get('/admin/'); expect(adm.headers()['cache-control']).toContain('no-store'); expect(adm.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
+  await page.goto('/vi/'); expect(await page.evaluate(() => (window as any).__gtm)).toBe(1);
+});
+
+test('sửa trang chủ: nháp, xem trước, xuất bản lên website', async ({ page, browser }) => {
+  await login(page);
+  await page.getByRole('link', { name: 'Sửa trang chủ' }).click();
+  await page.getByLabel('Tiêu đề lớn').fill('Sầu riêng Hân Di, bản thử');
+  await page.getByRole('tab', { name: 'English' }).click();
+  await page.getByLabel('Tiêu đề lớn').fill('Han Di durian test');
+  await page.getByRole('button', { name: 'Lưu bản nháp' }).click();
+  await expect(page.getByText('Đã lưu bản nháp.')).toBeVisible();
+  const anon = await (await browser.newContext()).newPage();
+  await anon.goto('/en/?preview=1');
+  await expect(anon.locator('h1')).toHaveText('Integrated durian solutions');
+  const [pv] = await Promise.all([page.context().waitForEvent('page'), page.getByRole('button', { name: 'Xem trước' }).click()]);
+  await expect(pv.locator('h1')).toHaveText('Han Di durian test'); await expect(pv.locator('.preview-bar')).toBeVisible();
+  await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
+  await expect(page.getByText('Website đã cập nhật')).toBeVisible();
+  await anon.goto('/en/'); await expect(anon.locator('h1')).toHaveText('Han Di durian test');
+  await anon.goto('/vi/'); await expect(anon.locator('h1')).toHaveText('Sầu riêng Hân Di, bản thử');
+  await page.getByRole('button', { name: 'Lịch sử' }).click();
+  await page.locator('.history li', { hasText: 'Nội dung gốc' }).getByRole('button').click();
+  await expect(page.getByText('Đã khôi phục về bản nháp.')).toBeVisible();
+  await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
+  await expect(page.getByText('Website đã cập nhật')).toBeVisible();
+  await anon.goto('/vi/'); await expect(anon.locator('h1')).toHaveText('Giải pháp toàn diện về sầu riêng');
+});
+
+test('thêm sản phẩm có ảnh tải lên và mô tả định dạng', async ({ page }) => {
+  await login(page);
+  await page.getByRole('link', { name: 'Thêm sản phẩm' }).click();
+  await page.getByLabel('Tên sản phẩm').fill('Sầu riêng Ri6 thử nghiệm');
+  await page.getByLabel('Mô tả ngắn').fill('Mô tả ngắn của sản phẩm');
+  await page.getByRole('textbox', { name: 'Mô tả chi tiết' }).click();
+  await page.keyboard.type('Đoạn nội dung chi tiết');
+  await page.getByLabel('Sản phẩm nổi bật').check();
+  await page.getByRole('button', { name: 'Chọn ảnh', exact: true }).first().click();
+  // PNG 2400x1200 sinh trong trình duyệt để kiểm tra thu nhỏ và chuyển WebP
+  const png = await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 2400; c.height = 1200; const g = c.getContext('2d')!; g.fillStyle = '#2a7'; g.fillRect(0, 0, 2400, 1200); g.fillStyle = '#fc0'; g.fillRect(200, 200, 900, 600); return c.toDataURL('image/png').split(',')[1]!; });
+  await page.getByTestId('file-input').setInputFiles({ name: 'Sầu Riêng Ri6 (1).png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  const img = page.locator('.image-field img').first();
+  await expect(img).toHaveAttribute('src', /\/media\/products\/sau-rieng-ri6-1-[0-9a-f]{6}\.webp$/);
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([1600, 800]);
+  await page.getByRole('button', { name: 'Xuất bản', exact: true }).click();
+  await expect(page.getByText('Website đã cập nhật')).toBeVisible();
+  await page.goto('/vi/'); await expect(page.locator('#products')).toContainText('Sầu riêng Ri6 thử nghiệm');
+  await page.goto('/vi/products/sau-rieng-ri6-thu-nghiem/');
+  await expect(page.locator('h1')).toHaveText('Sầu riêng Ri6 thử nghiệm'); await expect(page.locator('.prose')).toContainText('Đoạn nội dung chi tiết'); await expect(page.locator('.detail .price')).toHaveText('Liên hệ báo giá');
+  expect(await page.locator('.detail-head img').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1600);
+  await page.goto('/en/products/sau-rieng-ri6-thu-nghiem/'); await expect(page.locator('.notice')).toBeVisible(); await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', /\/vi\/products\/sau-rieng-ri6-thu-nghiem\/$/);
+});
+
+test('Safari: chuyển WebP bằng WASM khi trình duyệt không hỗ trợ', async ({ page }) => {
+  await page.addInitScript(() => { const o = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (cb, _t, q) { o.call(this, cb, 'image/png', q); }; });
+  await login(page);
+  await page.getByRole('link', { name: 'Hình ảnh', exact: false }).first().click();
+  await page.getByTestId('file-input').setInputFiles('public/assets/favicon.png');
+  await expect(page.getByText('Đã tải lên 1 ảnh.')).toBeVisible();
+  await page.locator('.grid-media .thumb', { hasText: 'favicon' }).click();
+  await expect(page.locator('.modal')).toContainText('Chưa được dùng ở đâu');
+});
+
+test('kéo thả nhiều ảnh vào thư viện', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/#/media');
+  const files = ['pulp', 'store'].map((n) => ({ n: `${n}.webp`, b: readFileSync(`public/assets/${n}.webp`).toString('base64') }));
+  const dt = await page.evaluateHandle((fs) => { const d = new DataTransfer(); for (const f of fs) d.items.add(new File([Uint8Array.from(atob(f.b), (c) => c.charCodeAt(0))], f.n, { type: 'image/webp' })); return d; }, files);
+  await page.locator('.drop').dispatchEvent('drop', { dataTransfer: dt });
+  await expect(page.getByText('Đã tải lên 2 ảnh.')).toBeVisible();
+});
+
+test('phân quyền: Viewer chỉ xem, phải đổi mật khẩu lần đầu', async ({ page, browser }) => {
+  await login(page);
+  await page.getByRole('link', { name: 'Nhân viên' }).click();
+  await page.getByRole('button', { name: 'Thêm nhân viên' }).click();
+  await page.getByLabel('Họ tên').fill('Nhân viên xem'); await page.getByLabel('Email').fill('xem@handi.vn'); await page.getByLabel('Mật khẩu tạm').fill('Mat-ma-tam-thoi-01');
+  await page.locator('.modal').getByLabel('Vai trò').selectOption('viewer'); await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
+  await expect(page.locator('.cards')).toContainText('xem@handi.vn');
+  const v = await (await browser.newContext()).newPage();
+  await login(v, 'xem@handi.vn', 'Mat-ma-tam-thoi-01');
+  await v.getByLabel('Mật khẩu tạm được cấp').fill('Mat-ma-tam-thoi-01'); await v.getByLabel('Mật khẩu mới', { exact: false }).first().fill(PW); await v.getByLabel('Nhập lại mật khẩu mới').fill(PW);
+  await v.getByRole('button', { name: 'Đổi mật khẩu' }).click();
+  await expect(v.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
+  await expect(v.getByRole('link', { name: 'Nhân viên', exact: true })).toHaveCount(0);
+  await v.goto('/admin/#/edit/home'); await expect(v.getByLabel('Tiêu đề lớn')).toBeDisabled(); await expect(v.getByRole('button', { name: 'Xuất bản' })).toHaveCount(0);
+  await v.getByRole('button', { name: 'Đăng xuất' }).click(); await expect(v.getByRole('button', { name: 'Đăng nhập' })).toBeVisible();
+});
+
+test('sao lưu, phục hồi qua giao diện', async ({ page }) => {
+  await login(page);
+  await page.goto('/admin/#/backup');
+  const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Tải JSON' }).click()]);
+  const file = await d.path();
+  expect(readFileSync(file, 'utf8')).not.toContain('pbkdf2');
+  await page.getByLabel('File sao lưu').setInputFiles({ name: 'b.json', mimeType: 'application/json', buffer: readFileSync(file) });
+  await page.getByRole('button', { name: 'Phục hồi từ file' }).click();
+  await page.locator('.modal').getByRole('button', { name: 'Phục hồi' }).click();
+  await expect(page.getByText('Đã phục hồi dữ liệu.')).toBeVisible({ timeout: 20_000 });
+  await page.goto('/vi/'); await expect(page.locator('#products')).toContainText('Ri6 thử nghiệm');
+});
+
+test('responsive: không tràn ngang, menu điện thoại, ảnh tải được, không lỗi JavaScript', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const p of ['/vi/', '/zh-cn/', '/vi/news/', '/vi/products/', '/vi/products/sau-rieng-trai-tuoi/', '/vi/services/cap-dong/']) {
+      await page.goto(p);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${p} ${width}px`).toBeLessThanOrEqual(0);
+      if (!cf) expect(await page.evaluate(async () => { const l = [...document.images]; for (const i of l) i.loading = 'eager'; await Promise.all(l.map((i) => i.decode().catch(() => 0))); return l.filter((i) => !i.naturalWidth).map((i) => i.src); }), p).toEqual([]);
+    }
+  }
+  await page.setViewportSize({ width: 360, height: 800 }); await page.goto('/vi/');
+  await expect(page.locator('.nav-links')).toBeHidden(); await page.locator('.menu-button').click(); await expect(page.locator('.nav-links')).toBeVisible();
+  await login(page); await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
+  for (const h of ['#/', '#/list/product', '#/edit/home', '#/edit/settings', '#/media', '#/news', '#/users', '#/backup', '#/account', '#/audit']) {
+    await page.goto(`/admin/${h}`); await page.waitForLoadState('networkidle');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `admin ${h}`).toBeLessThanOrEqual(0);
+  }
+  expect(errors).toEqual([]);
+});

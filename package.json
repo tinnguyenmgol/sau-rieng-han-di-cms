@@ -1,1 +1,46 @@
-{"name":"handi-v4","private":true,"type":"module","scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview"},"dependencies":{"astro":"^5.0.0"}}
+{
+  "name": "saurienghandi-cms",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "DEPLOY_TARGET=node astro dev",
+    "dev:cloudflare": "astro dev",
+    "build": "astro build",
+    "build:node": "DEPLOY_TARGET=node astro build",
+    "start": "node --env-file-if-exists=.env server/node.ts",
+    "check": "DEPLOY_TARGET=node astro check",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "deploy:cloudflare": "npm run build && wrangler deploy",
+    "db:migrate": "node --env-file-if-exists=.env scripts/db.ts migrate",
+    "db:import": "node --env-file-if-exists=.env scripts/db.ts import",
+    "backup": "node --env-file-if-exists=.env scripts/db.ts backup",
+    "restore": "node --env-file-if-exists=.env scripts/db.ts restore",
+    "admin:create": "node --env-file-if-exists=.env scripts/db.ts create-admin",
+    "admin:reset": "node --env-file-if-exists=.env scripts/db.ts reset-password",
+    "media:pull": "node --env-file-if-exists=.env scripts/media.ts pull",
+    "media:copy": "node --env-file-if-exists=.env scripts/media.ts copy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/node": "^11.2.2",
+    "@jsquash/webp": "^1.5.0",
+    "astro": "^7.5.3",
+    "aws4fetch": "^1.0.20",
+    "preact": "^11.3.0",
+    "xss": "^1.0.17"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.2"
+  }
+}

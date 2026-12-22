@@ -1,0 +1,16 @@
+---
+import { getDeps } from '#platform';
+import { isLang, LANGS } from '../../../core/types.ts';
+import { siteService } from '../../../services/site.ts';
+import Site from '../../../layouts/Site.astro';
+import Listing from '../../../components/Listing.astro';
+import { str } from '../../../i18n/ui.ts';
+
+const { lang } = Astro.params;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const site = await siteService(getDeps()).load(lang, Astro.locals.preview);
+const title = str(site.home.v.services_title);
+---
+<Site {site} title={str(site.settings.navServices) || title} description={`${title} ${site.services.map((p) => p.v.name).join(', ')}`} path={`/${lang}/services/`} alternates={Object.fromEntries(LANGS.map((l) => [l, `/${l}/services/`]))} image={site.services[0]?.v.image}>
+  <Listing {site} kind="service" {title} />
+</Site>
