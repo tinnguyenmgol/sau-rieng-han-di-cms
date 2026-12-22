@@ -1,0 +1,31 @@
+/* Dùng chung cho giao diện A, B, C. Giao diện cổ điển không tải file này. */
+:root{--accent:#d9b25c;--on-accent:#111a15}
+.hero{position:relative;overflow:hidden}.hero .wrap{position:relative;z-index:2}
+.hero-slides{position:absolute;inset:0;z-index:0}.hero-slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-slides img+img{opacity:0}
+.hero:has(.hero-slides)::after{content:"";position:absolute;inset:0;z-index:1;background:var(--hero-overlay,linear-gradient(90deg,#061f16eb,#061f1680 50%,#061f1610));pointer-events:none}
+.stats{padding:0}.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;padding:40px 0}
+.stat b{display:block;font-size:clamp(36px,4.6vw,56px);line-height:1;font-weight:800;white-space:nowrap}.stat small{font-size:.48em;font-weight:600}.stat span{display:block;margin-top:8px;font-weight:600}
+.icon{display:inline-flex;align-items:center;justify-content:center;flex:none}.step-icon,.partner-icon{display:flex}
+.gallery a{display:block;overflow:hidden;cursor:zoom-in}.gallery a img{height:100%}
+.lightbox{border:0;padding:0;background:transparent;max-width:min(1100px,94vw);max-height:92vh;overflow:visible}
+.lightbox::backdrop{background:#04140ee6}.lightbox img{max-width:min(1100px,94vw);max-height:86vh;width:auto;height:auto;object-fit:contain;display:block;border-radius:var(--radius,0)}
+.lightbox-close{position:absolute;top:-56px;right:0;width:46px;height:46px;border-radius:50%;border:0;background:var(--accent);color:var(--on-accent);font-size:28px;line-height:1;cursor:pointer}
+/* Hiệu ứng (chỉ khi bật trong Admin) */
+@keyframes hd-rise{from{opacity:0;transform:translateY(36px)}}
+@keyframes hd-fade3{0%,30%{opacity:1}36%,94%{opacity:0}100%{opacity:1}}
+@keyframes hd-zoom{from{transform:scale(1)}to{transform:scale(1.1)}}
+.motion .hero .wrap{animation:hd-rise .9s ease-out both}
+.motion .hero-slides img:nth-child(-n+3){opacity:1;animation:hd-fade3 18s infinite,hd-zoom 18s ease-out infinite alternate}
+.motion .hero-slides img:nth-child(2){animation-delay:6s,0s;opacity:0}.motion .hero-slides img:nth-child(3){animation-delay:12s,0s;opacity:0}
+.motion .hero-slides img:only-child{animation:hd-zoom 18s ease-out infinite alternate}
+@supports (animation-timeline:view()){
+  .motion main :is(section>.wrap>h2,section>.wrap>.eyebrow,.service,.products article,.chain>*,.partners>*,.gallery>*,.posts article,.news-grid article,.split>img,.split>div,.stat,.map){animation:hd-rise linear both;animation-timeline:view();animation-range:entry 0% cover 22%}
+}
+.motion :is(.service,.products article,.partners a,.chain>a,.posts article){transition:transform .35s,box-shadow .35s,background .35s,color .35s}
+.motion :is(.service,.products article,.partners a,.posts article):hover{transform:translateY(-6px)}
+.motion :is(.service img,.products img,.gallery img,.posts img){transition:transform .6s}
+.motion :is(.service,.products article,.gallery a,.posts article):hover img{transform:scale(1.06)}
+.motion .btn{transition:transform .25s,filter .25s}.motion .btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+@media(prefers-reduced-motion:reduce){.motion *,.motion *::before,.motion *::after{animation:none!important;transition:none!important}.motion .hero-slides img+img{opacity:0!important}}
+@media(max-width:760px){.stats-grid{grid-template-columns:1fr 1fr;padding:28px 0}}

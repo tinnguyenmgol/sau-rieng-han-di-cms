@@ -6,6 +6,7 @@ import { normalizeEntry, publishProblems, translationStatus } from '../../src/co
 import { KINDS, kindOf, MAP_DEFAULT, withDefaults } from '../../src/core/schema.ts';
 import { mapLinks } from '../../src/i18n/ui.ts';
 import { cspAllowsFrame, PUBLIC_CSP } from '../../src/core/csp.ts';
+import { onAccent, parseTheme, THEMES, validateTheme } from '../../src/core/theme.ts';
 import { SEED } from '../../src/core/seed.ts';
 import { inspectWebp, pickFolder } from '../../src/services/media.ts';
 import { assertPublicUrl, parseRss, titleKey } from '../../src/services/news.ts';
@@ -130,5 +131,27 @@ describe('bản đồ Google Maps', () => {
     expect(PUBLIC_CSP).toContain("object-src 'none'");
     expect(PUBLIC_CSP).toContain("frame-ancestors 'self'");
     expect(cspAllowsFrame("default-src 'self'", 'https://maps.google.com')).toBe(false);
+  });
+});
+
+describe('giao diện website', () => {
+  it('4 giao diện, mặc định cổ điển; giá trị hỏng quay về cổ điển', () => {
+    expect(THEMES.map((t) => t.id)).toEqual(['classic', 'a', 'b', 'c']);
+    expect(parseTheme(undefined)).toEqual({ id: 'classic', accent: '', motion: true });
+    expect(parseTheme('{hỏng')).toMatchObject({ id: 'classic' });
+    expect(parseTheme(JSON.stringify({ id: 'x', accent: 'red', motion: 'no' }))).toEqual({ id: 'classic', accent: '', motion: true });
+    expect(parseTheme(JSON.stringify({ id: 'b', accent: '#ABCDEF', motion: false }))).toEqual({ id: 'b', accent: '#abcdef', motion: false });
+  });
+  it('kiểm tra dữ liệu Admin gửi lên', () => {
+    expect(validateTheme({ id: 'c', accent: '#F5C400' })).toEqual({ id: 'c', accent: '#f5c400', motion: true });
+    expect(() => validateTheme({ id: 'z' })).toThrow('Giao diện');
+    expect(() => validateTheme({ id: 'a', accent: 'url(x)' })).toThrow('Màu nhấn');
+    expect(() => validateTheme({ id: 'a', accent: '#fff;}body{' })).toThrow('Màu nhấn');
+  });
+  it('màu chữ trên nút đủ tương phản với màu nhấn', () => {
+    expect(onAccent('#f5c400')).toBe('#111a15'); expect(onAccent('#2266aa')).toBe('#ffffff'); expect(onAccent('#2f7a35')).toBe('#ffffff');
+  });
+  it('mỗi giao diện có font tiếng Việt, không cần API key', () => {
+    for (const t of THEMES.filter((x) => x.id !== 'classic')) { expect(t.fonts).toMatch(/Be\+Vietnam\+Pro/); expect(t.fonts).not.toMatch(/key=/); }
   });
 });

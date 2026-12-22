@@ -8,7 +8,8 @@ import { BUILTIN, MAX_UPLOAD, mediaService } from '../services/media.ts';
 import { newsService } from '../services/news.ts';
 import { runScheduled } from '../services/cron.ts';
 import { isSeeded, migrate, pendingMigrations } from '../services/system.ts';
-import { auditRepo, metaRepo } from '../repositories/misc.ts';
+import { auditRepo, auditStmt, metaRepo } from '../repositories/misc.ts';
+import { parseTheme, THEMES, validateTheme } from '../core/theme.ts';
 import { usersRepo } from '../repositories/users.ts';
 
 interface Ctx { req: Request; url: URL; deps: AppDeps; client: ClientInfo; session: Session; params: string[]; body: Record<string, unknown> }
@@ -72,6 +73,14 @@ export const ROUTES: Route[] = [
   } },
 
   { method: 'GET', path: re('schema'), access: 'viewer', run: async () => KINDS },
+  // Giao diện website: chỉ Admin đổi; ghi nhật ký.
+  { method: 'GET', path: re('theme'), access: 'admin', run: async (c) => ({ current: parseTheme(await metaRepo(c.deps.db!).get('theme')), themes: THEMES }) },
+  { method: 'PUT', path: re('theme'), access: 'admin', run: async (c) => {
+    const db = c.deps.db!, before = parseTheme(await metaRepo(db).get('theme'));
+    const next = { ...validateTheme(c.body), updatedAt: c.deps.now().toISOString(), updatedBy: c.session.actor.name };
+    await db.batch([metaRepo(db).setStmt('theme', JSON.stringify(next)), auditStmt(next.updatedAt, c.session.actor, 'theme.apply', 'theme', next.id, `${before.id} → ${next.id}${next.accent ? ` · màu ${next.accent}` : ''}${next.motion ? '' : ' · tắt hiệu ứng'}`)]);
+    return { current: next, themes: THEMES };
+  } },
   { method: 'GET', path: re('content'), access: 'viewer', run: (c) => content(c).list(q(c, 'kind'), q(c, 'trash') === '1') },
   { method: 'POST', path: re('content'), access: 'editor', run: (c) => content(c).create(String(c.body.kind), c.body.data, c.session.actor) },
   { method: 'POST', path: re('content/reorder'), access: 'editor', run: async (c) => { await content(c).reorder(String(c.body.kind), c.body.ids, c.session.actor); return { ok: true }; } },

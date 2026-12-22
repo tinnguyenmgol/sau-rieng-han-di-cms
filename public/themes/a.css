@@ -1,0 +1,22 @@
+/* A · Sang trọng xuất khẩu */
+.theme-a body{background:#f7f2e6;color:#0e2c22;font-family:'Be Vietnam Pro',Arial,sans-serif}
+.theme-a :is(h1,h2,h3){font-family:'Playfair Display',Georgia,serif;font-weight:500}
+.theme-a header{background:#092b20f0;backdrop-filter:blur(8px)}
+.theme-a .eyebrow{color:#8a6420;letter-spacing:4px}.theme-a :is(.dark,.hero,.contact) .eyebrow{color:var(--accent)}
+.theme-a .hero{min-height:760px;--hero-overlay:linear-gradient(90deg,#061e15eb 0%,#061e159e 45%,#061e1510)}
+.theme-a .btn{background:var(--accent);color:var(--on-accent);border-radius:2px}.theme-a .outline{background:transparent;border:1px solid var(--accent);color:inherit}
+.theme-a .stats{background:var(--accent);color:var(--on-accent)}.theme-a .stat{border-left:1px solid color-mix(in srgb,var(--on-accent) 25%,transparent);padding-left:22px}.theme-a .stat b{font-family:'Playfair Display',Georgia,serif;font-weight:500}
+.theme-a .split img{box-shadow:28px 28px 0 -2px color-mix(in srgb,var(--accent) 45%,transparent)}
+.theme-a .services{grid-template-columns:repeat(4,1fr);gap:22px}.theme-a .service{border:0;padding:0;background:#f7f2e6;overflow:hidden}.theme-a .service>:not(a:first-child){margin-left:22px;margin-right:22px}.theme-a .service>a:last-child{display:inline-block;margin-bottom:22px}
+.theme-a .service img{height:280px}.theme-a .service:hover{box-shadow:0 22px 40px #092b2038}
+.theme-a .chain{position:relative}.theme-a .chain>*{border-top:0!important;padding-top:0}
+.theme-a .step-icon{width:68px;height:68px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);background:#0d3628;margin-bottom:18px}
+.theme-a .chain::before{content:"";position:absolute;top:34px;left:34px;right:8%;height:1px;background:linear-gradient(90deg,var(--accent),transparent)}
+.theme-a .partners a{background:#0d3628;border-top:3px solid var(--accent);padding:28px 24px}.theme-a .partner-icon{width:50px;height:50px;border-radius:50%;background:var(--accent);color:var(--on-accent);margin-bottom:12px}
+.theme-a .products article{background:#fff}.theme-a .products article>:not(a){margin-left:20px;margin-right:20px}.theme-a .products article:hover{box-shadow:0 22px 40px #092b2030}
+.theme-a .gallery{grid-auto-flow:dense;grid-auto-rows:220px}.theme-a .gallery>*{height:100%}.theme-a .gallery img{height:100%}.theme-a .gallery>:nth-child(4n+1){grid-row:span 2}
+.theme-a .contact{background:#092b20;color:#f7f2e6}.theme-a .contact .btn.outline{color:#f7f2e6}
+.theme-a footer{background:#061e15}.theme-a .chat{background:var(--accent);color:var(--on-accent)}
+.theme-a .page-head{min-height:260px;display:flex;align-items:end}
+@media(max-width:900px){.theme-a .services{grid-template-columns:1fr 1fr}.theme-a .chain::before{display:none}}
+@media(max-width:760px){.theme-a .hero{min-height:600px}.theme-a .services{grid-template-columns:1fr}.theme-a .gallery>:nth-child(4n+1){grid-row:auto}.theme-a .gallery{grid-auto-rows:160px}}

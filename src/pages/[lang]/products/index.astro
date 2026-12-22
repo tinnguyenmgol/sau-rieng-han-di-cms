@@ -8,7 +8,7 @@ import { str } from '../../../i18n/ui.ts';
 
 const { lang } = Astro.params;
 if (!isLang(lang)) return new Response(null, { status: 404 });
-const site = await siteService(getDeps()).load(lang, Astro.locals.preview);
+const site = await siteService(getDeps()).load(lang, Astro.locals.preview, Astro.locals.themePreview);
 const title = str(site.home.v.products_title);
 ---
 <Site {site} title={str(site.settings.navProducts) || title} description={`${title} ${site.products.map((p) => p.v.name).join(', ')}`} path={`/${lang}/products/`} alternates={Object.fromEntries(LANGS.map((l) => [l, `/${l}/products/`]))} image={site.products[0]?.v.image}>
