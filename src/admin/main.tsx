@@ -5,6 +5,7 @@ import { ask, attempt, Button, Confirm, Input, toast, Toasts } from './ui.tsx';
 import { EditPage, ListPage } from './content.tsx';
 import { MediaPage } from './media.tsx';
 import { ThemePage } from './theme.tsx';
+import { AiSettingsPage } from './ai.tsx';
 import { AccountPage, AuditPage, BackupPage, Dashboard, NewsPage, PasswordForm, UsersPage } from './system.tsx';
 
 const Shell = ({ title, children }: any) => <div class="auth"><div class="auth-card"><img src="/assets/logo.webp" alt="Hân Di" /><h1>{title}</h1>{children}</div></div>;
@@ -27,7 +28,7 @@ type Item = [string, string, ('admin' | 'editor')?];
 const NAV: [string, Item[]][] = [
   ['', [['#/', 'Tổng quan'], ['#/edit/home', 'Trang chủ']]],
   ['Nội dung', [['#/list/product', 'Sản phẩm'], ['#/list/product_category', 'Danh mục sản phẩm'], ['#/list/service', 'Dịch vụ'], ['#/list/post', 'Bài viết'], ['#/list/post_category', 'Danh mục tin tức'], ['#/news', 'Tin thị trường'], ['#/media', 'Hình ảnh']]],
-  ['Quản trị', [['#/edit/settings', 'Cài đặt doanh nghiệp', 'admin'], ['#/theme', 'Giao diện', 'admin'], ['#/users', 'Nhân viên', 'admin'], ['#/audit', 'Nhật ký', 'admin'], ['#/backup', 'Sao lưu', 'admin']]],
+  ['Quản trị', [['#/edit/settings', 'Cài đặt doanh nghiệp', 'admin'], ['#/theme', 'Giao diện', 'admin'], ['#/ai', 'Viết bài bằng AI', 'admin'], ['#/users', 'Nhân viên', 'admin'], ['#/audit', 'Nhật ký', 'admin'], ['#/backup', 'Sao lưu', 'admin']]],
 ];
 let current = location.hash || '#/';
 
@@ -64,6 +65,7 @@ function App() {
   else if (page === 'news') body = <NewsPage me={me} />;
   else if (page === 'users' && admin) body = <UsersPage me={me} />;
   else if (page === 'theme' && admin) body = <ThemePage />;
+  else if (page === 'ai' && admin) body = <AiSettingsPage />;
   else if (page === 'audit' && admin) body = <AuditPage />;
   else if (page === 'backup' && admin) body = <BackupPage />;
   else if (page === 'account') body = <AccountPage me={me} />;

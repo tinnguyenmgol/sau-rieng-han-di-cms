@@ -239,6 +239,70 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
     expect(await backup.text()).toContain('"theme"');
   });
 
+  it('viết bài AI: Admin cài key (mã hóa, không trả về, không vào sao lưu); Editor viết bài nháp; giới hạn ngày', async () => {
+    await admin.setup();
+    const editor = await staff(admin, 'editor'), viewer = await staff(admin, 'viewer');
+    const KEY = 'sk-ant-api03-SECRETVALUE-9876';
+    const calls: { url: string; init: RequestInit }[] = [];
+    const answer = { vi: { name: 'Cách chọn sầu riêng Ri6', summary: 'Tóm tắt', body: '<h2>Mở đầu</h2><p>Giá: [CẦN BỔ SUNG]</p><script>alert(1)</script>', slug: 'chon-ri6', metaTitle: 'Chọn Ri6', metaDescription: 'Mô tả' },
+      en: { name: 'How to pick Ri6 durian', summary: 'S', body: '<p>E</p>', slug: 'pick-ri6', metaTitle: 'T', metaDescription: 'D' }, imageSuggestion: 'Ảnh múi sầu riêng thật' };
+    deps.fetch = (async (u: string, init: RequestInit) => { calls.push({ url: u, init });
+      if (u.includes('/v1/models')) return Response.json({ data: [{ id: 'claude-sonnet-5-5' }] });
+      return Response.json({ content: [{ type: 'text', text: '```json\n' + JSON.stringify(answer) + '\n```' }] }); }) as unknown as typeof fetch;
+
+    expect((await editor.call('POST', 'ai/write', { topic: 'Chọn sầu riêng' })).data.code).toBe('ai_not_configured');
+    expect((await editor.call('PUT', 'ai', { provider: 'anthropic', apiKey: KEY, model: 'x' })).status).toBe(403);
+    expect((await admin.call('PUT', 'ai', { provider: 'anthropic', model: 'claude-sonnet-5-5' })).status).toBe(422);
+    expect((await admin.call('PUT', 'ai', { provider: 'custom', baseUrl: 'http://10.0.0.1/v1', apiKey: KEY, model: 'x' })).status).toBe(422);
+    const saved = await admin.call('PUT', 'ai', { provider: 'anthropic', apiKey: KEY, model: 'claude-sonnet-5-5', dailyLimit: 2 });
+    expect(saved.status).toBe(200);
+    expect(JSON.stringify(saved.data)).not.toContain('SECRETVALUE');
+    expect(saved.data).toMatchObject({ hasKey: true, masked: 'sk-…9876', model: 'claude-sonnet-5-5', dailyLimit: 2 });
+    const row = await deps.db!.query<{ value: string }>("SELECT value FROM meta WHERE key='secret:ai'");
+    expect(row[0]!.value).not.toContain('SECRETVALUE');
+    // Đổi model không cần dán lại key
+    expect((await admin.call('PUT', 'ai', { provider: 'anthropic', model: 'claude-sonnet-5-5', dailyLimit: 2 })).status).toBe(200);
+    expect((await admin.call('POST', 'ai/test')).data).toEqual({ ok: true, models: ['claude-sonnet-5-5'] });
+    expect(calls[0]!.init.headers).toMatchObject({ 'x-api-key': KEY });
+    // Editor chỉ thấy trạng thái, không thấy key
+    const ed = (await editor.call('GET', 'ai')).data;
+    expect(ed).toMatchObject({ hasKey: true, enabled: true }); expect(ed.masked).toBeUndefined();
+    expect((await viewer.call('POST', 'ai/write', { topic: 'Chọn sầu riêng' })).status).toBe(403);
+
+    const w = await editor.call('POST', 'ai/write', { topic: 'Cách chọn sầu riêng Ri6', langs: ['vi', 'en'], notes: 'Hotline 0828 691 313' });
+    expect(w.status).toBe(200);
+    expect(w.data).toMatchObject({ missing: true, imageSuggestion: 'Ảnh múi sầu riêng thật', langs: ['vi', 'en'] });
+    const prompt = JSON.parse(String(calls.at(-1)!.init.body));
+    expect(prompt.system).toMatch(/KHÔNG bịa giá/); expect(prompt.messages[0].content).toContain('Hotline 0828 691 313');
+    const post = (await editor.call('GET', `content/${w.data.id}`)).data;
+    expect(post.status).toBe('draft');
+    expect(post.data.i18n.vi).toMatchObject({ name: 'Cách chọn sầu riêng Ri6', slug: 'chon-ri6' });
+    expect(post.data.i18n.vi.body).not.toContain('<script');
+    expect(post.data.i18n.en.name).toBe('How to pick Ri6 durian');
+    expect((await (await site()).find('post', 'chon-ri6')).entry).toBeFalsy(); // bản nháp chưa lên website
+    // AI trả rác: không tốn lượt
+    deps.fetch = (async () => Response.json({ content: [{ type: 'text', text: 'Xin lỗi' }] })) as unknown as typeof fetch;
+    expect((await editor.call('POST', 'ai/write', { topic: 'Chủ đề thứ hai' })).data.code).toBe('ai_parse');
+    deps.fetch = (async () => Response.json({ error: { message: 'invalid x-api-key' } }, { status: 401 })) as unknown as typeof fetch;
+    const bad = await editor.call('POST', 'ai/write', { topic: 'Chủ đề thứ ba' });
+    expect(bad.data.code).toBe('ai_key'); expect(JSON.stringify(bad.data)).not.toContain('SECRETVALUE');
+    // Lỗi không tốn lượt; giới hạn 2 bài thành công/ngày
+    deps.fetch = (async () => Response.json({ content: [{ type: 'text', text: JSON.stringify(answer) }] })) as unknown as typeof fetch;
+    expect((await editor.call('POST', 'ai/write', { topic: 'Chủ đề thứ tư' })).status).toBe(200);
+    expect((await editor.call('POST', 'ai/write', { topic: 'Chủ đề thứ năm' })).data.code).toBe('ai_limit');
+    expect((await admin.call('GET', 'ai')).data.usage).toEqual({ today: 2, month: 2 });
+    const audit = (await admin.call('GET', 'audit')).data as { action: string; detail: string }[];
+    expect(audit.some((a) => a.action === 'ai.generate')).toBe(true);
+    expect(JSON.stringify(audit)).not.toContain('SECRETVALUE');
+    // Sao lưu không có key; phục hồi không xóa key đang dùng
+    const text = await (await admin.raw('GET', 'backup?format=json')).text();
+    expect(text).not.toContain('secret:ai'); expect(text).not.toContain('SECRETVALUE');
+    expect(await backupService(deps).exportSql(true)).not.toContain('secret:ai');
+    expect((await admin.call('POST', 'restore', JSON.parse(text))).status).toBe(200);
+    expect((await admin.call('GET', 'ai')).data.hasKey).toBe(true);
+    expect((await admin.call('DELETE', 'ai')).data.hasKey).toBe(false);
+  });
+
   it('đa ngôn ngữ: fallback tiếng Việt, hreflang chỉ gồm bản có thật, slug riêng', async () => {
     await admin.setup();
     let p = await newProduct(admin, 'Monthong');

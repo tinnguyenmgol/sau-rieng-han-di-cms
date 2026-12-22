@@ -9,7 +9,7 @@ const ACTION: Record<string, string> = {
   'media.upload': 'tải ảnh', 'media.alt': 'sửa mô tả ảnh', 'media.trash': 'xóa ảnh', 'media.restore': 'khôi phục ảnh', 'media.purge': 'xóa vĩnh viễn ảnh', 'media.sync': 'đồng bộ ảnh',
   'news.published': 'duyệt tin', 'news.rejected': 'từ chối tin', 'news.pending': 'đưa tin về chờ duyệt', 'news.source_save': 'lưu nguồn tin', 'news.source_delete': 'xóa nguồn tin',
   'auth.login': 'đăng nhập', 'auth.logout': 'đăng xuất', 'auth.login_failed': 'đăng nhập sai', 'auth.change_password': 'đổi mật khẩu', 'user.create': 'tạo tài khoản', 'user.update': 'sửa tài khoản', 'user.reset_password': 'đặt lại mật khẩu',
-  'system.setup': 'khởi tạo hệ thống', 'theme.apply': 'đổi giao diện website', 'system.seed': 'nạp nội dung ban đầu', 'system.backup': 'tải bản sao lưu', 'system.restore': 'phục hồi dữ liệu',
+  'system.setup': 'khởi tạo hệ thống', 'theme.apply': 'đổi giao diện website', 'ai.settings': 'cài đặt viết bài AI', 'ai.generate': 'nhờ AI viết bài nháp', 'system.seed': 'nạp nội dung ban đầu', 'system.backup': 'tải bản sao lưu', 'system.restore': 'phục hồi dữ liệu',
 };
 const Activity = ({ rows }: { rows: any[] }) => <ul class="activity">{rows.map((a) => <li><b>{a.user_name ?? 'Hệ thống'}</b> {ACTION[a.action] ?? a.action} {a.target_type && KINDS.find((k) => k.kind === a.target_type)?.label.toLowerCase()} {a.detail || (a.target_type === 'media' ? a.target_id : '')}<small>{when(a.at)}</small></li>)}</ul>;
 

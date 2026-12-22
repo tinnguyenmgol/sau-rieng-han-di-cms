@@ -267,3 +267,29 @@ test('giao diện: Admin xem trước, áp dụng, tùy chỉnh; khách chỉ th
   await page.getByRole('link', { name: 'Nhật ký' }).click(); await expect(page.getByText(/đổi giao diện website/).first()).toBeVisible();
   expect(errors).toEqual([]); await visitor.close();
 });
+
+test('viết bài AI: Admin dán key (không hiện lại), nút Viết bằng AI trong Bài viết', async ({ page }) => {
+  await login(page);
+  await page.getByRole('link', { name: 'Bài viết', exact: true }).click();
+  await page.getByRole('button', { name: '✦ Viết bằng AI' }).click();
+  await expect(page.getByText('Chưa cài API key.')).toBeVisible();
+  await page.getByRole('link', { name: 'Mở cài đặt Viết bài bằng AI' }).click();
+  await expect(page.getByRole('heading', { name: 'Viết bài bằng AI' })).toBeVisible();
+  await page.getByLabel('Nhà cung cấp').selectOption('openrouter');
+  await page.getByLabel('API key').fill('sk-or-v1-e2e-SECRET-key-4321');
+  await page.getByRole('combobox', { name: /^Model/ }).fill('anthropic/claude-sonnet-5-5');
+  await page.getByRole('button', { name: 'Lưu cài đặt' }).click();
+  await expect(page.getByText('Đã lưu cài đặt AI.')).toBeVisible();
+  await expect(page.getByLabel('API key')).toHaveValue('');
+  await expect(page.getByText(/Key: sk-…4321/)).toBeVisible();
+  expect(await page.content()).not.toContain('SECRET');
+  await page.getByRole('link', { name: 'Bài viết', exact: true }).click();
+  await page.getByRole('button', { name: '✦ Viết bằng AI' }).click();
+  await expect(page.getByLabel('Chủ đề bài viết *')).toBeVisible();
+  await expect(page.getByText(/bản nháp/).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Hủy' }).click();
+  await page.getByRole('link', { name: 'Viết bài bằng AI' }).click();
+  await page.getByRole('button', { name: 'Xóa key' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Xóa key' }).click();
+  await expect(page.getByText('Đã xóa API key.')).toBeVisible();
+});
