@@ -1,0 +1,15 @@
+---
+// Biểu tượng nét mảnh dùng cho giao diện A/B/C. Trang trí, đã có chữ đi kèm nên ẩn với trình đọc màn hình.
+interface Props { name: string; class?: string }
+const { name, class: cls } = Astro.props;
+const P: Record<string, string> = {
+  leaf: 'M12 22V12M12 12c0-4 3-7 8-8-1 5-4 8-8 8zM12 15c0-3-2.5-5.5-7-6 .5 4 3 6 7 6z',
+  knife: 'M6 3l12 12M4 21l6-6M14 3l7 7-4 4-7-7z',
+  snow: 'M12 2v20M4 6l16 12M20 6L4 18M9 3l3 3 3-3M9 21l3-3 3 3',
+  truck: 'M3 7h11v9H3zM14 10h4l3 3v3h-7M7.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17.5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
+  home: 'M3 21h18M5 21V10l7-6 7 6v11M10 21v-6h4v6',
+  shield: 'M8 12l3 3 5-6M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',
+  bag: 'M4 7h16l-1.5 12h-13zM9 7V5a3 3 0 0 1 6 0v2',
+};
+---
+<span class:list={['icon', cls]} aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d={P[name] ?? P.leaf} /></svg></span>

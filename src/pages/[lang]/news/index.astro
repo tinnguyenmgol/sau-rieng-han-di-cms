@@ -10,7 +10,7 @@ import { str, ui } from '../../../i18n/ui.ts';
 const { lang } = Astro.params;
 if (!isLang(lang)) return new Response(null, { status: 404 });
 const page = Math.max(1, Math.min(1000, Number(Astro.url.searchParams.get('page')) || 1));
-const site = await siteService(getDeps()).load(lang, Astro.locals.preview);
+const site = await siteService(getDeps()).load(lang, Astro.locals.preview, Astro.locals.themePreview);
 const t = ui(lang), size = 9;
 const [posts, news] = await Promise.all([site.posts(page - 1, size), site.news(24)]);
 if (page > 1 && !posts.items.length) return new Response(null, { status: 404 });

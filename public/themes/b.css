@@ -1,0 +1,30 @@
+/* B · Tươi mới nhà vườn */
+.theme-b{--radius:24px;--green:#2f7a35;--deep:#173d1d}
+.theme-b body{background:#fffaf0;color:#1e3324;font-family:'Be Vietnam Pro',Arial,sans-serif}
+.theme-b :is(h1,h2,h3){font-family:Nunito,'Be Vietnam Pro',sans-serif;font-weight:900;color:var(--deep);letter-spacing:-.3px}
+.theme-b :is(.dark,.contact,.news-feature) :is(h2,h3){color:inherit}.theme-b .news-feature h3 a{color:#fff}
+.theme-b header{background:#fffaf0f2;color:var(--deep);border-bottom:1px solid #efe4c8;backdrop-filter:blur(8px)}
+.theme-b .brand img{background:transparent}.theme-b .langs a[aria-current]{color:var(--green)}.theme-b .menu-button span,.theme-b .menu-button span:before,.theme-b .menu-button span:after{background:var(--deep)}
+.theme-b .eyebrow{color:var(--green);letter-spacing:2px}
+.theme-b .hero{background:#fffaf0!important;color:var(--deep);min-height:640px}
+.theme-b .hero::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:color-mix(in srgb,var(--accent) 45%,#fff);right:-140px;top:-120px;z-index:0;opacity:.7}
+.theme-b .hero .wrap>*{max-width:min(560px,46%)}.theme-b .hero h1{font-size:clamp(44px,5.6vw,76px)}.theme-b .hero p{color:#45604a}
+.theme-b .hero .eyebrow{display:inline-block;background:#dcefd6;padding:8px 16px;border-radius:999px;letter-spacing:1px;color:var(--green)}
+.theme-b .hero-slides{inset:50px 4% 50px 54%;border-radius:44px 44px 44px 160px;overflow:hidden;box-shadow:0 30px 60px #173d1d40;z-index:1}
+.theme-b .hero:has(.hero-slides)::after{display:none}
+.theme-b .btn{background:var(--green);color:#fff;border-radius:999px;padding:16px 28px}.theme-b .outline{background:var(--accent);color:var(--on-accent);border:0}
+.theme-b .stat{background:#fff;border-radius:26px;padding:26px;box-shadow:0 10px 30px #173d1d14;border:1px solid #efe4c8}.theme-b .stat b{font-family:Nunito,sans-serif;font-weight:900;color:var(--green)}.theme-b .stat span{color:#45604a}
+.theme-b .split img,.theme-b :is(.service,.products article,.posts article){border-radius:var(--radius);overflow:hidden}
+.theme-b .white{background:#eef6ea}.theme-b .dark{background:var(--deep)}
+.theme-b .services{grid-template-columns:repeat(4,1fr);gap:22px}.theme-b .service{background:#fff;border:0;padding:0;box-shadow:0 8px 26px #173d1d12}.theme-b .service>:not(a:first-child){margin-left:22px;margin-right:22px}.theme-b .service>a:last-child{display:inline-block;margin-bottom:22px;color:var(--green);font-weight:600}.theme-b .service img{height:220px}.theme-b .num{color:var(--green)}
+.theme-b .chain>*{background:#ffffff10;border:2px dashed #ffffff40!important;border-radius:var(--radius);padding:26px}
+.theme-b .step-icon{width:54px;height:54px;border-radius:16px;background:var(--accent);color:var(--on-accent);margin-bottom:10px}
+.theme-b .partners a{background:#fff;color:var(--deep);border:0;border-radius:var(--radius);padding:28px 24px}.theme-b .partners a:hover{background:var(--green);color:#fff}.theme-b .partners a:hover h3{color:#fff}
+.theme-b .partner-icon{width:54px;height:54px;border-radius:16px;background:#dcefd6;color:var(--green);margin-bottom:12px}
+.theme-b .products article{background:#fff;padding:12px;box-shadow:0 8px 26px #173d1d12}.theme-b .products img{border-radius:18px}
+.theme-b .gallery a,.theme-b .gallery img{border-radius:20px}
+.theme-b .contact{background:transparent}.theme-b .contact .wrap{background:var(--accent);color:var(--on-accent);border-radius:40px;padding:clamp(28px,5vw,56px)}.theme-b .contact .btn{background:var(--deep)}.theme-b .contact .btn.outline{background:#fff;color:var(--deep)}.theme-b .map iframe{border-radius:24px}
+.theme-b footer{background:var(--deep)}.theme-b .chat{background:var(--green);color:#fff;border-radius:999px}
+.theme-b .page-head{background:#eef6ea;color:var(--deep)}
+@media(max-width:900px){.theme-b .services{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.theme-b .hero{display:flex;flex-direction:column-reverse;align-items:stretch;min-height:0;padding-top:20px}.theme-b .hero .wrap>*{max-width:none}.theme-b .hero-slides{position:relative;inset:auto;height:300px;margin:0 5% 10px;border-radius:28px 28px 28px 80px}.theme-b .hero::before{width:320px;height:320px}.theme-b .services{grid-template-columns:1fr}}

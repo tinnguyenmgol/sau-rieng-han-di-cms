@@ -5,13 +5,19 @@ import type { Site } from '../services/site.ts';
 import { jsonForScript } from '../core/util.ts';
 import { getDeps } from '#platform';
 import { HREFLANG, LANG_LABEL, phoneHref, str, ui, zaloHref } from '../i18n/ui.ts';
+import { onAccent, themeInfo } from '../core/theme.ts';
 
 interface Props {
   site: Site; title: string; description?: string; path: string; alternates?: Partial<Record<Lang, string>>; canonical?: string;
   image?: unknown; noindex?: boolean; type?: 'website' | 'article' | 'product'; jsonLd?: object[]; preload?: string;
 }
 const { site, title, description = '', path, alternates = {}, canonical, image, noindex, type = 'website', jsonLd = [], preload } = Astro.props;
-const { lang, settings: s, img, gtmId, preview } = site;
+const { lang, settings: s, img, gtmId, preview, theme } = site;
+// Giao diện: cổ điển giữ nguyên như trước; A/B/C thêm font, CSS riêng, màu nhấn và hiệu ứng.
+const fancy = theme.id !== 'classic', info = themeInfo(theme.id), ver = encodeURIComponent(getDeps().config.version || '1');
+const accent = theme.accent || (fancy ? info.accent : '');
+const themeStyle = fancy ? `--accent:${accent};--on-accent:${onAccent(accent)}` : undefined;
+const themeColor = { classic: '#092b20', a: '#092b20', b: '#173d1d', c: '#111a15' }[theme.id];
 const t = ui(lang);
 const origin = getDeps().config.siteUrl || Astro.url.origin;
 const abs = (u: string) => new URL(u, origin).href;
@@ -30,7 +36,7 @@ const org = {
 const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']] as const).filter(([k]) => s[k]);
 ---
 <!doctype html>
-<html lang={HREFLANG[lang]}>
+<html lang={HREFLANG[lang]} class:list={[`theme-${theme.id}`, { motion: fancy && theme.motion }]} style={themeStyle}>
 <head>
   {!preview && <Fragment><script is:inline define:vars={{ gtmId }}>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);</script></Fragment>}
   <meta charset="utf-8" />
@@ -46,10 +52,12 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
   <meta property="og:url" content={canon} /><meta property="og:locale" content={{ vi: 'vi_VN', en: 'en_US', 'zh-cn': 'zh_CN' }[lang]} />
   {og && <meta property="og:image" content={abs(og)} />}
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#092b20" />
+  <meta name="theme-color" content={themeColor} />
   <link rel="icon" href="/assets/favicon.png" />
   {preload && <link rel="preload" as="image" href={preload} fetchpriority="high" />}
   <link rel="stylesheet" href="/style.css" />
+  {fancy && info.fonts && <Fragment><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href={`https://fonts.googleapis.com/css2?${info.fonts}&display=swap`} /></Fragment>}
+  {fancy && <Fragment><link rel="stylesheet" href={`/themes/theme.css?v=${ver}`} /><link rel="stylesheet" href={`/themes/${theme.id}.css?v=${ver}`} /></Fragment>}
   {[org, ...jsonLd].map((x) => <script is:inline type="application/ld+json" set:html={jsonForScript(x)} />)}
 </head>
 <body>
@@ -78,5 +86,13 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
     {s.zalo && <a class="chat zalo" href={zaloHref(s.zalo)} target="_blank" rel="noopener noreferrer">{s.zaloLabel || 'Zalo'}</a>}
     <a class="chat" href={phoneHref(s.hotline)}>{s.callLabel}</a>
   </div>
+  {fancy && <Fragment>
+    <dialog class="lightbox" aria-label={t('zoom')}><img alt="" /><button type="button" class="lightbox-close" aria-label={t('close')}>×</button></dialog>
+    <script is:inline>
+      (function(){var d=document.querySelector('dialog.lightbox');if(!d||!d.showModal)return;var im=d.querySelector('img');
+      document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lightbox]');if(!a)return;e.preventDefault();var i=a.querySelector('img');im.src=a.href;im.alt=i?i.alt:'';d.showModal();});
+      d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.lightbox-close'))d.close();});})();
+    </script>
+  </Fragment>}
 </body>
 </html>

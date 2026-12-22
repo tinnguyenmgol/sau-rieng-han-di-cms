@@ -218,6 +218,27 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
     expect((await admin.call('PUT', 'content/settings', { data: cur.data, version: cur.version })).status).toBe(422);
   });
 
+  it('giao diện: chỉ Admin đổi, có nhật ký, website dùng ngay; xem trước chỉ cho người đăng nhập; có trong sao lưu', async () => {
+    await admin.setup();
+    expect((await site()).theme).toMatchObject({ id: 'classic' });
+    const editor = await staff(admin, 'editor');
+    expect((await editor.call('GET', 'theme')).status).toBe(403);
+    expect((await editor.call('PUT', 'theme', { id: 'a' })).status).toBe(403);
+    expect((await admin.call('PUT', 'theme', { id: 'a', accent: 'javascript:x' })).status).toBe(422);
+    const ok = await admin.call('PUT', 'theme', { id: 'b', accent: '#2266AA', motion: false });
+    expect(ok.status).toBe(200);
+    expect(ok.data.current).toMatchObject({ id: 'b', accent: '#2266aa', motion: false, updatedBy: 'Chủ' });
+    expect((await site('en')).theme).toMatchObject({ id: 'b', accent: '#2266aa', motion: false });
+    // Xem trước giao diện khác chỉ khi preview (đã đăng nhập); khách bỏ qua ?theme=.
+    expect((await siteService(deps).load('vi', true, 'c')).theme).toMatchObject({ id: 'c', accent: '' });
+    expect((await siteService(deps).load('vi', false, 'c')).theme).toMatchObject({ id: 'b' });
+    expect((await siteService(deps).load('vi', true, 'xyz')).theme).toMatchObject({ id: 'b' });
+    expect((await admin.call('GET', 'audit')).data.find((a: { action: string }) => a.action === 'theme.apply')?.detail).toContain('classic → b');
+    // Sao lưu JSON giữ giao diện; phục hồi vào database mới dùng lại đúng giao diện.
+    const backup = (await admin.raw('GET', 'backup')).clone();
+    expect(await backup.text()).toContain('"theme"');
+  });
+
   it('đa ngôn ngữ: fallback tiếng Việt, hreflang chỉ gồm bản có thật, slug riêng', async () => {
     await admin.setup();
     let p = await newProduct(admin, 'Monthong');

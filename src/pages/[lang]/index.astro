@@ -7,10 +7,11 @@ import News from '../../components/MarketNews.astro';
 import ContactBlock from '../../components/ContactBlock.astro';
 import Cards from '../../components/Cards.astro';
 import { altOf, images, items, str, ui } from '../../i18n/ui.ts';
+import Icon from '../../components/Icon.astro';
 
 const { lang } = Astro.params;
 if (!isLang(lang)) return new Response(null, { status: 404 });
-const site = await siteService(getDeps()).load(lang, Astro.locals.preview);
+const site = await siteService(getDeps()).load(lang, Astro.locals.preview, Astro.locals.themePreview);
 const { home, services, products, img, settings } = site;
 const h = home.v, t = ui(lang);
 const limit = typeof settings.newsLimit === 'number' && settings.newsLimit > 0 ? settings.newsLimit : 6;
@@ -24,13 +25,27 @@ const eyebrow = (k: string) => (h[`${k}_eyebrow`] ? `${no(k)} / ${h[`${k}_eyebro
 const title = str(h.metaTitle) || str(h.hero_title);
 const alternates = Object.fromEntries(LANGS.map((l) => [l, `/${l}/`]));
 const heroImg = img(h.hero_image);
+// Giao diện A/B/C: banner đổi ảnh, dải số liệu, biểu tượng, phóng to ảnh. Cổ điển giữ nguyên.
+const fancy = site.theme.id !== 'classic';
+// Ảnh banner: ảnh chính + 2 ảnh đầu thư viện; tắt hiệu ứng thì chỉ ảnh chính (không đổi ảnh).
+const pool = [h.hero_image, ...images(h.gallery_images).map((i) => i.src)].filter((x, i, a) => x && a.indexOf(x) === i).map((x) => img(x));
+const slides = !fancy ? [] : site.theme.motion ? pool.slice(0, 3) : pool.slice(0, 1);
+if (slides.length === 2) slides.push(slides[0]!);
+const num = (v: unknown) => (typeof v === 'number' && v > 0 ? new Intl.NumberFormat(lang === 'zh-cn' ? 'zh-CN' : lang).format(v) : '');
+const stats = fancy ? [
+  { v: num(settings.statFarms), unit: '+', k: t('statFarms') }, { v: num(settings.statTons), unit: ` ${t('tons')}`, k: t('statTons') },
+  { v: num(settings.statYears), unit: ` ${t('years')}`, k: t('statYears') },
+].filter((x) => x.v) : [];
+if (stats.length && services.length) stats.push({ v: String(services.length), unit: '', k: t('statServices') });
+const stepIcons = ['leaf', 'knife', 'snow', 'truck'], partnerIcons = ['home', 'shield', 'snow', 'bag'];
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Hân Di', url: `${getDeps().config.siteUrl || Astro.url.origin}/${lang}/`, inLanguage: lang }];
 ---
 <Site {site} {title} description={str(h.metaDescription) || str(h.hero_text)} path={`/${lang}/`} {alternates} canonical={str(h.canonical)} image={h.ogImage || h.hero_image} noindex={h.noindex === true} preload={h.hero_show ? heroImg : undefined} {jsonLd}>
-  {h.hero_show && <section class="hero" style={`background-image:linear-gradient(90deg,#061f16e8,#061f1633),url("${heroImg}")`}><div class="wrap">
+  {h.hero_show && <section class="hero" style={`background-image:linear-gradient(90deg,#061f16e8,#061f1633),url("${heroImg}")`}>{slides.length > 0 && <div class="hero-slides" aria-hidden="true">{slides.map((src, i) => <img src={src} alt="" loading={i ? 'lazy' : 'eager'} decoding="async" />)}</div>}<div class="wrap">
     {h.hero_eyebrow && <div class="eyebrow">{h.hero_eyebrow}</div>}<h1>{h.hero_title}</h1>{h.hero_text && <p class="pre">{h.hero_text}</p>}
     {h.hero_button1 && <a class="btn" href="#services">{h.hero_button1}</a>}{h.hero_button2 && <a class="btn outline" href="#contact">{h.hero_button2}</a>}
   </div></section>}
+  {stats.length > 0 && <section class="stats" aria-label={t('statFarms')}><div class="wrap stats-grid">{stats.map((x) => <div class="stat"><b>{x.v}<small>{x.unit}</small></b><span>{x.k}</span></div>)}</div></section>}
   {h.about_show && <section id="about"><div class:list={['wrap', { split: h.about_image }]}>{h.about_image && <img src={img(h.about_image)} alt={str(h.about_title)} loading="lazy" decoding="async" />}<div>
     <div class="eyebrow">{eyebrow('about')}</div><h2>{h.about_title}</h2>{h.about_text && <p class="pre">{h.about_text}</p>}{h.about_text2 && <p class="pre">{h.about_text2}</p>}
   </div></div></section>}
@@ -40,17 +55,17 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'H
       <p class="num">{String(i + 1).padStart(2, '0')} / HÂN DI</p><h3><a href={s.path}>{s.v.name}</a></h3>{s.v.summary && <p>{s.v.summary}</p>}<a href="#contact">{settings.callLabel} →</a>
     </article>)}</div></div></section>}
   {h.process_show && <section class="dark"><div class="wrap"><div class="eyebrow">{eyebrow('process')}</div><h2>{h.process_title}</h2>
-    <div class="chain">{items(h.process_steps).map((s, i) => { const body = <Fragment><span class="eyebrow">{String(i + 1).padStart(2, '0')}</span><h3>{s.title}</h3>{s.text && <p>{s.text}</p>}</Fragment>; return h.services_show && services[i] ? <a href={`#service-${i}`}>{body}</a> : <div>{body}</div>; })}</div></div></section>}
+    <div class="chain">{items(h.process_steps).map((s, i) => { const body = <Fragment>{fancy && <Icon name={stepIcons[i % 4]!} class="step-icon" />}<span class="eyebrow">{String(i + 1).padStart(2, '0')}</span><h3>{s.title}</h3>{s.text && <p>{s.text}</p>}</Fragment>; return h.services_show && services[i] ? <a href={`#service-${i}`}>{body}</a> : <div>{body}</div>; })}</div></div></section>}
   {h.products_show && <section id="products"><div class="wrap"><div class="eyebrow">{eyebrow('products')}</div><h2>{h.products_title}</h2>
     <Cards {site} items={featured} mode="product" /><p><a class="news-more" href={`/${lang}/products/`}>{t('allProducts')} →</a></p></div></section>}
   {h.quality_show && <section class="white"><div class:list={['wrap', { split: h.quality_image }]}><div><div class="eyebrow">{eyebrow('quality')}</div><h2>{h.quality_title}</h2>{h.quality_text && <p class="pre">{h.quality_text}</p>}</div>
     {h.quality_image && <img src={img(h.quality_image)} alt={str(h.quality_title)} loading="lazy" decoding="async" />}</div></section>}
   {h.partners_show && <section class="dark"><div class="wrap"><div class="eyebrow">{eyebrow('partners')}</div><h2>{h.partners_title}</h2>
-    <div class="partners">{items(h.partners_items).map((p, i) => <a href={h.services_show && services[i] ? `#service-${i}` : '#contact'}><h3>{p.title}</h3>{p.text && <p>{p.text}</p>}→</a>)}</div></div></section>}
+    <div class="partners">{items(h.partners_items).map((p, i) => <a href={h.services_show && services[i] ? `#service-${i}` : '#contact'}>{fancy && <Icon name={partnerIcons[i % 4]!} class="partner-icon" />}<h3>{p.title}</h3>{p.text && <p>{p.text}</p>}→</a>)}</div></div></section>}
   {h.warehouse_show && <section id="warehouse"><div class="wrap"><div class="eyebrow">{eyebrow('warehouse')}</div><h2>{h.warehouse_title}</h2>{h.warehouse_text && <p class="pre">{h.warehouse_text}</p>}
-    <div class="gallery">{images(h.warehouse_images).map((i) => <img src={img(i.src)} alt={altOf(i, lang, str(h.warehouse_title))} loading="lazy" decoding="async" />)}</div></div></section>}
+    <div class="gallery">{images(h.warehouse_images).map((i) => { const pic = <img src={img(i.src)} alt={altOf(i, lang, str(h.warehouse_title))} loading="lazy" decoding="async" />; return fancy ? <a href={img(i.src)} data-lightbox aria-label={`${t('zoom')}: ${altOf(i, lang, str(h.warehouse_title))}`}>{pic}</a> : pic; })}</div></div></section>}
   {h.gallery_show && <section class="white"><div class="wrap"><div class="eyebrow">{eyebrow('gallery')}</div><h2>{h.gallery_title}</h2>
-    <div class="gallery">{images(h.gallery_images).map((i) => <img src={img(i.src)} alt={altOf(i, lang, str(h.gallery_title))} loading="lazy" decoding="async" />)}</div></div></section>}
+    <div class="gallery">{images(h.gallery_images).map((i) => { const pic = <img src={img(i.src)} alt={altOf(i, lang, str(h.gallery_title))} loading="lazy" decoding="async" />; return fancy ? <a href={img(i.src)} data-lightbox aria-label={`${t('zoom')}: ${altOf(i, lang, str(h.gallery_title))}`}>{pic}</a> : pic; })}</div></div></section>}
   {h.insights_show && <section id="insights"><div class="wrap"><div class:list={{ split: h.insights_image }}>{h.insights_image && <img src={img(h.insights_image)} alt={str(h.insights_title)} loading="lazy" decoding="async" />}<div>
     <div class="eyebrow">{eyebrow('insights')}</div><h2>{h.insights_title}</h2>{h.insights_subtitle && <h3>{h.insights_subtitle}</h3>}{h.insights_text && <p class="pre">{h.insights_text}</p>}</div></div>
     {posts.items.length > 0 && <div class="posts-block"><Cards {site} items={posts.items} mode="post" /></div>}</div></section>}

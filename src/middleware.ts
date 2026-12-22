@@ -24,6 +24,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     const s = token ? await authService(deps).authenticate(token).catch(() => null) : null;
     ctx.locals.preview = !!s && !s.user.must_change_password;
   }
+  ctx.locals.themePreview = ctx.locals.preview ? url.searchParams.get('theme') : null;
 
   const res = await next();
   const h = res.headers;

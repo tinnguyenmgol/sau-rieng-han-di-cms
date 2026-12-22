@@ -89,6 +89,7 @@ const settings: EntryData = {
     hotline: '0828691313', zalo: '', email: '', facebook: '', youtube: '', tiktok: '', instagram: '',
     gtmId: '', ogImage: '/assets/hero.webp', newsLimit: 6,
     mapEnabled: true, mapLatitude: MAP_DEFAULT.lat, mapLongitude: MAP_DEFAULT.lng,
+    statFarms: null, statTons: null, statYears: null,
   },
   i18n: tr({
     companyName: ['HÂN DI AGRICULTURE', 'HÂN DI AGRICULTURE', 'HÂN DI AGRICULTURE'],
