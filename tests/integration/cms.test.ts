@@ -42,7 +42,7 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
   it('trước khi khởi tạo: website vẫn chạy bằng nội dung gốc, API đóng', async () => {
     expect((await site()).source).toBe('seed');
     expect((await site()).products).toHaveLength(3);
-    expect((await (await site()).news(6))).toHaveLength(2);
+    expect((await (await site()).news(6))).toHaveLength(0);
     expect((await admin.call('GET', 'state')).data).toMatchObject({ ready: true, needsSetup: true, user: null });
     expect((await admin.call('GET', 'content?kind=product')).status).toBe(401);
   });
@@ -270,7 +270,7 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
       expect((await admin.call('GET', 'languages')).data.list.at(-1)).toMatchObject({ full: 9, total: 9, uiMissing: 0 });
       expect((await admin.call('PUT', 'languages/ko', { live: true })).status).toBe(200);
       const map = await siteService(deps).sitemap();
-      expect(map.filter((p) => p.loc.includes('/ko/'))).toHaveLength(11);
+      expect(map.filter((p) => p.loc.includes('/ko/'))).toHaveLength(13);
       const s = await siteService(deps).load('ko');
       expect(s.home.v.hero_title).toBe('KO Giải pháp toàn diện về sầu riêng');
       expect((s.home.v.process_steps as any)[0].title).toBe('KO Thu mua tại vườn');
@@ -494,6 +494,13 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
 
   it('tin tự động: nhập từ news.json, RSS mới, chống trùng, duyệt trước khi đăng', async () => {
     await admin.setup();
+    // Mặc định tắt: khách không thấy tin báo chí, cron không đi lấy tin.
+    let calls = 0; deps.fetch = (async () => { calls++; return new Response(''); }) as unknown as typeof fetch;
+    expect(await (await site()).news(24)).toEqual([]);
+    expect((await runScheduled(deps)).news).toEqual([]); expect(calls).toBe(0);
+    const st = (await admin.call('GET', 'content/settings')).data;
+    const on = (await admin.call('PUT', 'content/settings', { version: st.version, data: { ...st.data, shared: { ...st.data.shared, marketNews: true } } })).data;
+    expect((await admin.call('POST', 'content/settings/publish', { version: on.version })).status).toBe(200);
     expect(await (await site()).news(24)).toHaveLength(2);
     expect(await (await site()).news(24)).toHaveLength(2);
     const rss = (t: string, u: string) => `<rss><channel><title>G</title><item><title>${t} - Báo C</title><link>${u}</link><pubDate>Mon, 21 Dec 2026 10:00:00 GMT</pubDate><source>Báo C</source></item><item><title>Giá sầu riêng hôm nay! - Báo C</title><link>https://news.google.com/zz</link><pubDate>Mon, 21 Dec 2026 10:00:00 GMT</pubDate><source>Báo C</source></item></channel></rss>`;

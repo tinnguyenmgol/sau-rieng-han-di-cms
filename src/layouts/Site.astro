@@ -39,7 +39,15 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
 <!doctype html>
 <html lang={hreflang(lang)} class:list={[`theme-${theme.id}`, { motion: fancy && theme.motion }]} style={themeStyle}>
 <head>
-  {!preview && <Fragment><script is:inline define:vars={{ gtmId }}>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer',gtmId);</script></Fragment>}
+  {/* Google Tag Manager (và Google Analytics bên trong) chỉ tải sau khi khách bấm Đồng ý. Lựa chọn lưu trên máy khách 12 tháng rồi hỏi lại. */}
+  {!preview && <script is:inline define:vars={{ gtmId }}>
+    window.hdConsent = {
+      get: function () { try { var c = JSON.parse(localStorage.getItem('hd_consent')); return c && Date.now() - c.t < 31536e6 ? c.v : null; } catch (e) { return null; } },
+      set: function (v) { try { localStorage.setItem('hd_consent', JSON.stringify({ v: v, t: Date.now() })); } catch (e) {} },
+      load: function () { if (window.hdGtm) return; window.hdGtm = 1; window.dataLayer = window.dataLayer || []; window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' }); var j = document.createElement('script'); j.async = true; j.src = 'https://www.googletagmanager.com/gtm.js?id=' + gtmId; document.head.appendChild(j); },
+    };
+    if (window.hdConsent.get() === 'yes') window.hdConsent.load();
+  </script>}
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{fullTitle}</title>
@@ -62,7 +70,6 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
   {[org, ...jsonLd].map((x) => <script is:inline type="application/ld+json" set:html={jsonForScript(x)} />)}
 </head>
 <body>
-  {!preview && <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>}
   {preview && <div class="preview-bar" role="status">{t('preview')}</div>}
   <header><nav aria-label="Navigation">
     <a class="brand" href={home}><img src={img(s.logo)} alt="HD" width="64" height="64" /><span>{s.brandName}<small>{s.brandTagline}</small></span></a>
@@ -76,11 +83,14 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
   </nav></header>
   <main><slot /></main>
   <footer><div class="wrap footer-grid">
-    <div><img src={img(s.logo)} alt="HD" loading="lazy" /><p>{s.companyName}</p>{s.footerText && <p class="muted pre">{s.footerText}</p>}</div>
-    <div><p>{[s.legalName, s.taxId].filter(Boolean).join(' · ')}</p>{s.address && <p>{s.address}</p>}{s.legalInfo && <p class="muted pre">{s.legalInfo}</p>}</div>
+    <div><img src={img(s.logo)} alt="HD" loading="lazy" /><p class="site-name">{s.companyName}<small>{t('siteType')}</small></p>{s.footerText && <p class="muted pre">{s.footerText}</p>}</div>
+    <div><p>{[s.legalName, s.taxId].filter(Boolean).join(' · ')}</p>{s.address && <p>{s.address}</p>}
+      {s.licenseDate && s.taxId && <p>{t('licence')}: {s.taxId}, {t('licenceFirst')} {s.licenseDate}{s.licenseBy && `, ${s.licenseBy}`}</p>}
+      {s.legalRep && <p>{t('legalRep')}: {s.legalRep}</p>}{s.contentManager && <p>{t('contentManager')}: {s.contentManager}</p>}{s.legalInfo && <p class="muted pre">{s.legalInfo}</p>}</div>
     <div>
       <p><a href={phoneHref(s.hotline)}>{s.callLabel}: {s.hotline}</a></p>
       {s.email && <p><a href={`mailto:${s.email}`}>{s.email}</a></p>}{s.hours && <p>{t('hours')}: {s.hours}</p>}
+      <p><a href={`/${lang}/privacy/`}>{t('privacy')}</a></p><p><a href={`/${lang}/complaints/`}>{t('complaints')}</a></p>{!preview && <p><button type="button" class="link-button" data-cookie-open>{t('cookieSettings')}</button></p>}
       {socials.length > 0 && <p class="socials">{socials.map(([k, n]) => <a href={str(s[k])} target="_blank" rel="noopener noreferrer">{n}</a>)}</p>}
     </div>
   </div></footer>
@@ -94,6 +104,31 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
       (function(){var d=document.querySelector('dialog.lightbox');if(!d||!d.showModal)return;var im=d.querySelector('img');
       document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lightbox]');if(!a)return;e.preventDefault();var i=a.querySelector('img');im.src=a.href;im.alt=i?i.alt:'';d.showModal();});
       d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.lightbox-close'))d.close();});})();
+    </script>
+  </Fragment>}
+  {!preview && <Fragment>
+    <section class="cookie-box" id="cookie-box" aria-label={t('cookieSettings')} tabindex="-1" hidden>
+      <p>{t('cookieText')} <a href={`/${lang}/privacy/`}>{t('privacy')}</a></p>
+      <div><button type="button" data-cookie="no">{t('cookieNo')}</button><button type="button" data-cookie="yes">{t('cookieYes')}</button></div>
+    </section>
+    <script is:inline>
+      (function () {
+        var box = document.getElementById('cookie-box'), c = window.hdConsent;
+        if (!c.get()) box.hidden = false;
+        document.addEventListener('click', function (e) {
+          var el = e.target.closest && e.target.closest('[data-cookie-open],[data-cookie]'); if (!el) return;
+          if (el.hasAttribute('data-cookie-open')) { box.hidden = false; box.focus(); return; }
+          var v = el.getAttribute('data-cookie'); c.set(v); box.hidden = true;
+          if (v === 'yes') return c.load();
+          // Từ chối hoặc rút lại đồng ý: xóa cookie thống kê đã có, tải lại trang để công cụ dừng hẳn.
+          document.cookie.split(';').forEach(function (x) {
+            var n = x.split('=')[0].trim(); if (!/^_(ga|gid|gat|gcl)/.test(n)) return;
+            var h = location.hostname.split('.'), end = '=; Max-Age=0; path=/'; document.cookie = n + end;
+            for (var i = 0; i < h.length - 1; i++) document.cookie = n + end + '; domain=.' + h.slice(i).join('.');
+          });
+          if (window.hdGtm) location.reload();
+        });
+      })();
     </script>
   </Fragment>}
 </body>

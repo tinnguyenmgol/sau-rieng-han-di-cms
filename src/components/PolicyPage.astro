@@ -1,0 +1,21 @@
+---
+import { getDeps } from '#platform';
+import type { Site as SiteData } from '../services/site.ts';
+import { PUBLIC_LANGS } from '../core/languages.ts';
+import { plainText, renderRichText } from '../core/richtext.ts';
+import { policyHtml, type Policy } from '../i18n/policies.ts';
+import Site from '../layouts/Site.astro';
+import { str, ui } from '../i18n/ui.ts';
+interface Props { site: SiteData; kind: Policy }
+const { site, kind } = Astro.props;
+const { lang, settings: s } = site, t = ui(lang), title = t(kind);
+// Nội dung nhập trong CMS được ưu tiên; ngôn ngữ chưa dịch thì settings đã tự lấy bản tiếng Việt.
+const custom = str(s[kind === 'privacy' ? 'privacyText' : 'complaintText']);
+const html = plainText(custom) ? custom : policyHtml(kind, lang, s);
+---
+<Site {site} {title} description={`${title} – ${str(s.legalName) || str(s.companyName)}`} path={`/${lang}/${kind}/`} alternates={Object.fromEntries(PUBLIC_LANGS.map((l) => [l, `/${l}/${kind}/`]))}>
+  <article class="detail"><div class="wrap">
+    <nav class="crumbs" aria-label={t('breadcrumb')}><a href={`/${lang}/`}>{t('home')}</a> / <span aria-current="page">{title}</span></nav>
+    <h1>{title}</h1><div class="prose" set:html={renderRichText(html, getDeps().config.mediaBaseUrl)} />
+  </div></article>
+</Site>

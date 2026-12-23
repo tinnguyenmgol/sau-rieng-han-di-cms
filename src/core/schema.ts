@@ -84,7 +84,7 @@ export const KINDS: Kind[] = [
       section('warehouse', 'Kho hàng', [{ name: 'images', label: 'Ảnh kho hàng', type: 'gallery', max: 12 }], [...head, area('text', 'Nội dung')]),
       section('gallery', 'Thư viện hình ảnh', [{ name: 'images', label: 'Ảnh', type: 'gallery', max: 40 }], head),
       section('insights', 'Kiến thức sầu riêng', [image], [...head, text('subtitle', 'Tiêu đề phụ'), area('text', 'Nội dung')], 'Bài viết đã xuất bản tự hiện bên dưới khối này.'),
-      section('news', 'Tin thị trường', [], [text('title', 'Tiêu đề', { required: true }), area('text', 'Ghi chú')]),
+      section('news', 'Tin thị trường', [], [text('title', 'Tiêu đề', { required: true }), area('text', 'Ghi chú')], 'Khối này chỉ hiện khi đã bật "Hiện tin dẫn từ báo chí" trong Cài đặt doanh nghiệp > Cấu hình website.'),
       section('contact', 'Liên hệ', [], [...head, area('text', 'Nội dung')], 'Số điện thoại, Zalo, email sửa ở Cài đặt doanh nghiệp.'),
       homeSeo,
     ],
@@ -102,6 +102,22 @@ export const KINDS: Kind[] = [
         i18n: [
           text('companyName', 'Tên doanh nghiệp', { required: true }), text('legalName', 'Tên pháp lý'),
           area('address', 'Địa chỉ', { max: 500 }), text('hours', 'Giờ làm việc'), area('legalInfo', 'Thông tin pháp lý khác', { max: 1000 }),
+        ],
+      },
+      {
+        id: 'legal', label: 'Thông tin pháp lý',
+        help: 'Hiện ở chân trang và trong 2 trang Chính sách. Ô để trống thì không hiện. Ghi đúng như giấy đăng ký doanh nghiệp; không nhập số CCCD, ngày sinh hay địa chỉ nhà.',
+        shared: [
+          text('legalRep', 'Người đại diện theo pháp luật', { max: 100 }),
+          text('contentManager', 'Người chịu trách nhiệm quản lý nội dung', { max: 100 }),
+          text('licenseDate', 'Ngày cấp đăng ký doanh nghiệp lần đầu', { max: 30, help: 'Ví dụ 01/01/2026' }),
+          { name: 'complaintPhone', label: 'Số điện thoại nhận khiếu nại', type: 'phone', help: 'Để trống thì dùng Hotline.' },
+          { name: 'complaintEmail', label: 'Email nhận khiếu nại', type: 'email', help: 'Để trống thì dùng Email liên hệ.' },
+        ],
+        i18n: [
+          text('licenseBy', 'Nơi cấp đăng ký doanh nghiệp', { max: 200 }),
+          { name: 'privacyText', label: 'Chính sách bảo vệ thông tin cá nhân', type: 'richtext', max: 30000, help: 'Để trống thì website dùng bản mẫu có sẵn.' },
+          { name: 'complaintText', label: 'Tiếp nhận và giải quyết khiếu nại', type: 'richtext', max: 30000, help: 'Để trống thì website dùng bản mẫu có sẵn.' },
         ],
       },
       {
@@ -151,6 +167,7 @@ export const KINDS: Kind[] = [
         shared: [
           { name: 'gtmId', label: 'Google Tag Manager', type: 'gtm', help: 'Dạng GTM-XXXXXXX. Để trống thì dùng mã mặc định của hệ thống.' },
           { name: 'ogImage', label: 'Ảnh chia sẻ mặc định', type: 'image' },
+          { name: 'marketNews', label: 'Hiện tin dẫn từ báo chí (Tin thị trường)', type: 'bool', default: false, help: 'Chỉ bật khi đã có Giấy phép thiết lập trang thông tin điện tử tổng hợp (Nghị định 147/2024/NĐ-CP) hoặc đã được luật sư xác nhận là không cần. Bài viết của Hân Di không bị ảnh hưởng.' },
           { name: 'newsLimit', label: 'Số tin thị trường trên trang chủ', type: 'number', max: 24 },
         ],
       },

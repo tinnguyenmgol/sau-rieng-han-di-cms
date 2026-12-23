@@ -35,7 +35,11 @@ Dùng ảnh thật của Hân Di. Ảnh tự thu nhỏ và chuyển WebP, không
 ## Tin tức
 
 - **Bài viết**: bài do Hân Di tự viết. Nếu dựa trên báo khác, tóm tắt bằng lời của mình và điền nguồn.
-- **Tin thị trường**: tin tự lấy về, chỉ hiện tiêu đề và link gốc. Bấm Ẩn với tin không phù hợp. Muốn duyệt trước khi đăng, nhờ Admin tắt "Tự đăng" ở nguồn tin.
+- **Tin thị trường** (đang tắt): dẫn lại tin báo chí cần giấy phép riêng. Chỉ Admin bật được, ở Cài đặt doanh nghiệp → Cấu hình website. Khi bật: tin tự lấy về, chỉ hiện tiêu đề và link gốc. Bấm Ẩn với tin không phù hợp. Muốn duyệt trước khi đăng, nhờ Admin tắt "Tự đăng" ở nguồn tin.
+
+## Thông tin pháp lý (chỉ Admin)
+
+Cài đặt doanh nghiệp → **Thông tin pháp lý**: người đại diện, người chịu trách nhiệm nội dung, ngày và nơi cấp đăng ký doanh nghiệp, nơi nhận khiếu nại. Không nhập số CCCD, ngày sinh, địa chỉ nhà. Hai trang Chính sách có bản mẫu sẵn; thêm biểu mẫu, đặt hàng hoặc công cụ theo dõi mới thì phải sửa lại chính sách.
 
 ## Quyền
 

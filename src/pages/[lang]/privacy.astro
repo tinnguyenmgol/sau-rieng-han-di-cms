@@ -1,0 +1,11 @@
+---
+import { getDeps } from '#platform';
+import { isVisibleLang } from '../../core/languages.ts';
+import { siteService } from '../../services/site.ts';
+import PolicyPage from '../../components/PolicyPage.astro';
+
+const { lang } = Astro.params;
+if (!isVisibleLang(lang, Astro.locals.preview)) return new Response(null, { status: 404 });
+const site = await siteService(getDeps()).load(lang, Astro.locals.preview, Astro.locals.themePreview);
+---
+<PolicyPage {site} kind="privacy" />

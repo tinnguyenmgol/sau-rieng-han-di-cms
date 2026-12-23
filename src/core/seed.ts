@@ -87,15 +87,16 @@ const settings: EntryData = {
   shared: {
     logo: '/assets/logo.webp', brandName: 'HÂN DI', brandTagline: 'AGRICULTURE', taxId: '5801569566',
     hotline: '0828691313', zalo: '', email: '', facebook: '', youtube: '', tiktok: '', instagram: '',
-    gtmId: '', ogImage: '/assets/hero.webp', newsLimit: 6,
+    gtmId: '', ogImage: '/assets/hero.webp', marketNews: false, newsLimit: 6,
     mapEnabled: true, mapLatitude: MAP_DEFAULT.lat, mapLongitude: MAP_DEFAULT.lng,
     statFarms: null, statTons: null, statYears: null,
+    legalRep: '', contentManager: '', licenseDate: '', complaintPhone: '', complaintEmail: '',
   },
   i18n: tr({
     companyName: ['HÂN DI AGRICULTURE', 'HÂN DI AGRICULTURE', 'HÂN DI AGRICULTURE'],
     legalName: Array(3).fill('CÔNG TY TNHH SX-TM-DV HÂN DI') as T3,
     address: Array(3).fill('Đường Nguyễn Văn Cừ, thôn 10, xã Đạ Huoai 2, Lâm Đồng, Việt Nam') as T3,
-    hours: ['', '', ''], legalInfo: ['', '', ''],
+    hours: ['', '', ''], legalInfo: ['', '', ''], licenseBy: ['', '', ''], privacyText: ['', '', ''], complaintText: ['', '', ''],
     callLabel: ['Gọi tư vấn', 'Call us', '电话咨询'], zaloLabel: ['Chat Zalo', 'Zalo chat', 'Zalo 咨询'],
     navAbout: ['Về Hân Di', 'About Hân Di', '关于 Hân Di'], navServices: T.explore, navProducts: T.products,
     navContact: ['Liên hệ', 'Contact', '联系我们'], navNews: ['Tin tức', 'News', '新闻'], footerText: ['', '', ''],
