@@ -79,7 +79,7 @@ test('SEO, GTM, sitemap, robots trên mọi trang', async ({ page }) => {
   for (const p of paths) {
     const r = await page.request.get(p), h = await r.text();
     expect(r.status(), p).toBe(200);
-    expect(h, p).toContain('GTM-PS5JGD2H'); expect(h, p).toContain('ns.html?id=GTM-PS5JGD2H');
+    expect(h, p).toContain('GTM-PS5JGD2H'); expect(h, p).not.toContain('<iframe src="https://www.googletagmanager.com');
     expect(h, p).toMatch(/<link rel="canonical" href="http[^"]+"/); expect((h.match(/rel="alternate"/g) ?? []).length, p).toBe(4);
     expect((h.match(/<h1/g) ?? []).length, `${p} h1`).toBe(1); expect(h, p).toContain('og:image');
     for (const [, j] of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) expect(() => JSON.parse(j!)).not.toThrow();
@@ -90,7 +90,18 @@ test('SEO, GTM, sitemap, robots trên mọi trang', async ({ page }) => {
   for (const [from, to] of [['/', '/vi/'], ['/vi', '/vi/'], ['/en/news', '/en/news/']]) { const r = await page.request.get(from!, { maxRedirects: 0 }); expect(r.status()).toBe(301); expect(r.headers().location).toMatch(new RegExp(`${to}$`)); }
   const nf = await page.request.get('/vi/khong-ton-tai/'); expect(nf.status()).toBe(404); expect(await nf.text()).toContain('Không tìm thấy trang');
   const adm = await page.request.get('/admin/'); expect(adm.headers()['cache-control']).toContain('no-store'); expect(adm.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
-  await page.goto('/vi/'); expect(await page.evaluate(() => (window as any).__gtm)).toBe(1);
+  // Google chỉ được tải sau khi khách đồng ý
+  const gtm = () => page.evaluate(() => (window as any).__gtm), box = page.locator('#cookie-box');
+  let hits = 0; page.on('request', (r) => { if (/googletagmanager|google-analytics/.test(r.url())) hits++; });
+  await page.goto('/vi/'); await expect(box).toBeVisible(); await page.waitForLoadState('load'); expect(hits).toBe(0);
+  await box.getByRole('button', { name: 'Từ chối' }).click(); await expect(box).toBeHidden();
+  await page.goto('/vi/products/'); await expect(box).toBeHidden(); expect(hits).toBe(0);
+  await page.getByRole('button', { name: 'Lựa chọn cookie' }).click(); await box.getByRole('button', { name: 'Đồng ý' }).click();
+  await expect.poll(gtm).toBe(1); await expect(box).toBeHidden();
+  await page.goto('/vi/'); await expect.poll(gtm).toBe(1); await expect(box).toBeHidden();
+  await page.evaluate(() => { document.cookie = '_ga=GA1.1; path=/'; });
+  await page.getByRole('button', { name: 'Lựa chọn cookie' }).click(); await Promise.all([page.waitForEvent('load'), box.getByRole('button', { name: 'Từ chối' }).click()]);
+  expect(await gtm()).toBeUndefined(); expect(await page.evaluate(() => document.cookie)).not.toContain('_ga');
 });
 
 test('sửa trang chủ: nháp, xem trước, xuất bản lên website', async ({ page, browser }) => {

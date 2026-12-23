@@ -58,6 +58,10 @@ export const DICTIONARY = {
   contentManager: ['Chịu trách nhiệm nội dung', 'Content manager', '内容负责人'],
   privacy: ['Chính sách bảo vệ thông tin cá nhân', 'Privacy policy', '个人信息保护政策'],
   complaints: ['Tiếp nhận và giải quyết khiếu nại', 'Complaints', '投诉受理'],
+  cookieText: ['Chúng tôi muốn dùng cookie của Google Analytics để thống kê lượt xem và cải thiện website. Bạn từ chối thì website vẫn dùng bình thường.', 'We would like to use Google Analytics cookies to measure visits and improve this website. The website works the same if you decline.', '我们希望使用 Google Analytics 的 Cookie 统计访问量并改进网站。如果您拒绝，网站仍可正常使用。'],
+  cookieYes: ['Đồng ý', 'Accept', '同意'],
+  cookieNo: ['Từ chối', 'Decline', '拒绝'],
+  cookieSettings: ['Lựa chọn cookie', 'Cookie choices', 'Cookie 选择'],
   newsFilter: ['Lọc chuyên mục', 'Filter category', '筛选分类'],
 } as const;
 export type UiKey = keyof typeof DICTIONARY;
