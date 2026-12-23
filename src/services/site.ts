@@ -106,6 +106,8 @@ export function siteService(deps: AppDeps) {
           return { redirect: entry.path };
         },
         async news(limit: number): Promise<NewsSnapshotItem[]> {
+          // Dẫn lại tin báo chí cần giấy phép riêng nên mặc định tắt, chỉ Admin bật được.
+          if (settings.marketNews !== true) return [];
           const fallback = () => (deps.newsSnapshot[lang] ?? []).slice(0, limit);
           if (!db) return fallback();
           try {
@@ -126,7 +128,7 @@ export function siteService(deps: AppDeps) {
       };
       const all = (suffix: string) => Object.fromEntries(PUBLIC_LANGS.map((l) => [l, `/${l}/${suffix}`]));
       const homeRow = base.rows.find((r) => r.row.kind === 'home');
-      add(all(''), homeRow?.row.updated_at); add(all('products/')); add(all('services/')); add(all('news/'));
+      add(all(''), homeRow?.row.updated_at); add(all('products/')); add(all('services/')); add(all('news/')); add(all('privacy/')); add(all('complaints/'));
       const rows = [...base.rows];
       if (base.source === 'db' && deps.db) rows.push(...live(await entriesRepo(deps.db).publicPosts(5000, 0), false));
       for (const r of rows) {

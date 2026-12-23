@@ -32,7 +32,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
 
   // Ngôn ngữ đã ẩn hoặc đã bỏ: đưa khách về trang tiếng Việt tương ứng.
   const [, seg, section] = p.split('/');
-  if (!isApi && isRetiredLang(seg) && !isVisibleLang(seg, ctx.locals.preview)) return ctx.redirect(`/vi/${['products', 'services', 'news'].includes(section ?? '') ? `${section}/` : ''}`, 302);
+  if (!isApi && isRetiredLang(seg) && !isVisibleLang(seg, ctx.locals.preview)) return ctx.redirect(`/vi/${['products', 'services', 'news', 'privacy', 'complaints'].includes(section ?? '') ? `${section}/` : ''}`, 302);
 
   const res = await next();
   const h = res.headers;

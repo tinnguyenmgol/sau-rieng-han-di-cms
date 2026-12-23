@@ -74,7 +74,7 @@ test('khởi tạo Admin đầu tiên', async ({ page }) => {
 test('SEO, GTM, sitemap, robots trên mọi trang', async ({ page }) => {
   const sm = await (await page.request.get('/sitemap.xml')).text();
   const paths = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);
-  expect(paths.length).toBe(12 + 21);
+  expect(paths.length).toBe(12 + 21 + 6);
   const titles = new Set<string>();
   for (const p of paths) {
     const r = await page.request.get(p), h = await r.text();
@@ -225,13 +225,23 @@ test('sao lưu, phục hồi qua giao diện', async ({ page }) => {
   await page.goto('/vi/'); await expect(page.locator('#products')).toContainText('Ri6 thử nghiệm');
 });
 
+test('pháp lý: tin báo chí tắt sẵn, có trang chính sách và link ở chân trang', async ({ page }) => {
+  await page.goto('/vi/'); await expect(page.locator('[data-market-news]')).toHaveCount(0);
+  await expect(page.locator('footer')).toContainText('Trang thông tin điện tử nội bộ');
+  await page.goto('/vi/news/'); await expect(page.locator('[data-market-news]')).toHaveCount(0); await expect(page.locator('h1')).toHaveCount(1);
+  await page.locator('footer').getByRole('link', { name: 'Chính sách bảo vệ thông tin cá nhân' }).click();
+  await expect(page.locator('h1')).toHaveText('Chính sách bảo vệ thông tin cá nhân'); await expect(page.locator('.prose')).toContainText('5801569566');
+  await page.goto('/zh-cn/complaints/'); await expect(page.locator('h1')).toHaveText('投诉受理');
+  expect(await (await page.request.get('/sitemap.xml')).text()).toContain('/vi/privacy/');
+});
+
 test('responsive: không tràn ngang, menu điện thoại, ảnh tải được, không lỗi JavaScript', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const p of ['/vi/', '/zh-cn/', '/vi/news/', '/vi/products/', '/vi/products/sau-rieng-trai-tuoi/', '/vi/services/cap-dong/']) {
+    for (const p of ['/vi/', '/zh-cn/', '/vi/news/', '/vi/privacy/', '/en/complaints/', '/vi/products/', '/vi/products/sau-rieng-trai-tuoi/', '/vi/services/cap-dong/']) {
       await page.goto(p);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${p} ${width}px`).toBeLessThanOrEqual(0);
       if (!cf) expect(await page.evaluate(async () => { const l = [...document.images]; for (const i of l) i.loading = 'eager'; await Promise.all(l.map((i) => i.decode().catch(() => 0))); return l.filter((i) => !i.naturalWidth).map((i) => i.src); }), p).toEqual([]);

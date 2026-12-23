@@ -76,11 +76,14 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
   </nav></header>
   <main><slot /></main>
   <footer><div class="wrap footer-grid">
-    <div><img src={img(s.logo)} alt="HD" loading="lazy" /><p>{s.companyName}</p>{s.footerText && <p class="muted pre">{s.footerText}</p>}</div>
-    <div><p>{[s.legalName, s.taxId].filter(Boolean).join(' · ')}</p>{s.address && <p>{s.address}</p>}{s.legalInfo && <p class="muted pre">{s.legalInfo}</p>}</div>
+    <div><img src={img(s.logo)} alt="HD" loading="lazy" /><p class="site-name">{s.companyName}<small>{t('siteType')}</small></p>{s.footerText && <p class="muted pre">{s.footerText}</p>}</div>
+    <div><p>{[s.legalName, s.taxId].filter(Boolean).join(' · ')}</p>{s.address && <p>{s.address}</p>}
+      {s.licenseDate && s.taxId && <p>{t('licence')}: {s.taxId}, {t('licenceFirst')} {s.licenseDate}{s.licenseBy && `, ${s.licenseBy}`}</p>}
+      {s.legalRep && <p>{t('legalRep')}: {s.legalRep}</p>}{s.contentManager && <p>{t('contentManager')}: {s.contentManager}</p>}{s.legalInfo && <p class="muted pre">{s.legalInfo}</p>}</div>
     <div>
       <p><a href={phoneHref(s.hotline)}>{s.callLabel}: {s.hotline}</a></p>
       {s.email && <p><a href={`mailto:${s.email}`}>{s.email}</a></p>}{s.hours && <p>{t('hours')}: {s.hours}</p>}
+      <p><a href={`/${lang}/privacy/`}>{t('privacy')}</a></p><p><a href={`/${lang}/complaints/`}>{t('complaints')}</a></p>
       {socials.length > 0 && <p class="socials">{socials.map(([k, n]) => <a href={str(s[k])} target="_blank" rel="noopener noreferrer">{n}</a>)}</p>}
     </div>
   </div></footer>

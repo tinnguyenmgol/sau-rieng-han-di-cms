@@ -51,6 +51,13 @@ export const DICTIONARY = {
   newsFeatured: ['Tin sầu riêng nổi bật', 'Featured durian news', '榴莲焦点新闻'],
   newsPhoto: ['Ảnh minh họa Hân Di', 'Hân Di illustrative photo', 'Hân Di 示意图片'],
   newsLatest: ['Tin mới cập nhật', 'Latest news', '最新资讯'],
+  siteType: ['Trang thông tin điện tử nội bộ', 'Company website', '企业官方网站'],
+  licence: ['Giấy chứng nhận đăng ký doanh nghiệp', 'Business registration certificate', '营业执照'],
+  licenceFirst: ['đăng ký lần đầu', 'first issued', '首次登记'],
+  legalRep: ['Người đại diện theo pháp luật', 'Legal representative', '法定代表人'],
+  contentManager: ['Chịu trách nhiệm nội dung', 'Content manager', '内容负责人'],
+  privacy: ['Chính sách bảo vệ thông tin cá nhân', 'Privacy policy', '个人信息保护政策'],
+  complaints: ['Tiếp nhận và giải quyết khiếu nại', 'Complaints', '投诉受理'],
   newsFilter: ['Lọc chuyên mục', 'Filter category', '筛选分类'],
 } as const;
 export type UiKey = keyof typeof DICTIONARY;

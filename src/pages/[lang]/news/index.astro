@@ -14,11 +14,14 @@ const site = await siteService(getDeps()).load(lang, Astro.locals.preview, Astro
 const t = ui(lang), size = 9;
 const [posts, news] = await Promise.all([site.posts(page - 1, size), site.news(24)]);
 if (page > 1 && !posts.items.length) return new Response(null, { status: 404 });
-const title = str(site.home.v.news_title);
+const market = site.settings.marketNews === true;
+const title = (market && str(site.home.v.news_title)) || str(site.settings.navNews) || t('newsTitle');
+const description = market ? str(site.home.v.news_text) : t('ourPosts');
 const path = `/${lang}/news/`;
 ---
-<Site {site} {title} description={str(site.home.v.news_text)} path={page > 1 ? `${path}?page=${page}` : path} alternates={page > 1 ? {} : Object.fromEntries(PUBLIC_LANGS.map((l) => [l, `/${l}/news/`]))}>
-  {posts.items.length > 0 && <section><div class="wrap"><h2>{t('ourPosts')}</h2><Cards {site} items={posts.items} mode="post" />
+<Site {site} {title} {description} path={page > 1 ? `${path}?page=${page}` : path} alternates={page > 1 ? {} : Object.fromEntries(PUBLIC_LANGS.map((l) => [l, `/${l}/news/`]))}>
+  {!market && !posts.items.length && <section><div class="wrap"><h1>{t('ourPosts')}</h1><p>{t('empty')}</p></div></section>}
+  {posts.items.length > 0 && <section><div class="wrap">{market ? <h2>{t('ourPosts')}</h2> : <h1>{t('ourPosts')}</h1>}<Cards {site} items={posts.items} mode="post" />
     <p class="pager">{page > 1 && <a class="news-more" href={page === 2 ? path : `${path}?page=${page - 1}`}>← {t('prev')}</a>}{page * size < posts.total && <a class="news-more" href={`${path}?page=${page + 1}`}>{t('next')} →</a>}</p></div></section>}
-  {page === 1 && <News {lang} items={news} {title} note={str(site.home.v.news_text)} heading="h1" />}
+  {market && page === 1 && <News {lang} items={news} {title} note={str(site.home.v.news_text)} heading="h1" />}
 </Site>
