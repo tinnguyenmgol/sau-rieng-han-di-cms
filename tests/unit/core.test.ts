@@ -7,6 +7,7 @@ import { KINDS, kindOf, MAP_DEFAULT, withDefaults } from '../../src/core/schema.
 import { mapLinks } from '../../src/i18n/ui.ts';
 import { cspAllowsFrame, PUBLIC_CSP } from '../../src/core/csp.ts';
 import { onAccent, parseTheme, THEMES, validateTheme } from '../../src/core/theme.ts';
+import { pickLang } from '../../src/core/detect.ts';
 import { SEED } from '../../src/core/seed.ts';
 import { inspectWebp, pickFolder } from '../../src/services/media.ts';
 import { assertPublicUrl, parseRss, titleKey } from '../../src/services/news.ts';
@@ -22,6 +23,21 @@ describe('tiện ích', () => {
   it.each(['../x.webp', '/x.webp', 'a/../b.webp', 'a//b.webp', 'a/b.svg', 'a/b.webp/../../c', 'a\\b.webp', 'a/%2e%2e/b.webp'])('chặn khóa ảnh %s', (k) => expect(isMediaKey(k)).toBe(false));
   it('JSON-LD không thoát khỏi thẻ script', () => expect(jsonForScript({ a: '</script><script>alert(1)</script>' })).not.toContain('</script'));
   it('tách SQL và bỏ chú thích', () => expect(splitSql('-- x\nCREATE TABLE a (b);\nSELECT 1;')).toEqual(['CREATE TABLE a (b)', 'SELECT 1']));
+});
+
+describe('chọn ngôn ngữ ở trang gốc', () => {
+  const live = ['vi', 'en', 'zh-cn'], UA = 'Mozilla/5.0 (iPhone)';
+  const go = (accept: string | null, country: string | null = null, x = {}) => pickLang({ accept, country, userAgent: UA, live, ...x });
+  it.each([
+    ['vi-VN,vi;q=0.9,en;q=0.8', 'VN', 'vi'], ['vi-VN', 'CN', 'vi'], ['en-US,en;q=0.9', 'VN', 'en'], ['en-US,en;q=0.9,vi;q=0.8', 'VN', 'vi'], ['en-US,en;q=0.9,vi;q=0.8', 'US', 'en'],
+    ['zh-CN,zh;q=0.9,en;q=0.8', 'CN', 'zh-cn'], ['zh-CN', 'VN', 'zh-cn'], ['zh-TW,zh;q=0.9', 'TW', 'zh-cn'], ['ko-KR,ko;q=0.9', 'KR', 'en'], ['ko-KR,ko;q=0.9,en;q=0.8', null, 'en'],
+    [null, 'US', 'vi'], ['*', 'US', 'vi'], ['rác;;q=x,,', 'VN', 'vi'], ['en;q=0.1,zh-CN;q=0.9', 'US', 'zh-cn'], ['vi;q=0,en', 'US', 'en'],
+  ])('%s ở %s → %s', (a, c, want) => expect(go(a, c)).toBe(want));
+  it('lựa chọn của khách thắng, trừ khi ngôn ngữ đó đã ẩn hoặc không hợp lệ', () => {
+    expect(go('vi', 'VN', { chosen: 'zh-cn' })).toBe('zh-cn'); expect(go('en', 'US', { chosen: 'ko' })).toBe('en'); expect(go('en', 'US', { chosen: '//evil.test' })).toBe('en');
+  });
+  it('Google và máy tạo ảnh xem trước nhận tiếng Việt', () => expect(go('en-US', 'US', { userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1)' })).toBe('vi'));
+  it('ngôn ngữ mới bật được áp dụng ngay', () => { expect(go('ko-KR', 'KR', { live: [...live, 'ko'] })).toBe('ko'); expect(go('zh-HK', 'HK', { live: [...live, 'zh-tw'] })).toBe('zh-tw'); });
 });
 
 describe('mật khẩu', () => {

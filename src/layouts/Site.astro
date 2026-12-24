@@ -27,6 +27,11 @@ const brand = 'Hân Di';
 const fullTitle = title.includes(brand) || title.includes('HÂN DI') ? title : `${title} | ${brand}`;
 const home = `/${lang}/`;
 const langs = PUBLIC_LANGS.includes(lang) ? PUBLIC_LANGS : [...PUBLIC_LANGS, lang];
+// Gợi ý ngôn ngữ: ngôn ngữ mới chưa có câu gợi ý riêng thì dùng tên bản ngữ.
+const tips = s.autoLang === false || preview ? [] : PUBLIC_LANGS.filter((l) => l !== lang && alternates[l]).map((l) => {
+  const text = ui(l)('langTip');
+  return { code: l, hl: hreflang(l), href: alternates[l]!, text: l !== 'en' && text === ui('en')('langTip') ? langInfo(l).native : text };
+});
 const langHref = (l: Lang) => alternates[l] ?? `/${l}/`;
 const org = {
   '@context': 'https://schema.org', '@type': 'Organization', '@id': `${origin}/#organization`, name: str(s.legalName) || str(s.companyName), alternateName: 'Hân Di', url: `${origin}/vi/`,
@@ -71,6 +76,29 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
 </head>
 <body>
   {preview && <div class="preview-bar" role="status">{t('preview')}</div>}
+  {tips.length > 0 && <Fragment>
+    <div class="lang-tip" id="lang-tip" data-nosnippet hidden><a href="#"></a><button type="button" aria-label={t('close')}>×</button></div>
+    <script is:inline define:vars={{ tips, cur: lang, live: PUBLIC_LANGS }}>
+      try {
+        if (!/(^|; )hd_lang=/.test(document.cookie) && !localStorage.getItem('hd_lang_tip')) {
+          // Cùng quy tắc với matchLang trong src/core/detect.ts
+          var known = (navigator.languages || [navigator.language]).map(function (x) {
+            var t = x.toLowerCase(), b = t.split('-')[0];
+            var w = b === 'zh' ? (/-(tw|hk|mo|hant)/.test(t) ? ['zh-tw', 'zh-cn'] : ['zh-cn', 'zh-tw']) : [t, b === 'tl' ? 'fil' : b];
+            return w.filter(function (c) { return live.indexOf(c) >= 0; })[0];
+          }).filter(Boolean);
+          var inVn = /^Asia\/(Saigon|Ho_Chi_Minh)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone);
+          // Khách đọc được trang này thì thôi. Riêng khách ở Việt Nam đang xem tiếng Anh thì gợi ý tiếng Việt.
+          var want = known.indexOf(cur) >= 0 ? (inVn && cur === 'en' ? 'vi' : null) : (known[0] || 'en');
+          var tip = tips.filter(function (x) { return x.code === want; })[0], bar = document.getElementById('lang-tip');
+          if (tip) {
+            var a = bar.querySelector('a'); a.href = tip.href; a.textContent = tip.text; a.lang = a.hreflang = tip.hl; a.setAttribute('data-lang', tip.code); bar.hidden = false;
+            bar.querySelector('button').addEventListener('click', function () { bar.hidden = true; try { localStorage.setItem('hd_lang_tip', '1'); } catch (e) {} });
+          }
+        }
+      } catch (e) {}
+    </script>
+  </Fragment>}
   <header><nav aria-label="Navigation">
     <a class="brand" href={home}><img src={img(s.logo)} alt="HD" width="64" height="64" /><span>{s.brandName}<small>{s.brandTagline}</small></span></a>
     <input type="checkbox" id="menu-toggle" aria-label={t('menu')} /><label for="menu-toggle" class="menu-button" aria-hidden="true"><span></span></label>
@@ -78,8 +106,8 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
       <a href={`${home}#about`}>{s.navAbout}</a><a href={`/${lang}/services/`}>{s.navServices}</a><a href={`/${lang}/products/`}>{s.navProducts}</a>
       <a href={`/${lang}/news/`}>{s.navNews}</a><a href={`${home}#contact`}>{s.navContact}</a>
     </div>
-    {langs.length <= 4 ? <div class="langs">{langs.map((l) => <a href={langHref(l)} hreflang={hreflang(l)} lang={hreflang(l)} aria-current={l === lang ? 'page' : undefined}>{langInfo(l).label}</a>)}</div>
-      : <details class="langs lang-menu"><summary><span lang={hreflang(lang)}>{langInfo(lang).native}</span></summary><div>{langs.map((l) => <a href={langHref(l)} hreflang={hreflang(l)} lang={hreflang(l)} aria-current={l === lang ? 'page' : undefined}>{langInfo(l).native}</a>)}</div></details>}
+    {langs.length <= 4 ? <div class="langs">{langs.map((l) => <a href={langHref(l)} data-lang={l} hreflang={hreflang(l)} lang={hreflang(l)} aria-current={l === lang ? 'page' : undefined}>{langInfo(l).label}</a>)}</div>
+      : <details class="langs lang-menu"><summary><span lang={hreflang(lang)}>{langInfo(lang).native}</span></summary><div>{langs.map((l) => <a href={langHref(l)} data-lang={l} hreflang={hreflang(l)} lang={hreflang(l)} aria-current={l === lang ? 'page' : undefined}>{langInfo(l).native}</a>)}</div></details>}
   </nav></header>
   <main><slot /></main>
   <footer><div class="wrap footer-grid">
@@ -131,5 +159,9 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
       })();
     </script>
   </Fragment>}
+  {!preview && <script is:inline>
+    // Khách tự chọn ngôn ngữ thì nhớ 12 tháng, trang gốc sẽ theo lựa chọn này.
+    document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[data-lang]'); if (a) document.cookie = 'hd_lang=' + a.getAttribute('data-lang') + '; path=/; max-age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); });
+  </script>}
 </body>
 </html>

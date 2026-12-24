@@ -59,4 +59,9 @@ Chỉ đăng giá, năng lực sản xuất và chứng nhận có thật. Khôn
 - **Chữ giao diện**: sửa các nút và nhãn cố định của từng ngôn ngữ.
 - **Ẩn** hoặc **Bỏ** vẫn giữ bản dịch. Link cũ chuyển về trang tiếng Việt.
 
+**Tự chọn ngôn ngữ** (bật/tắt ở Cài đặt doanh nghiệp → Cấu hình website):
+
+- Mở `saurienghandi.com`: theo lựa chọn khách đã bấm, rồi ngôn ngữ máy. Website không có ngôn ngữ đó thì hiện tiếng Anh. Khách ở Việt Nam có máy khai báo cả tiếng Anh và tiếng Việt thì thấy tiếng Việt.
+- Mở link cụ thể: không tự chuyển, chỉ có thanh gợi ý.
+
 Muốn có ngôn ngữ chưa nằm trong danh sách: thêm một dòng vào `src/core/languages.ts`.

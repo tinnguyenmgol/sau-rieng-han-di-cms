@@ -167,6 +167,7 @@ export const KINDS: Kind[] = [
         shared: [
           { name: 'gtmId', label: 'Google Tag Manager', type: 'gtm', help: 'Dạng GTM-XXXXXXX. Để trống thì dùng mã mặc định của hệ thống.' },
           { name: 'ogImage', label: 'Ảnh chia sẻ mặc định', type: 'image' },
+          { name: 'autoLang', label: 'Tự chọn ngôn ngữ theo máy của khách', type: 'bool', default: true, help: 'Khách mở trang gốc được đưa đến ngôn ngữ phù hợp. Khách mở link cụ thể chỉ thấy thanh gợi ý. Tắt thì trang gốc luôn là tiếng Việt.' },
           { name: 'marketNews', label: 'Hiện tin dẫn từ báo chí (Tin thị trường)', type: 'bool', default: false, help: 'Chỉ bật khi đã có Giấy phép thiết lập trang thông tin điện tử tổng hợp (Nghị định 147/2024/NĐ-CP) hoặc đã được luật sư xác nhận là không cần. Bài viết của Hân Di không bị ảnh hưởng.' },
           { name: 'newsLimit', label: 'Số tin thị trường trên trang chủ', type: 'number', max: 24 },
         ],

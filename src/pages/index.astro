@@ -1,3 +1,13 @@
 ---
-return Astro.redirect('/vi/', 301);
+import { getDeps } from '#platform';
+import { LANG_COOKIE, pickLang } from '../core/detect.ts';
+import { DEFAULT_LANG, PUBLIC_LANGS } from '../core/languages.ts';
+import { siteService } from '../services/site.ts';
+
+const h = Astro.request.headers;
+const auto = (await siteService(getDeps()).load(DEFAULT_LANG)).settings.autoLang !== false;
+// Quốc gia do Cloudflare suy ra từ địa chỉ IP; chạy nơi khác thì không có và quy tắc vẫn hoạt động theo ngôn ngữ máy.
+const lang = auto ? pickLang({ accept: h.get('accept-language'), country: h.get('cf-ipcountry'), userAgent: h.get('user-agent'), chosen: Astro.cookies.get(LANG_COOKIE)?.value, live: PUBLIC_LANGS }) : DEFAULT_LANG;
+// 302 và không lưu cache: mỗi khách có thể được đưa đến một ngôn ngữ khác nhau.
+return new Response(null, { status: 302, headers: { Location: `/${lang}/${Astro.url.search}`, 'Cache-Control': 'private, no-store', Vary: 'Accept-Language, Cookie' } });
 ---
