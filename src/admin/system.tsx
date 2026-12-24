@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { KINDS } from '../core/schema.ts';
+import { GuideButton } from './guide.tsx';
 import { api, bytes, LANGS, when, type Me } from './api.ts';
 import { ask, attempt, Button, Empty, Input, Modal, Page, toast, useLoad } from './ui.tsx';
 
@@ -21,7 +22,7 @@ export function Dashboard({ me }: { me: Me }) {
   const sum = (f: string) => d.counts.reduce((n: number, x: any) => n + (x[f] ?? 0), 0);
   const canEdit = me.role !== 'viewer', s = d.system;
   const Tile = ({ label, value, sub, href }: any) => <a class="tile" href={href}><span>{label}</span><strong>{value}</strong><small>{sub}</small></a>;
-  return <Page title="Tổng quan" actions={canEdit && <><a class="btn ghost" href="#/new/product">Thêm sản phẩm</a><a class="btn ghost" href="#/new/post">Viết bài</a><a class="btn ghost" href="#/media">Tải ảnh</a><a class="btn" href="#/edit/home">Sửa trang chủ</a></>}>
+  return <Page title="Tổng quan" actions={<><GuideButton id="dashboard" />{canEdit && <><a class="btn ghost" href="#/new/product">Thêm sản phẩm</a><a class="btn ghost" href="#/new/post">Viết bài</a><a class="btn ghost" href="#/media">Tải ảnh</a><a class="btn" href="#/edit/home">Sửa trang chủ</a></>}</>}>
     <div class="tiles"><Tile label="Sản phẩm" value={c('product').total} sub={`${c('product').live} đang hiển thị`} href="#/list/product" /><Tile label="Dịch vụ" value={c('service').total} sub={`${c('service').live} đang hiển thị`} href="#/list/service" />
       <Tile label="Bài viết" value={c('post').total} sub={`${c('post').live} đang hiển thị`} href="#/list/post" /><Tile label="Hình ảnh" value={d.media.n} sub={bytes(d.media.bytes)} href="#/media" />
       <Tile label="Chưa xuất bản" value={sum('drafts')} sub={`${sum('live')} nội dung đang công khai`} href="#/list/product" /><Tile label="Tin chờ duyệt" value={d.news.pending ?? 0} sub={`${d.news.published ?? 0} tin đã đăng`} href="#/news" /></div>
@@ -39,7 +40,7 @@ export function NewsPage({ me }: { me: Me }) {
   const set = (p: object) => { setPage(0); setSel([]); setF({ ...f, ...p }); };
   const mark = async (ids: string[], status: string) => { if (await attempt(() => api('POST', 'news/status', { ids, status }), 'Đã cập nhật.')) { setSel([]); reload(); } };
   const refresh = async () => { setBusy(true); const r = await attempt(() => api<any[]>('POST', 'news/refresh', {})); setBusy(false); if (r) { const bad = r.filter((x) => !x.ok); toast(bad.length ? `${r.length - bad.length}/${r.length} nguồn lấy được tin. Lỗi: ${bad[0].message}` : 'Đã lấy tin mới.', bad.length > 0); reload(); reloadS(); } };
-  return <Page title="Tin thị trường tự động" actions={canEdit && <Button busy={busy} onClick={refresh}>Lấy tin ngay</Button>}>
+  return <Page title="Tin thị trường tự động" actions={<><GuideButton id="news" />{canEdit && <Button busy={busy} onClick={refresh}>Lấy tin ngay</Button>}</>}>
     <p class="muted">Website chỉ đăng tiêu đề, tên báo và link về bài gốc.</p>
     <div class="filters"><select aria-label="Ngôn ngữ" value={f.lang} onChange={(e) => set({ lang: e.currentTarget.value })}>{LANGS.map(([l, n]) => <option value={l}>{n}</option>)}</select><select aria-label="Trạng thái" value={f.status} onChange={(e) => set({ status: e.currentTarget.value })}><option value="">Tất cả</option>{Object.entries(S).map(([k, l]) => <option value={k}>{l} ({d?.counts[k] ?? 0})</option>)}</select><input type="search" aria-label="Tìm tin" placeholder="Tìm tiêu đề hoặc báo" value={f.q} onInput={(e) => set({ q: e.currentTarget.value })} /></div>
     {canEdit && sel.length > 0 && <div class="row"><Button onClick={() => mark(sel, 'published')}>Đăng {sel.length} tin</Button><Button kind="ghost" onClick={() => mark(sel, 'rejected')}>Ẩn {sel.length} tin</Button></div>}
@@ -62,7 +63,7 @@ const ROLE = { admin: 'Admin: toàn quyền', editor: 'Editor: sửa và xuất 
 export function UsersPage({ me }: { me: Me }) {
   const [list, reload] = useLoad<any[]>(() => api('GET', 'users'), []); const [add, setAdd] = useState<any | null>(null); const [reset, setReset] = useState<any | null>(null); const [pw, setPw] = useState('');
   const upd = async (u: any, b: object, ok: string) => { await attempt(() => api('PUT', `users/${u.id}`, b), ok); reload(); };
-  return <Page title="Tài khoản nhân viên" actions={<Button onClick={() => setAdd({ role: 'editor' })}>Thêm nhân viên</Button>}>
+  return <Page title="Tài khoản nhân viên" actions={<><GuideButton id="users" /><Button onClick={() => setAdd({ role: 'editor' })}>Thêm nhân viên</Button></>}>
     <ul class="cards">{list?.map((u) => <li key={u.id}><div class="grow"><b>{u.name}</b> <small class="muted">{u.email}</small><div><span class={`badge ${u.status === 'active' ? 'published' : 'draft'}`}>{u.status === 'active' ? 'Hoạt động' : 'Đã khóa'}</span>{u.mustChangePassword && <span class="badge changed">Chờ đổi mật khẩu</span>} <small class="muted">Đăng nhập gần nhất: {when(u.lastLoginAt) || 'chưa có'}</small></div></div>
       {u.id === me.id ? <small class="muted">Tài khoản của bạn</small> : <div class="tools"><select aria-label={`Vai trò của ${u.name}`} value={u.role} onChange={(e) => upd(u, { role: e.currentTarget.value }, 'Đã đổi quyền.')}>{Object.entries(ROLE).map(([k, l]) => <option value={k}>{l}</option>)}</select>
         <button type="button" onClick={() => { setPw(''); setReset(u); }}>Đặt lại mật khẩu</button><button type="button" class={u.status === 'active' ? 'red' : ''} onClick={() => upd(u, { status: u.status === 'active' ? 'locked' : 'active' }, u.status === 'active' ? 'Đã khóa và đăng xuất tài khoản.' : 'Đã mở khóa.')}>{u.status === 'active' ? 'Khóa' : 'Mở khóa'}</button></div>}</li>)}</ul>
@@ -77,7 +78,7 @@ export function UsersPage({ me }: { me: Me }) {
 export function AuditPage() {
   const [d] = useLoad<any[]>(() => api('GET', 'audit'), []); const [older, setOlder] = useState<any[]>([]);
   const rows = [...(d ?? []), ...older];
-  return <Page title="Nhật ký hoạt động"><section class="panel"><Activity rows={rows} />{rows.length > 0 && rows.length % 100 === 0 && <Button kind="ghost" onClick={async () => { const r = await attempt(() => api<any[]>('GET', `audit?before=${encodeURIComponent(rows.at(-1).at)}`)); if (r) setOlder([...older, ...r]); }}>Xem cũ hơn</Button>}</section></Page>;
+  return <Page title="Nhật ký hoạt động" actions={<GuideButton id="audit" />}><section class="panel"><Activity rows={rows} />{rows.length > 0 && rows.length % 100 === 0 && <Button kind="ghost" onClick={async () => { const r = await attempt(() => api<any[]>('GET', `audit?before=${encodeURIComponent(rows.at(-1).at)}`)); if (r) setOlder([...older, ...r]); }}>Xem cũ hơn</Button>}</section></Page>;
 }
 
 export function BackupPage() {
@@ -89,7 +90,7 @@ export function BackupPage() {
     if (await save('json', false)) await attempt(async () => { let b; try { b = JSON.parse(await file.text()); } catch { throw new Error('File không phải JSON hợp lệ.'); } return api('POST', 'restore', b); }, 'Đã phục hồi dữ liệu.');
     setBusy(false);
   };
-  return <Page title="Sao lưu và phục hồi"><div class="cols"><section class="panel"><h2>Tải bản sao lưu</h2><p>Gồm toàn bộ nội dung, bản nháp, lịch sử, danh sách ảnh và tin tức. File ảnh nằm trong kho ảnh, sao lưu riêng theo hướng dẫn trong docs/BACKUP.md.</p>
+  return <Page title="Sao lưu và phục hồi" actions={<GuideButton id="backup" />}><div class="cols"><section class="panel"><h2>Tải bản sao lưu</h2><p>Gồm toàn bộ nội dung, bản nháp, lịch sử, danh sách ảnh và tin tức. File ảnh nằm trong kho ảnh, sao lưu riêng theo hướng dẫn trong docs/BACKUP.md.</p>
     <label class="check"><input type="checkbox" checked={users} onChange={(e) => setUsers(e.currentTarget.checked)} /> Kèm tài khoản nhân viên (có mật khẩu đã mã hóa, chỉ dùng khi chuyển hosting)</label><div class="row"><Button onClick={() => save('json')}>Tải JSON</Button><Button kind="ghost" onClick={() => save('sql')}>Tải SQL</Button></div></section>
     <section class="panel"><h2>Phục hồi</h2><p>Chọn file JSON đã tải từ trang này. Tài khoản đang có không bị xóa.</p><input type="file" accept="application/json,.json" aria-label="File sao lưu" onChange={(e) => setFile(e.currentTarget.files?.[0] ?? null)} /><div class="row"><Button kind="danger" busy={busy} disabled={!file} onClick={restore}>Phục hồi từ file</Button></div></section></div></Page>;
 }
@@ -102,6 +103,6 @@ export function PasswordForm({ forced, onDone }: { forced?: boolean; onDone: () 
 }
 export function AccountPage({ me }: { me: Me }) {
   const [list, reload] = useLoad<any[]>(() => api('GET', 'sessions'), []);
-  return <Page title="Tài khoản của tôi"><div class="cols"><section class="panel"><h2>{me.name}</h2><p class="muted">{me.email} · {ROLE[me.role]}</p><h3>Đổi mật khẩu</h3><PasswordForm onDone={reload} /></section>
+  return <Page title="Tài khoản của tôi" actions={<GuideButton id="account" />}><div class="cols"><section class="panel"><h2>{me.name}</h2><p class="muted">{me.email} · {ROLE[me.role]}</p><h3>Đổi mật khẩu</h3><PasswordForm onDone={reload} /></section>
     <section class="panel"><h2>Thiết bị đang đăng nhập</h2><ul class="plain">{list?.map((s) => <li>{s.current && <b>Thiết bị này · </b>}{(s.userAgent ?? '').slice(0, 80)}<br /><small class="muted">{s.ip} · hoạt động {when(s.lastSeenAt)}</small></li>)}</ul><Button kind="ghost" onClick={async () => { await attempt(() => api('POST', 'sessions/revoke-others'), 'Đã đăng xuất các thiết bị khác.'); reload(); }}>Đăng xuất các thiết bị khác</Button></section></div></Page>;
 }

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api, LANGS, type Me } from './api.ts';
 import { attempt, ask, Button, Input, Modal, Page, toast } from './ui.tsx';
+import { GuideButton } from './guide.tsx';
 
 interface Provider { id: string; name: string; keyHint: string; modelHint: string; defaultModel: string; docs: string }
 interface Cfg { provider: string; model: string; baseUrl: string; hasKey: boolean; masked: string; dailyLimit: number; enabled: boolean; usage: { today: number; month: number }; providers: Provider[]; updatedAt?: string; updatedBy?: string }
@@ -18,7 +19,7 @@ export function AiSettingsPage() {
   const save = async () => { setBusy('save'); const c = await attempt(() => api<Cfg>('PUT', 'ai', v), 'Đã lưu cài đặt AI.'); setBusy(''); if (c) { take(c); } };
   const test = async () => { setBusy('test'); const r = await attempt(() => api<{ models: string[] }>('POST', 'ai/test')); setBusy(''); if (r) { setModels(r.models); toast(`Key dùng được. Có ${r.models.length} model để chọn.`); } };
   const remove = async () => { if (!(await ask('Xóa API key đã lưu? Chức năng viết bài AI sẽ ngừng cho đến khi dán key mới.', 'Xóa key', true))) return; const c = await attempt(() => api<Cfg>('DELETE', 'ai'), 'Đã xóa API key.'); if (c) { take(c); setModels([]); } };
-  return <Page title="Viết bài bằng AI">
+  return <Page title="Viết bài bằng AI" actions={<GuideButton id="ai" />}>
     <p class="muted">Dán API key của nhà cung cấp AI để nhân viên bấm "Viết bằng AI" trong mục Bài viết. Bài AI viết luôn là <b>bản nháp</b>: phải đọc, sửa và tự bấm Xuất bản. AI được dặn không bịa giá, sản lượng, chứng nhận; chỗ thiếu thông tin sẽ ghi [CẦN BỔ SUNG].</p>
     <div class="ai-form">
       <label class="field"><span>Nhà cung cấp</span><select value={v.provider} onChange={(e) => { const id = e.currentTarget.value; const np = cfg.providers.find((x) => x.id === id)!; set({ ...v, provider: id, model: id === cfg.provider ? cfg.model : np.defaultModel, apiKey: '' }); setModels([]); }}>{cfg.providers.map((x) => <option value={x.id}>{x.name}</option>)}</select></label>

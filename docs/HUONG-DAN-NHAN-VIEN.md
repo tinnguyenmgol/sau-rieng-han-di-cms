@@ -1,5 +1,7 @@
 # Hướng dẫn dùng trang quản trị
 
+Hướng dẫn đầy đủ theo từng màn hình nằm ngay trong trang quản trị: menu **Hướng dẫn**, nút **? Hướng dẫn** ở mỗi màn hình và **Hướng dẫn phần này** trong từng nhóm. Nội dung sửa ở `src/admin/guide-data.ts`. Tài liệu này là bản tóm tắt.
+
 Mở `https://saurienghandi.com/admin/`, đăng nhập bằng email và mật khẩu được cấp. Lần đầu sẽ được yêu cầu đổi mật khẩu.
 
 ## Sửa nội dung

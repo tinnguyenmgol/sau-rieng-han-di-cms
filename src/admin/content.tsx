@@ -5,6 +5,7 @@ import { api, ApiError, imgUrl, LANGS, when, type Me } from './api.ts';
 import { ask, attempt, Button, Empty, Modal, Page, toast, useLoad } from './ui.tsx';
 import { FieldView } from './fields.tsx';
 import { AiWriteButton } from './ai.tsx';
+import { GroupGuide, GuideButton } from './guide.tsx';
 
 export interface Summary { id: string; kind: string; title: string; image: string; status: 'draft' | 'changed' | 'published'; hidden: boolean; version: number; scheduledAt: string | null; publishedAt: string | null; updatedAt: string; updatedBy: string | null; translations: Record<string, 'full' | 'partial' | 'missing'>; featured: boolean; deletedAt: string | null }
 interface Entry extends Summary { data: EntryData; slugs: { lang: string; slug: string }[] }
@@ -24,7 +25,7 @@ export function ListPage({ kind, me }: { kind: string; me: Me }) {
   const shift = (i: number, d: number) => { const l = [...order]; const [x] = l.splice(i, 1); l.splice(i + d, 0, x!); void saveOrder(l); };
   const list = order.filter((r) => r.title.toLowerCase().includes(q.toLowerCase()) && (!filter || (filter === 'missing' ? Object.values(r.translations).some((t) => t !== 'full') : filter === 'hidden' ? r.hidden : r.status === filter)));
   const sortable = canEdit && !trash && !q && !filter && kind !== 'post';
-  return <Page title={k.plural} actions={<><Button kind="ghost" onClick={() => setTrash(!trash)}>{trash ? 'Về danh sách' : 'Thùng rác'}</Button>{canEdit && kind === 'post' && !trash && <AiWriteButton me={me} />}{canEdit && <a class="btn" href={`#/new/${kind}`}>Thêm {k.label.toLowerCase()}</a>}</>}>
+  return <Page title={k.plural} actions={<><GuideButton id={kind} /><Button kind="ghost" onClick={() => setTrash(!trash)}>{trash ? 'Về danh sách' : 'Thùng rác'}</Button>{canEdit && kind === 'post' && !trash && <AiWriteButton me={me} />}{canEdit && <a class="btn" href={`#/new/${kind}`}>Thêm {k.label.toLowerCase()}</a>}</>}>
     <div class="filters"><input type="search" placeholder="Tìm theo tên" aria-label="Tìm" value={q} onInput={(e) => setQ(e.currentTarget.value)} /><select aria-label="Lọc trạng thái" value={filter} onChange={(e) => setFilter(e.currentTarget.value)}><option value="">Tất cả trạng thái</option><option value="published">Đã xuất bản</option><option value="changed">Có thay đổi</option><option value="draft">Bản nháp</option><option value="hidden">Đang ẩn</option><option value="missing">Thiếu bản dịch</option></select></div>
     {err && <Empty>{err}</Empty>}{rows && !list.length && <Empty>{trash ? 'Thùng rác trống.' : `Chưa có ${k.label.toLowerCase()} nào.`}</Empty>}
     <ul class="cards">{list.map((r, i) => <li key={r.id} draggable={sortable} class={drag === r.id ? 'dragging' : ''} onDragStart={() => setDrag(r.id)} onDragEnd={() => setDrag(null)} onDragOver={(e) => sortable && e.preventDefault()}
@@ -97,13 +98,13 @@ export function EditPage({ id, kind, me }: { id?: string; kind?: string; me: Me 
   const title = entry ? (k.singleton ? k.label : entry.title) : `Thêm ${k.label.toLowerCase()}`;
   const groupBad = (g: (typeof k.groups)[number]) => errs.some((x) => [...(g.shared ?? []), ...(g.i18n ?? [])].some((f) => f.name === x.field));
 
-  return <Page title={title} actions={<>
+  return <Page title={title} actions={<><GuideButton id={k.kind} />
     {!k.singleton && <a class="btn ghost" href={`#/list/${k.kind}`}>← Danh sách</a>}
     {entry && <Button kind="ghost" onClick={() => setHistory(true)}>Lịch sử</Button>}</>}>
     {entry && <p><Badge e={entry} /> {dirty && <span class="badge changed">Chưa lưu</span>}</p>}
     <div class="langtabs" role="tablist" aria-label="Ngôn ngữ">{LANGS.map(([l, n]) => <button type="button" role="tab" aria-selected={l === lang} class={l === lang ? 'on' : ''} onClick={() => setLang(l)}>{n}{entry && <i class={entry.translations[l]} aria-hidden="true" />}</button>)}</div>
     {lang !== 'vi' && <div class="row"><p class="muted grow">Ô nào để trống thì website hiện nội dung tiếng Việt (chữ mờ trong ô).</p>{canEdit && entry && <><Button kind="ghost" busy={busy === 'ai'} disabled={!!busy} onClick={() => translate('missing')}>✦ Dịch ô còn trống</Button><Button kind="ghost" disabled={!!busy} onClick={() => translate('all')}>Dịch lại cả mục</Button></>}</div>}
-    {k.groups.map((g, gi) => <details class={groupBad(g) ? 'group bad' : 'group'} open={gi === 0 || k.groups.length < 4 && g.id !== 'seo' || groupBad(g)}><summary>{g.label}</summary><div class="group-body">{g.help && <p class="muted">{g.help}</p>}
+    {k.groups.map((g, gi) => <details class={groupBad(g) ? 'group bad' : 'group'} open={gi === 0 || k.groups.length < 4 && g.id !== 'seo' || groupBad(g)}><summary>{g.label}</summary><div class="group-body">{g.help && <p class="muted">{g.help}</p>}<GroupGuide id={`${k.kind}/${g.id}`} />
       {g.i18n?.length ? <div key={lang}>{g.i18n.map((f) => <FieldView key={f.name} field={f} value={data.i18n[lang]?.[f.name]} hint={lang === 'vi' ? undefined : data.i18n.vi?.[f.name]} onChange={(v) => setI18n(f.name, v)} disabled={!canEdit} folder={k.mediaFolder} refs={refs} error={errOf(f.name, lang)} lang={lang} />)}</div> : null}
       {g.shared?.length ? <div class="shared">{g.i18n?.length ? <p class="tag">Dùng chung cho mọi ngôn ngữ</p> : null}{g.shared.map((f) => <FieldView key={f.name} field={f} value={data.shared[f.name]} onChange={(v) => setShared(f.name, v)} disabled={!canEdit} folder={g.id === 'warehouse' ? 'warehouse' : k.mediaFolder} refs={refs} error={errOf(f.name)} />)}</div> : null}
     </div></details>)}

@@ -261,6 +261,17 @@ test('tự chọn ngôn ngữ: trang gốc theo máy, link cụ thể chỉ gợ
   const v = await open('vi-VN', 'Asia/Saigon'); await v.goto('/'); await expect(v).toHaveURL(/\/vi\/$/); await expect(v.locator('#lang-tip')).toBeHidden();
 });
 
+test('hướng dẫn: nút ở từng màn hình, ghi chú từng phần, tìm không dấu', async ({ page }) => {
+  await login(page); await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
+  for (const [hash, title] of [['#/list/product', 'Sản phẩm'], ['#/list/post', 'Bài viết'], ['#/media', 'Hình ảnh'], ['#/news', 'Tin thị trường'], ['#/languages', 'Ngôn ngữ'], ['#/theme', 'Giao diện'], ['#/ai', 'Viết bài bằng AI'], ['#/users', 'Nhân viên'], ['#/audit', 'Nhật ký'], ['#/backup', 'Sao lưu'], ['#/edit/settings', 'Cài đặt doanh nghiệp']]) {
+    await page.goto(`/admin/${hash}`); await page.getByRole('button', { name: '? Hướng dẫn' }).click(); await expect(page.locator('.modal h2')).toHaveText(`Hướng dẫn: ${title}`); await page.getByRole('button', { name: 'Đóng' }).click();
+  }
+  await page.goto('/admin/#/edit/home'); await page.locator('.group').first().getByText('Hướng dẫn phần này').click(); await expect(page.locator('.tip').first()).toContainText('Khối đầu tiên khách nhìn thấy');
+  await page.getByRole('link', { name: 'Hướng dẫn', exact: true }).click(); await page.getByLabel('Tìm trong hướng dẫn').fill('doi so dien thoai');
+  await expect(page.locator('.guide h3', { hasText: 'Đổi số điện thoại hoặc Zalo' })).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('responsive: không tràn ngang, menu điện thoại, ảnh tải được, không lỗi JavaScript', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

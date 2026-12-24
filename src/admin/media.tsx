@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, bytes, imgUrl, LANGS, when } from './api.ts';
 import { ask, attempt, Button, Empty, Modal, Page, toast } from './ui.tsx';
+import { GuideButton } from './guide.tsx';
 import { uploadImage, type MediaItem } from './image-tools.ts';
 
 export const FOLDER_LABEL: Record<string, string> = { products: 'Sản phẩm', frozen: 'Cấp đông', processing: 'Gia công', warehouse: 'Kho hàng', orchard: 'Vườn', news: 'Tin tức', banners: 'Banner', other: 'Khác' };
@@ -73,7 +74,7 @@ function Detail({ item, canEdit, isAdmin, onClose, onChange }: { item: MediaItem
 
 export function MediaPage({ canEdit, isAdmin }: { canEdit: boolean; isAdmin: boolean }) {
   const [trash, setTrash] = useState(false); const m = useMedia(trash); const [open, setOpen] = useState<MediaItem | null>(null); const [busy, setBusy] = useState(false);
-  return <Page title="Hình ảnh" actions={<><Button kind="ghost" onClick={() => setTrash(!trash)}>{trash ? 'Về thư viện' : 'Thùng rác'}</Button>
+  return <Page title="Hình ảnh" actions={<><GuideButton id="media" /><Button kind="ghost" onClick={() => setTrash(!trash)}>{trash ? 'Về thư viện' : 'Thùng rác'}</Button>
     {canEdit && <Button kind="ghost" busy={busy} onClick={async () => { setBusy(true); const r = await attempt(() => api('POST', 'media/sync')); setBusy(false); if (r) { toast(`Đã đối chiếu ${r.count} ảnh trong kho.`); m.reset(); } }}>Đồng bộ ảnh có sẵn</Button>}</>}>
     {canEdit && !trash && <Uploader folder={m.folder} onDone={m.reset} />}{m.filters}
     {!m.items.length && <Empty>{trash ? 'Thùng rác trống.' : 'Chưa có ảnh. Bấm "Đồng bộ ảnh có sẵn" để đưa ảnh cũ trong kho vào thư viện.'}</Empty>}
