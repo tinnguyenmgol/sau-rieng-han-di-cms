@@ -4,7 +4,7 @@ import { renderRichText, sanitizeHtml } from '../../src/core/richtext.ts';
 import { isMediaKey, jsonForScript, safeUrl, slugify, splitSql } from '../../src/core/util.ts';
 import { normalizeEntry, publishProblems, translationStatus } from '../../src/core/validate.ts';
 import { KINDS, kindOf, MAP_DEFAULT, withDefaults } from '../../src/core/schema.ts';
-import { mapLinks } from '../../src/i18n/ui.ts';
+import { chatChannels, mapLinks, whatsappHref } from '../../src/i18n/ui.ts';
 import { cspAllowsFrame, PUBLIC_CSP } from '../../src/core/csp.ts';
 import { onAccent, parseTheme, THEMES, validateTheme } from '../../src/core/theme.ts';
 import { pickLang } from '../../src/core/detect.ts';
@@ -38,6 +38,13 @@ describe('chọn ngôn ngữ ở trang gốc', () => {
   });
   it('Google và máy tạo ảnh xem trước nhận tiếng Việt', () => expect(go('en-US', 'US', { userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1)' })).toBe('vi'));
   it('ngôn ngữ mới bật được áp dụng ngay', () => { expect(go('ko-KR', 'KR', { live: [...live, 'ko'] })).toBe('ko'); expect(go('zh-HK', 'HK', { live: [...live, 'zh-tw'] })).toBe('zh-tw'); });
+});
+
+describe('kênh nhắn tin', () => {
+  const v = { zalo: '0783126831', whatsapp: '0828691313', wechatQr: 'banners/qr.webp', wechatId: '' };
+  it.each([['vi', ['zalo']], ['en', ['whatsapp', 'wechat', 'zalo']], ['zh-cn', ['wechat', 'whatsapp', 'zalo']]])('%s', (l, want) => expect(chatChannels(v, l)).toEqual(want));
+  it('bật cho mọi ngôn ngữ hoặc để trống', () => { expect(chatChannels({ ...v, whatsappFor: 'all' }, 'vi')).toEqual(['zalo', 'whatsapp']); expect(chatChannels({}, 'en')).toEqual([]); });
+  it.each([['0828691313', '84828691313'], ['+84828691313', '84828691313'], ['+8613800138000', '8613800138000'], ['008613800138000', '8613800138000']])('wa.me %s', (a, b) => expect(whatsappHref(a)).toBe(`https://wa.me/${b}`));
 });
 
 describe('mật khẩu', () => {

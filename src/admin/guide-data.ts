@@ -80,6 +80,7 @@ export const GUIDE: GuideSection[] = [
     id: 'settings', title: 'Cài đặt doanh nghiệp', href: '#/edit/settings', admin: true, intro: 'Thông tin dùng chung cho toàn website: tên công ty, liên hệ, pháp lý, menu.',
     parts: [
       { title: 'Đổi số điện thoại hoặc Zalo', steps: ['Mở phần **Liên hệ**, sửa **Hotline** hoặc **Số Zalo**.', '**Xuất bản**. Mọi nút gọi và Zalo trên website đổi theo.', 'Mở phần **Menu và footer** kiểm tra **Nội dung thêm ở footer**: số ghi tay ở đó không tự đổi.', 'Tìm trong bài viết xem có ghi số cũ không.'] },
+      { title: 'Thêm WhatsApp và WeChat', steps: ['Mở phần **Liên hệ**, nhập **Số WhatsApp**.', 'Trong WeChat, mở mã QR của bạn và lưu ảnh. Cắt chỉ còn phần mã vuông.', 'Bấm **Chọn ảnh** ở **Mã QR WeChat** để tải lên. Nhập thêm **WeChat ID**.', '**Xuất bản**, mở website bản tiếng Anh và tiếng Trung, dùng điện thoại quét thử.'], notes: ['Mặc định hai kênh này chỉ hiện ở các ngôn ngữ nước ngoài. Muốn hiện cả bản tiếng Việt thì chọn **Mọi ngôn ngữ, kể cả tiếng Việt**.', 'Nút nổi góc dưới: tiếng Trung hiện WeChat, ngôn ngữ nước ngoài khác hiện WhatsApp, tiếng Việt hiện Zalo. Phần Liên hệ hiện đủ.', 'Đặt lại mã QR trong WeChat thì mã cũ hết dùng được, phải tải mã mới lên.'] },
       { title: 'Lưu ý', notes: ['Mỗi phần có mục **Hướng dẫn phần này** bên trong.', 'Nhớ **Xuất bản** sau khi lưu, nếu không khách vẫn thấy thông tin cũ.'] },
     ],
   },
@@ -147,7 +148,7 @@ export const GROUP_GUIDE: Record<string, string[]> = {
   'home/seo': SEO,
   'settings/company': ['**Tên pháp lý** ghi đúng như giấy đăng ký doanh nghiệp.', '**Tên thương hiệu** và **Chữ nhỏ** là chữ cạnh logo ở đầu trang.', 'Đổi địa chỉ thì sửa cả tọa độ ở phần **Bản đồ**.'],
   'settings/legal': ['Luật yêu cầu hiện người đại diện, người chịu trách nhiệm nội dung, số và ngày cấp đăng ký doanh nghiệp.', 'Thay giám đốc hoặc đổi đăng ký thì sửa ở đây ngay.', 'Số và email nhận khiếu nại hiện công khai: nên dùng của công ty, không dùng của cá nhân.', 'Hai ô chính sách để trống thì dùng bản mẫu. Đã tự viết thì phải viết cho mọi ngôn ngữ.'],
-  'settings/contact': ['Nhập số liền nhau, ví dụ 0828691313.', 'Sửa xong thì mở website bằng điện thoại, bấm thử nút Gọi và Zalo.'],
+  'settings/contact': ['Nhập số liền nhau, ví dụ 0828691313.', 'Sửa xong thì mở website bằng điện thoại, bấm thử nút Gọi, Zalo, WhatsApp và quét thử mã WeChat.'],
   'settings/map': ['Mở Google Maps, nhấn giữ vào vị trí cơ sở, chép hai số hiện ra.', 'Số thứ nhất là **Vĩ độ** (khoảng 11), số thứ hai là **Kinh độ** (khoảng 107). Nhập ngược thì bản đồ sai chỗ.'],
   'settings/stats': ['Chỉ nhập số có giấy tờ chứng minh: hợp đồng, phiếu thu mua, đăng ký kinh doanh.', 'Chưa chắc thì để trống, ô đó tự ẩn.'],
   'settings/social': ['Dán đầy đủ địa chỉ, ví dụ https://facebook.com/tentrang.', 'Để trống thì không hiện.'],

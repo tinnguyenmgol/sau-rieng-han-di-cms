@@ -61,6 +61,7 @@ const seo: Group = {
     { name: 'canonical', label: 'Canonical URL (chỉ điền khi cần)', type: 'url' },
   ],
 };
+const audience = (name: string, label: string): Field => ({ name, label, type: 'select', default: 'foreign', options: [{ value: 'foreign', label: 'Các ngôn ngữ nước ngoài' }, { value: 'all', label: 'Mọi ngôn ngữ, kể cả tiếng Việt' }] });
 const homeSeo: Group = { ...seo, i18n: seo.i18n!.filter((f) => f.name !== 'slug') };
 
 export const KINDS: Kind[] = [
@@ -126,6 +127,12 @@ export const KINDS: Kind[] = [
           { name: 'hotline', label: 'Hotline', type: 'phone', required: true },
           { name: 'zalo', label: 'Số Zalo', type: 'phone', help: 'Để trống thì website không hiện nút Zalo.' },
           { name: 'email', label: 'Email', type: 'email' },
+          { name: 'whatsapp', label: 'Số WhatsApp', type: 'phone', help: 'Số Việt Nam nhập như bình thường, ví dụ 0828691313. Số nước ngoài thêm dấu + và mã nước. Để trống thì không hiện nút.' },
+          audience('whatsappFor', 'Hiện WhatsApp ở'),
+          { name: 'wechatQr', label: 'Mã QR WeChat', type: 'image', help: 'Chỉ cắt phần mã QR vuông, không để lộ ảnh đại diện. Để trống cả mã QR và WeChat ID thì không hiện nút.' },
+          text('wechatId', 'WeChat ID', { max: 60, help: 'Trong WeChat: Tôi > bấm vào tên. Khách dùng để tìm khi không quét được mã.' }),
+          { name: 'wechatLink', label: 'Link WeChat', type: 'url', help: 'Không bắt buộc. Dạng https://u.wechat.com/... Có link thì khách xem bằng điện thoại bấm là mở WeChat.' },
+          audience('wechatFor', 'Hiện WeChat ở'),
         ],
         i18n: [text('callLabel', 'Chữ trên nút gọi điện', { required: true, max: 60 }), text('zaloLabel', 'Chữ trên nút Zalo', { max: 60 })],
       },

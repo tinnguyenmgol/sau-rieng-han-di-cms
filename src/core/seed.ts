@@ -86,7 +86,7 @@ const home: EntryData = {
 const settings: EntryData = {
   shared: {
     logo: '/assets/logo.webp', brandName: 'HÂN DI', brandTagline: 'AGRICULTURE', taxId: '5801569566',
-    hotline: '0828691313', zalo: '', email: '', facebook: '', youtube: '', tiktok: '', instagram: '',
+    hotline: '0828691313', zalo: '', email: '', whatsapp: '', whatsappFor: 'foreign', wechatQr: '', wechatId: '', wechatLink: '', wechatFor: 'foreign', facebook: '', youtube: '', tiktok: '', instagram: '',
     gtmId: '', ogImage: '/assets/hero.webp', autoLang: true, marketNews: false, newsLimit: 6,
     mapEnabled: true, mapLatitude: MAP_DEFAULT.lat, mapLongitude: MAP_DEFAULT.lng,
     statFarms: null, statTons: null, statYears: null,
