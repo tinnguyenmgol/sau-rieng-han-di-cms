@@ -1,0 +1,10 @@
+---
+// Một nút nhắn tin. WeChat không có link web chung nên mở hộp mã QR (hộp nằm trong Site.astro).
+import type { FieldValue } from '../core/types.ts';
+import { phoneText, str, whatsappHref, zaloHref, type Chat } from '../i18n/ui.ts';
+interface Props { channel: Chat; settings: Record<string, FieldValue>; class: string; detail?: boolean }
+const { channel, settings: s, class: cls, detail } = Astro.props;
+---
+{channel === 'zalo' && <a class={cls} href={zaloHref(s.zalo)} target="_blank" rel="noopener noreferrer">{str(s.zaloLabel) || 'Zalo'}{detail && ` · ${phoneText(s.zalo)}`}</a>}
+{channel === 'whatsapp' && <a class={cls} href={whatsappHref(s.whatsapp)} target="_blank" rel="noopener noreferrer">WhatsApp{detail && ` · ${phoneText(s.whatsapp)}`}</a>}
+{channel === 'wechat' && <button type="button" class={cls} data-wechat aria-haspopup="dialog">WeChat{detail && s.wechatId ? ` · ${s.wechatId}` : ''}</button>}

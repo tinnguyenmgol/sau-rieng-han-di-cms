@@ -4,7 +4,8 @@ import { langInfo, PUBLIC_LANGS } from '../core/languages.ts';
 import type { Site } from '../services/site.ts';
 import { jsonForScript } from '../core/util.ts';
 import { getDeps } from '#platform';
-import { hreflang, phoneHref, str, ui, zaloHref } from '../i18n/ui.ts';
+import { chatChannels, hreflang, phoneHref, str, ui } from '../i18n/ui.ts';
+import ChatLink from '../components/ChatLink.astro';
 import { onAccent, themeInfo } from '../core/theme.ts';
 
 interface Props {
@@ -39,6 +40,8 @@ const org = {
   ...(s.address ? { address: { '@type': 'PostalAddress', streetAddress: s.address, addressCountry: 'VN' } } : {}),
   ...([s.facebook, s.youtube, s.tiktok, s.instagram].some(Boolean) ? { sameAs: [s.facebook, s.youtube, s.tiktok, s.instagram].filter(Boolean) } : {}),
 };
+// Nút nổi chỉ hiện một kênh nhắn tin phù hợp nhất với ngôn ngữ; đủ các kênh nằm ở phần Liên hệ.
+const chats = chatChannels(s, lang);
 const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram']] as const).filter(([k]) => s[k]);
 ---
 <!doctype html>
@@ -123,7 +126,7 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
     </div>
   </div></footer>
   <div class="float-cta">
-    {s.zalo && <a class="chat zalo" href={zaloHref(s.zalo)} target="_blank" rel="noopener noreferrer">{s.zaloLabel || 'Zalo'}</a>}
+    {chats[0] && <ChatLink channel={chats[0]} settings={s} class={`chat ${chats[0]}`} />}
     <a class="chat" href={phoneHref(s.hotline)}>{s.callLabel}</a>
   </div>
   {fancy && <Fragment>
@@ -132,6 +135,26 @@ const socials = ([['facebook', 'Facebook'], ['youtube', 'YouTube'], ['tiktok', '
       (function(){var d=document.querySelector('dialog.lightbox');if(!d||!d.showModal)return;var im=d.querySelector('img');
       document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[data-lightbox]');if(!a)return;e.preventDefault();var i=a.querySelector('img');im.src=a.href;im.alt=i?i.alt:'';d.showModal();});
       d.addEventListener('click',function(e){if(e.target===d||e.target.closest('.lightbox-close'))d.close();});})();
+    </script>
+  </Fragment>}
+  {chats.includes('wechat') && <Fragment>
+    <dialog class="wechat-box" id="wechat-box" aria-label={t('wechatTitle')}>
+      <button type="button" class="wechat-close" aria-label={t('close')}>×</button><h2>{t('wechatTitle')}</h2>
+      {s.wechatQr && <Fragment><img src={img(s.wechatQr)} alt="WeChat QR" width="280" height="280" loading="lazy" /><p>{t('wechatScan')}</p></Fragment>}
+      {s.wechatId && <p class="wechat-id">WeChat ID: <b>{s.wechatId}</b> <button type="button" data-copy={s.wechatId} data-done={t('copied')}>{t('copy')}</button></p>}
+      {s.wechatLink && <a class="btn" href={str(s.wechatLink)} target="_blank" rel="noopener noreferrer">{t('wechatOpen')}</a>}
+    </dialog>
+    <script is:inline>
+      (function () {
+        var d = document.getElementById('wechat-box');
+        document.addEventListener('click', function (e) {
+          var c = e.target.closest ? e.target : null; if (!c) return;
+          if (c.closest('[data-wechat]')) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); return; }
+          if (e.target === d || c.closest('.wechat-close')) { if (d.close) d.close(); else d.removeAttribute('open'); return; }
+          var b = c.closest('[data-copy]');
+          if (b && navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () { b.textContent = b.getAttribute('data-done'); }, function () {});
+        });
+      })();
     </script>
   </Fragment>}
   {!preview && <Fragment>

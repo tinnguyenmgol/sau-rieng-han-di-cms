@@ -1,6 +1,7 @@
 ---
 import type { Site } from '../services/site.ts';
-import { mapLinks, phoneHref, phoneText, str, ui, zaloHref } from '../i18n/ui.ts';
+import { chatChannels, mapLinks, phoneHref, phoneText, ui } from '../i18n/ui.ts';
+import ChatLink from './ChatLink.astro';
 interface Props { site: Site; number?: string }
 const { site, number } = Astro.props;
 const h = site.home.v, s = site.settings, t = ui(site.lang);
@@ -10,7 +11,7 @@ const map = mapLinks(s, site.lang);
   {h.contact_eyebrow && <div class="eyebrow">{number ? `${number} / ` : ''}{h.contact_eyebrow}</div>}
   <h2>{h.contact_title}</h2>{h.contact_text && <p class="pre">{h.contact_text}</p>}
   <a class="btn" href={phoneHref(s.hotline)}>{s.callLabel} · {phoneText(s.hotline)}</a>
-  {s.zalo && <a class="btn outline" href={zaloHref(s.zalo)} target="_blank" rel="noopener noreferrer">{str(s.zaloLabel) || 'Zalo'} · {phoneText(s.zalo)}</a>}
+  {chatChannels(s, site.lang).map((c) => <ChatLink channel={c} settings={s} class="btn outline" detail />)}
   {s.email && <a class="btn outline" href={`mailto:${s.email}`}>{t('email')}: {s.email}</a>}
   {map && <div class="map">
     <iframe src={map.embed} title={t('mapTitle')} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
