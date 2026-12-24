@@ -13,14 +13,14 @@ export function policyHtml(kind: Policy, lang: Lang, s: Record<string, FieldValu
   if (lang === 'vi') return kind === 'privacy' ? [
     h('1. Bên chịu trách nhiệm'), p(`${name}, mã số doanh nghiệp ${tax}. Địa chỉ: ${address}. Liên hệ về thông tin cá nhân: ${contact}.`),
     h('2. Thông tin được thu thập'), ul([
-      'Khi bạn gọi điện, nhắn Zalo hoặc gửi email cho chúng tôi: tên, số điện thoại, email và nội dung bạn tự cung cấp. Website không có biểu mẫu đăng ký, đặt hàng hay thanh toán.',
+      'Khi bạn gọi điện, nhắn tin (Zalo, WhatsApp, WeChat) hoặc gửi email cho chúng tôi: tên, số điện thoại, email và nội dung bạn tự cung cấp. Website không có biểu mẫu đăng ký, đặt hàng hay thanh toán.',
       'Khi bạn xem website: địa chỉ IP, loại thiết bị và trình duyệt, để hiển thị và bảo vệ website.',
       'Ngôn ngữ trình duyệt và quốc gia suy ra từ địa chỉ IP, để chọn ngôn ngữ hiển thị. Lựa chọn ngôn ngữ của bạn được lưu trên thiết bị trong 12 tháng.',
       'Chỉ khi bạn bấm Đồng ý ở bảng hỏi cookie: trang đã xem và thao tác trên trang, ghi nhận qua cookie của Google Analytics.',
     ]),
     h('3. Mục đích sử dụng'), ul(['Trả lời, tư vấn và trao đổi hợp tác theo yêu cầu của bạn.', 'Thống kê lượt truy cập để cải thiện website.', 'Giữ an toàn cho website và thực hiện nghĩa vụ theo quy định pháp luật.']),
     h('4. Bên thứ ba và việc chuyển dữ liệu ra nước ngoài'), p('Chúng tôi không bán thông tin cá nhân. Website dùng các dịch vụ dưới đây; dữ liệu nêu ở mục 2 có thể được xử lý trên máy chủ ngoài Việt Nam:'),
-    ul(['Cloudflare: lưu trữ và bảo vệ website.', 'Google Tag Manager, Google Analytics: thống kê truy cập, có dùng cookie, chỉ chạy sau khi bạn đồng ý.', 'Google Maps, Google Fonts: hiển thị bản đồ và phông chữ.', 'Zalo: khi bạn chọn nhắn tin qua Zalo.']),
+    ul(['Cloudflare: lưu trữ và bảo vệ website.', 'Google Tag Manager, Google Analytics: thống kê truy cập, có dùng cookie, chỉ chạy sau khi bạn đồng ý.', 'Google Maps, Google Fonts: hiển thị bản đồ và phông chữ.', 'Zalo, WhatsApp, WeChat: khi bạn chọn nhắn tin qua các ứng dụng này.']),
     h('5. Thời gian lưu trữ'), p('Thông tin bạn gửi được lưu đến khi hoàn thành mục đích nêu ở mục 3 hoặc khi bạn yêu cầu xóa, trừ trường hợp pháp luật yêu cầu lưu lâu hơn. Dữ liệu thống kê được lưu theo thời hạn cài đặt trên Google Analytics.'),
     h('6. Biện pháp bảo vệ'), p('Website dùng kết nối mã hóa HTTPS. Chỉ người được phân công mới được xem thông tin khách hàng.'),
     h('7. Quyền của bạn'), p(`Bạn có quyền được biết, đồng ý hoặc rút lại đồng ý, xem, chỉnh sửa, yêu cầu cung cấp, xóa hoặc hạn chế xử lý thông tin của mình, phản đối việc xử lý, khiếu nại và yêu cầu bồi thường theo quy định pháp luật. Hãy gửi yêu cầu đến ${contact}. Muốn đổi ý về cookie thống kê, bấm “Lựa chọn cookie” ở chân trang; website vẫn xem được bình thường.`),
@@ -33,9 +33,9 @@ export function policyHtml(kind: Policy, lang: Lang, s: Record<string, FieldValu
   ].join('');
   if (lang === 'zh-cn') return kind === 'privacy' ? [
     h('1. 负责方'), p(`${name}，企业代码 ${tax}。地址：${address}。个人信息事宜联系方式：${contact}。`),
-    h('2. 收集的信息'), ul(['您通过电话、Zalo 或电子邮件联系我们时主动提供的姓名、电话、邮箱及沟通内容。本网站没有注册、下单或付款表单。', '您浏览网站时的 IP 地址、设备类型和浏览器，用于显示和保护网站。', '浏览器语言以及根据 IP 地址推断的国家，用于选择显示语言。您选择的语言会在您的设备上保存 12 个月。', '仅当您在 Cookie 提示中点击“同意”后：通过 Google Analytics 的 Cookie 记录的访问页面和页面操作。']),
+    h('2. 收集的信息'), ul(['您通过电话、Zalo、WhatsApp、微信或电子邮件联系我们时主动提供的姓名、电话、邮箱及沟通内容。本网站没有注册、下单或付款表单。', '您浏览网站时的 IP 地址、设备类型和浏览器，用于显示和保护网站。', '浏览器语言以及根据 IP 地址推断的国家，用于选择显示语言。您选择的语言会在您的设备上保存 12 个月。', '仅当您在 Cookie 提示中点击“同意”后：通过 Google Analytics 的 Cookie 记录的访问页面和页面操作。']),
     h('3. 使用目的'), ul(['根据您的要求答复、提供咨询和洽谈合作。', '统计访问量以改进网站。', '保障网站安全并履行法定义务。']),
-    h('4. 第三方与跨境传输'), p('我们不出售个人信息。本网站使用以下服务，第 2 条所述数据可能在越南境外的服务器上处理：'), ul(['Cloudflare：网站托管与防护。', 'Google Tag Manager、Google Analytics：访问统计，使用 Cookie，仅在您同意后运行。', 'Google Maps、Google Fonts：显示地图和字体。', 'Zalo：当您选择通过 Zalo 联系时。']),
+    h('4. 第三方与跨境传输'), p('我们不出售个人信息。本网站使用以下服务，第 2 条所述数据可能在越南境外的服务器上处理：'), ul(['Cloudflare：网站托管与防护。', 'Google Tag Manager、Google Analytics：访问统计，使用 Cookie，仅在您同意后运行。', 'Google Maps、Google Fonts：显示地图和字体。', 'Zalo、WhatsApp、微信：当您选择通过这些应用联系时。']),
     h('5. 保存期限'), p('您提供的信息保存至第 3 条所述目的完成或您要求删除为止，法律要求更长期限的除外。统计数据按 Google Analytics 设置的期限保存。'),
     h('6. 保护措施'), p('网站使用 HTTPS 加密连接。只有指定人员可以查看客户信息。'),
     h('7. 您的权利'), p(`您可依法知悉、同意或撤回同意、查阅、更正、索取、删除或限制处理您的信息，并可反对处理、投诉和要求赔偿。请将请求发送至 ${contact}。如需更改统计 Cookie 的选择，请点击页脚的“Cookie 选择”，网站仍可正常浏览。`),
@@ -49,9 +49,9 @@ export function policyHtml(kind: Policy, lang: Lang, s: Record<string, FieldValu
   // Tiếng Anh, cũng dùng cho ngôn ngữ mới khi chưa có bản dịch riêng.
   return kind === 'privacy' ? [
     h('1. Who is responsible'), p(`${name}, business code ${tax}. Address: ${address}. Contact for personal data matters: ${contact}.`),
-    h('2. Information collected'), ul(['When you call, message us on Zalo or send an email: the name, phone number, email address and content you choose to provide. This website has no sign-up, order or payment form.', 'When you browse the website: IP address, device type and browser, to display and protect the website.', 'Browser language and the country inferred from the IP address, to choose the display language. Your language choice is stored on your device for 12 months.', 'Only after you accept in the cookie prompt: pages viewed and on-page actions, recorded through Google Analytics cookies.']),
+    h('2. Information collected'), ul(['When you call, message us (Zalo, WhatsApp, WeChat) or send an email: the name, phone number, email address and content you choose to provide. This website has no sign-up, order or payment form.', 'When you browse the website: IP address, device type and browser, to display and protect the website.', 'Browser language and the country inferred from the IP address, to choose the display language. Your language choice is stored on your device for 12 months.', 'Only after you accept in the cookie prompt: pages viewed and on-page actions, recorded through Google Analytics cookies.']),
     h('3. Purposes'), ul(['To reply, advise and discuss cooperation at your request.', 'To measure visits and improve the website.', 'To keep the website secure and meet legal obligations.']),
-    h('4. Third parties and transfers abroad'), p('We do not sell personal information. The website uses the services below; the data in section 2 may be processed on servers outside Vietnam:'), ul(['Cloudflare: website hosting and protection.', 'Google Tag Manager, Google Analytics: visit statistics, using cookies, only after you accept.', 'Google Maps, Google Fonts: map and font display.', 'Zalo: when you choose to message us on Zalo.']),
+    h('4. Third parties and transfers abroad'), p('We do not sell personal information. The website uses the services below; the data in section 2 may be processed on servers outside Vietnam:'), ul(['Cloudflare: website hosting and protection.', 'Google Tag Manager, Google Analytics: visit statistics, using cookies, only after you accept.', 'Google Maps, Google Fonts: map and font display.', 'Zalo, WhatsApp, WeChat: when you choose to message us on these apps.']),
     h('5. Retention'), p('Information you send is kept until the purposes in section 3 are fulfilled or you ask us to delete it, unless the law requires a longer period. Statistics are kept for the period set in Google Analytics.'),
     h('6. Protection'), p('The website uses encrypted HTTPS connections. Only assigned staff may view customer information.'),
     h('7. Your rights'), p(`As provided by law, you may be informed, give or withdraw consent, access, correct, obtain, delete or restrict the processing of your information, object to processing, complain and claim compensation. Send requests to ${contact}. To change your choice on statistics cookies, use “Cookie choices” at the bottom of the page; the website will still work.`),

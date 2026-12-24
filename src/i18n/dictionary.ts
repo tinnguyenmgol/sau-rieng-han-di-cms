@@ -62,6 +62,11 @@ export const DICTIONARY = {
   cookieYes: ['Đồng ý', 'Accept', '同意'],
   cookieNo: ['Từ chối', 'Decline', '拒绝'],
   cookieSettings: ['Lựa chọn cookie', 'Cookie choices', 'Cookie 选择'],
+  wechatTitle: ['Liên hệ qua WeChat', 'Contact us on WeChat', '微信联系我们'],
+  wechatScan: ['Mở WeChat, quét mã này để kết bạn.', 'Open WeChat and scan this code to add us.', '打开微信，扫描二维码添加好友。'],
+  wechatOpen: ['Mở WeChat', 'Open WeChat', '打开微信'],
+  copy: ['Sao chép', 'Copy', '复制'],
+  copied: ['Đã sao chép', 'Copied', '已复制'],
   langTip: ['Xem trang này bằng tiếng Việt', 'View this page in English', '用简体中文查看本页'],
   newsFilter: ['Lọc chuyên mục', 'Filter category', '筛选分类'],
 } as const;

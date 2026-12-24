@@ -9,6 +9,15 @@ export const ui = (lang: Lang) => (k: UiKey): string => uiOverride(lang, k) || (
 export const phoneHref = (p: unknown) => { const s = String(p ?? ''); return `tel:${s.startsWith('0') ? `+84${s.slice(1)}` : s}`; };
 export const phoneText = (p: unknown) => String(p ?? '').replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
 export const zaloHref = (p: unknown) => `https://zalo.me/${String(p ?? '').replace(/^\+?84/, '0').replace(/\D/g, '')}`;
+export const whatsappHref = (p: unknown) => `https://wa.me/${String(p ?? '').replace(/\D/g, '').replace(/^00/, '').replace(/^0/, '84')}`;
+/** Kênh nhắn tin hiện ở từng ngôn ngữ, kênh khách ngôn ngữ đó hay dùng đứng đầu. */
+export type Chat = 'zalo' | 'whatsapp' | 'wechat';
+export function chatChannels(v: Record<string, FieldValue>, lang: Lang): Chat[] {
+  const on = (audience: unknown) => audience === 'all' || lang !== 'vi';
+  const has: Record<Chat, boolean> = { zalo: !!v.zalo, whatsapp: !!v.whatsapp && on(v.whatsappFor), wechat: !!(v.wechatQr || v.wechatId) && on(v.wechatFor) };
+  const order: Chat[] = lang === 'vi' ? ['zalo', 'whatsapp', 'wechat'] : lang.startsWith('zh') ? ['wechat', 'whatsapp', 'zalo'] : ['whatsapp', 'wechat', 'zalo'];
+  return order.filter((c) => has[c]);
+}
 export const str = (v: FieldValue | undefined) => (typeof v === 'string' ? v : '');
 export type Img = { src: string; alt: Partial<Record<Lang, string>> };
 export const images = (v: FieldValue | undefined) => (Array.isArray(v) ? (v as unknown as Img[]) : []);

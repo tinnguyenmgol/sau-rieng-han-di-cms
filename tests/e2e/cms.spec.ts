@@ -261,6 +261,19 @@ test('tự chọn ngôn ngữ: trang gốc theo máy, link cụ thể chỉ gợ
   const v = await open('vi-VN', 'Asia/Saigon'); await v.goto('/'); await expect(v).toHaveURL(/\/vi\/$/); await expect(v.locator('#lang-tip')).toBeHidden();
 });
 
+test('WhatsApp và WeChat: cài trong CMS, hiện đúng ngôn ngữ, mở mã QR', async ({ page, browser }) => {
+  await login(page); await page.goto('/admin/#/edit/settings'); const g = page.locator('.group', { has: page.locator('summary', { hasText: /^Liên hệ$/ }) }); await g.locator('summary').first().click();
+  await g.getByLabel('Số WhatsApp').fill('0828 691 313'); await g.getByLabel('WeChat ID', { exact: true }).fill('handi-test'); await g.getByLabel('Link WeChat').fill('https://u.wechat.com/abc?s=2');
+  await g.locator('.field', { hasText: 'Mã QR WeChat' }).getByRole('button', { name: 'Chọn ảnh' }).click(); await page.getByTestId('file-input').setInputFiles('public/assets/logo.webp'); await expect(g.locator('.field', { hasText: 'Mã QR WeChat' }).locator('img')).toBeVisible();
+  await page.getByRole('button', { name: 'Xuất bản', exact: true }).click(); await expect(page.getByText('Đã xuất bản. Website đã cập nhật.')).toBeVisible();
+  const a = await (await browser.newContext({ viewport: { width: 375, height: 760 } })).newPage(); await a.route(/google|gstatic/, (r) => r.fulfill({ body: '' }));
+  await a.goto('/vi/'); await expect(a.locator('[data-wechat]')).toHaveCount(0); await expect(a.locator('a[href*="wa.me"]')).toHaveCount(0);
+  await a.goto('/en/'); await expect(a.locator('.float-cta a[href="https://wa.me/84828691313"]')).toBeVisible(); await expect(a.locator('#contact [data-wechat]')).toHaveText('WeChat · handi-test');
+  await a.goto('/zh-cn/products/'); await a.locator('.float-cta [data-wechat]').click(); const d = a.locator('#wechat-box'); await expect(d).toBeVisible(); await expect(d.locator('img')).toBeVisible(); await expect(d).toContainText('handi-test');
+  await expect(d.getByRole('link', { name: '打开微信' })).toHaveAttribute('href', 'https://u.wechat.com/abc?s=2'); await d.locator('.wechat-close').click(); await expect(d).toBeHidden();
+  expect(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('hướng dẫn: nút ở từng màn hình, ghi chú từng phần, tìm không dấu', async ({ page }) => {
   await login(page); await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
   for (const [hash, title] of [['#/list/product', 'Sản phẩm'], ['#/list/post', 'Bài viết'], ['#/media', 'Hình ảnh'], ['#/news', 'Tin thị trường'], ['#/languages', 'Ngôn ngữ'], ['#/theme', 'Giao diện'], ['#/ai', 'Viết bài bằng AI'], ['#/users', 'Nhân viên'], ['#/audit', 'Nhật ký'], ['#/backup', 'Sao lưu'], ['#/edit/settings', 'Cài đặt doanh nghiệp']]) {
