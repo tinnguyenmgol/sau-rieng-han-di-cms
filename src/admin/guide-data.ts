@@ -5,7 +5,7 @@ export interface GuideSection { id: string; title: string; href: string; admin?:
 
 export const GUIDE: GuideSection[] = [
   {
-    id: 'start', title: 'Bắt đầu', href: '#/', intro: 'Ba điều cần biết trước khi sửa bất cứ thứ gì trên website.',
+    id: 'start', title: 'Bắt đầu', href: '#/', intro: 'Đọc phần này trước khi sửa website lần đầu.',
     parts: [
       { title: 'Sửa một nội dung', steps: ['Chọn mục ở menu bên trái, bấm vào tên nội dung cần sửa.', 'Sửa chữ hoặc đổi ảnh.', 'Bấm **Lưu bản nháp**. Khách chưa thấy gì.', 'Bấm **Xem trước** để xem thử. Chỉ người đã đăng nhập thấy.', 'Bấm **Xuất bản**. Website đổi ngay.'] },
       { title: 'Ý nghĩa các nhãn', notes: ['**Bản nháp**: chưa từng lên website.', '**Có thay đổi chưa xuất bản**: website vẫn hiện bản cũ, bản mới đang chờ bạn bấm Xuất bản.', '**Đã xuất bản**: website đang hiện đúng bản này.', '**Đang ẩn**: đã xuất bản nhưng khách không thấy.', 'Chấm ở tab ngôn ngữ: xanh là dịch đủ, vàng là thiếu một phần, đỏ là chưa dịch.'] },

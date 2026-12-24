@@ -1,5 +1,5 @@
 // Hướng dẫn sử dụng: trang tổng hợp có tìm kiếm, hộp mở nhanh ở từng màn hình và ghi chú trong từng nhóm trường.
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { GROUP_GUIDE, GUIDE, type GuidePart, type GuideSection } from './guide-data.ts';
 import { Button, Empty, Modal, Page } from './ui.tsx';
 
@@ -22,7 +22,6 @@ export function GroupGuide({ id }: { id: string }) {
 const plain = (s: string) => s.toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f*]/g, '');
 export function GuidePage({ admin }: { admin: boolean }) {
   const [q, setQ] = useState('');
-  useEffect(() => { document.querySelector<HTMLInputElement>('.guide-search')?.focus({ preventScroll: true }); }, []);
   const words = plain(q).split(/\s+/).filter(Boolean), hit = (s: string) => { const p = plain(s); return words.every((w) => p.includes(w)); };
   const text = (p: GuidePart) => [p.title, ...(p.steps ?? []), ...(p.notes ?? [])].join(' ');
   const list = GUIDE.filter((s) => admin || !s.admin).flatMap((s) => {
