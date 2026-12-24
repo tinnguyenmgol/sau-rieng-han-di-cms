@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, ApiError } from './api.ts';
 import { ask, attempt, Button, Modal, Page, toast, useLoad } from './ui.tsx';
+import { GuideButton } from './guide.tsx';
 
 interface Row { code: string; name: string; native: string; live: boolean; base: boolean; total: number; full: number; missing: number; uiMissing: number }
 interface Data { list: Row[]; available: { code: string; name: string; native: string }[] }
@@ -69,7 +70,7 @@ export function LanguagesPage({ onChange }: { onChange: () => Promise<unknown> }
   const running = !!job && job.state !== 'end';
   const chars = start ? start.items.reduce((n, i) => n + i.chars, 0) : 0;
   const move = (i: number, by: number) => { const c = d.list.map((l) => l.code); const [x] = c.splice(i, 1); c.splice(i + by, 0, x!); void change('POST', 'languages/reorder', { codes: c }, 'Đã lưu thứ tự.'); };
-  return <Page title="Ngôn ngữ">
+  return <Page title="Ngôn ngữ" actions={<GuideButton id="languages" />}>
     <p class="muted">Tiếng Việt là bản gốc. Ngôn ngữ mới ở trạng thái <b>Đang chuẩn bị</b>: khách và Google chưa thấy cho đến khi bạn bật.</p>
     {job && <section class="panel job" aria-live="polite"><h2>{running ? 'Đang dịch' : job.failed.length || job.done < job.total ? 'Đã dừng dịch' : 'Đã dịch xong'}: {job.lang.name}</h2>
       <div class="meter" role="progressbar" aria-valuemin={0} aria-valuemax={job.total} aria-valuenow={job.done}><i style={`width:${(job.done / job.total) * 100}%`} /></div>
