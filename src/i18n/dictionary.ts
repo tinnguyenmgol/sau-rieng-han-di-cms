@@ -62,6 +62,7 @@ export const DICTIONARY = {
   cookieYes: ['Đồng ý', 'Accept', '同意'],
   cookieNo: ['Từ chối', 'Decline', '拒绝'],
   cookieSettings: ['Lựa chọn cookie', 'Cookie choices', 'Cookie 选择'],
+  langTip: ['Xem trang này bằng tiếng Việt', 'View this page in English', '用简体中文查看本页'],
   newsFilter: ['Lọc chuyên mục', 'Filter category', '筛选分类'],
 } as const;
 export type UiKey = keyof typeof DICTIONARY;

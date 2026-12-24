@@ -87,7 +87,7 @@ test('SEO, GTM, sitemap, robots trên mọi trang', async ({ page }) => {
   }
   expect(titles.size).toBe(paths.length);
   expect(await (await page.request.get('/robots.txt')).text()).toContain('Sitemap:');
-  for (const [from, to] of [['/', '/vi/'], ['/vi', '/vi/'], ['/en/news', '/en/news/']]) { const r = await page.request.get(from!, { maxRedirects: 0 }); expect(r.status()).toBe(301); expect(r.headers().location).toMatch(new RegExp(`${to}$`)); }
+  for (const [from, to] of [['/vi', '/vi/'], ['/en/news', '/en/news/']]) { const r = await page.request.get(from!, { maxRedirects: 0 }); expect(r.status()).toBe(301); expect(r.headers().location).toMatch(new RegExp(`${to}$`)); }
   const nf = await page.request.get('/vi/khong-ton-tai/'); expect(nf.status()).toBe(404); expect(await nf.text()).toContain('Không tìm thấy trang');
   const adm = await page.request.get('/admin/'); expect(adm.headers()['cache-control']).toContain('no-store'); expect(adm.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
   // Google chỉ được tải sau khi khách đồng ý
@@ -244,6 +244,21 @@ test('pháp lý: tin báo chí tắt sẵn, có trang chính sách và link ở 
   await expect(page.locator('h1')).toHaveText('Chính sách bảo vệ thông tin cá nhân'); await expect(page.locator('.prose')).toContainText('5801569566');
   await page.goto('/zh-cn/complaints/'); await expect(page.locator('h1')).toHaveText('投诉受理');
   expect(await (await page.request.get('/sitemap.xml')).text()).toContain('/vi/privacy/');
+});
+
+test('tự chọn ngôn ngữ: trang gốc theo máy, link cụ thể chỉ gợi ý, nhớ lựa chọn', async ({ browser }) => {
+  const open = async (locale: string, timezoneId: string) => { const c = await browser.newContext({ locale, timezoneId }); await c.route(/google|gstatic/, (r) => r.fulfill({ body: '' })); return c.newPage(); };
+  const us = await open('en-US', 'America/New_York'), tip = us.locator('#lang-tip');
+  const r = await us.request.get('/?utm_source=x', { maxRedirects: 0, headers: { 'Accept-Language': 'en-US,en;q=0.9' } }); expect(r.status()).toBe(302); expect(r.headers()['cache-control']).toContain('no-store'); expect(r.headers().location).toBe('/en/?utm_source=x');
+  await us.goto('/'); await expect(us).toHaveURL(/\/en\/$/); await expect(tip).toBeHidden();
+  await us.goto('/vi/products/'); await expect(us).toHaveURL(/\/vi\/products\/$/); await expect(tip).toHaveText(/View this page in English/);
+  await tip.getByRole('link').click(); await expect(us).toHaveURL(/\/en\/products\/$/); await expect(tip).toBeHidden();
+  await us.locator('.langs a[data-lang=zh-cn]').click(); await expect(us).toHaveURL(/\/zh-cn\/products\/$/); await us.goto('/'); await expect(us).toHaveURL(/\/zh-cn\/$/); await expect(tip).toBeHidden();
+  const cn = await open('zh-CN', 'Asia/Shanghai'); await cn.goto('/'); await expect(cn).toHaveURL(/\/zh-cn\/$/);
+  await cn.goto('/vi/'); await cn.locator('#lang-tip button').click(); await cn.reload(); await expect(cn.locator('#lang-tip')).toBeHidden();
+  const kr = await open('ko-KR', 'Asia/Seoul'); await kr.goto('/'); await expect(kr).toHaveURL(/\/en\/$/);
+  const vn = await open('en-US', 'Asia/Saigon'); await vn.goto('/'); await expect(vn).toHaveURL(/\/en\/$/); await expect(vn.locator('#lang-tip')).toContainText('Xem trang này bằng tiếng Việt');
+  const v = await open('vi-VN', 'Asia/Saigon'); await v.goto('/'); await expect(v).toHaveURL(/\/vi\/$/); await expect(v.locator('#lang-tip')).toBeHidden();
 });
 
 test('responsive: không tràn ngang, menu điện thoại, ảnh tải được, không lỗi JavaScript', async ({ page }) => {
