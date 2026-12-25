@@ -7,6 +7,7 @@ import { contentService } from '../services/content.ts';
 import { BUILTIN, MAX_UPLOAD, mediaService } from '../services/media.ts';
 import { langState, languageService, syncLanguages } from '../services/languages.ts';
 import { newsService } from '../services/news.ts';
+import { statsService } from '../services/stats.ts';
 import { runScheduled } from '../services/cron.ts';
 import { isSeeded, migrate, pendingMigrations } from '../services/system.ts';
 import { auditRepo, auditStmt, metaRepo } from '../repositories/misc.ts';
@@ -75,6 +76,16 @@ export const ROUTES: Route[] = [
     };
   } },
 
+  // Bộ đếm lượt xem trên website công khai: luôn trả 204, không đặt cookie, không lưu IP.
+  { method: 'POST', path: /^\/api\/hit$/, access: 'public', maxBody: 2000, run: async (c) => {
+    const bare = (h: string) => h.replace(/^www\./, '');
+    if (c.deps.db) await statsService(c.deps).hit({
+      body: c.body, ip: c.client.ip, userAgent: c.client.userAgent, country: c.req.headers.get('cf-ipcountry'), staff: !!readSessionToken(c.req, secure(c)),
+      hosts: [bare(c.url.hostname), ...(c.deps.config.siteUrl ? [bare(new URL(c.deps.config.siteUrl).hostname)] : [])],
+    });
+    return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  } },
+  { method: 'GET', path: re('stats'), access: 'viewer', run: (c) => statsService(c.deps).report(Number(q(c, 'days'))) },
   { method: 'GET', path: re('schema'), access: 'viewer', run: async () => KINDS },
   // Viết bài bằng AI: Admin cài key; Editor trở lên viết bài nháp. Key không bao giờ trả về trình duyệt.
   { method: 'GET', path: re('ai'), access: 'editor', run: async (c) => { const p = await aiService(c.deps).getPublic(); return c.session.actor.role === 'admin' ? p : { hasKey: p.hasKey, enabled: p.enabled, model: p.model, provider: p.provider, usage: p.usage, dailyLimit: p.dailyLimit }; } },

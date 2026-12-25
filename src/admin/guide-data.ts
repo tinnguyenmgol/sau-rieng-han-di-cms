@@ -23,6 +23,15 @@ export const GUIDE: GuideSection[] = [
     ],
   },
   {
+    id: 'stats', title: 'Thống kê', href: '#/stats', intro: 'Website có bao nhiêu lượt xem, khách từ đâu đến và bấm nút liên hệ nào. Website tự đếm, không cần Google Analytics.',
+    parts: [
+      { title: 'Lần đầu sử dụng', steps: ['Admin mở **Thống kê**, bấm **Bật bộ đếm**.', 'Mở website bằng tab riêng tư hoặc điện thoại khác để thử.', 'Tải lại trang Thống kê sẽ thấy lượt xem.'] },
+      { title: 'Đọc các con số', notes: ['**Lượt xem trang**: mỗi trang mở ra là một lượt. Tải lại cùng trang không đếm thêm.', '**Lượt vào website**: khách từ Google, Zalo, Facebook hoặc gõ địa chỉ để vào. Một người vào hai lần tính hai lượt.', '**Lượt bấm liên hệ**: bấm Gọi, Zalo, WhatsApp, WeChat, email, chỉ đường. Bấm chưa chắc đã gọi hoặc nhắn.', '**Gõ địa chỉ hoặc không rõ**: gồm cả link trong ứng dụng không cho biết nguồn.'] },
+      { title: 'Vì sao số khác Google Analytics', notes: ['Google Analytics chỉ đếm khách đã bấm đồng ý cookie và thường không đếm được khách Trung Quốc. Bộ đếm này đếm cả hai nhóm.', 'Lượt xem của người đang đăng nhập Quản trị và của robot nhận ra được thì không đếm.', 'Khách tắt JavaScript hoặc dùng phần mềm chặn có thể không được đếm.'] },
+      { title: 'Biết khách đến từ bài đăng nào', notes: ['Thêm đuôi vào link khi đăng, ví dụ saurienghandi.com/vi/?utm_source=nhom-zalo-tet. Mục **Khách vào từ đâu** sẽ hiện tên nhom-zalo-tet.', 'Đuôi chỉ dùng chữ không dấu, số và dấu gạch.'] },
+    ],
+  },
+  {
     id: 'home', title: 'Trang chủ', href: '#/edit/home', intro: 'Trang chủ gồm nhiều khối, xếp từ trên xuống đúng như trên website. Bấm vào tên khối để mở.',
     parts: [
       { title: 'Sửa một khối', steps: ['Bấm tên khối để mở, ví dụ **Banner chính**.', 'Sửa chữ ở tab Tiếng Việt trước.', 'Chuyển tab ngôn ngữ để sửa bản dịch.', '**Xem trước**, rồi **Xuất bản**.'], notes: ['Mỗi khối có mục **Hướng dẫn phần này** ngay bên trong.', 'Bỏ dấu **Hiển thị khối này trên website** để ẩn cả khối mà không mất nội dung.', 'Ảnh dùng chung cho mọi ngôn ngữ, chữ thì riêng từng ngôn ngữ.'] },

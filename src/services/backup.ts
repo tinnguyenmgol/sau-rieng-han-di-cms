@@ -3,7 +3,7 @@ import { auditRepo, metaRepo } from '../repositories/misc.ts';
 import { migrate, requireDb } from './system.ts';
 
 /** Bảng nội dung. sessions và rate_limits không bao giờ nằm trong bản sao lưu. */
-export const CONTENT_TABLES = ['meta', 'entries', 'slugs', 'revisions', 'media', 'news_sources', 'news_items', 'audit_log', 'content'] as const;
+export const CONTENT_TABLES = ['meta', 'entries', 'slugs', 'revisions', 'media', 'news_sources', 'news_items', 'audit_log', 'content', 'stats'] as const;
 type Row = Record<string, SqlValue>;
 export interface Backup { format: 'handi-cms-backup'; version: 1; createdAt: string; includesUsers: boolean; tables: Record<string, Row[]> }
 
@@ -50,7 +50,7 @@ export function backupService(deps: AppDeps) {
         if (!Array.isArray(rows)) continue;
         const cols = new Set(await columns(db, t));
         if (!cols.size) continue;
-        const keep = t === 'users' || t === 'audit_log' || t === 'content';
+        const keep = t === 'users' || t === 'audit_log' || t === 'content' || t === 'stats';
         if (!keep) stmts.push({ sql: t === 'meta' ? "DELETE FROM meta WHERE key NOT LIKE 'secret:%'" : `DELETE FROM ${t}` });
         for (const r of rows) {
           if (t === 'meta' && String(r.key).startsWith('secret:')) continue;

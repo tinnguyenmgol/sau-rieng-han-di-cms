@@ -8,6 +8,7 @@ import { chatChannels, mapLinks, whatsappHref } from '../../src/i18n/ui.ts';
 import { cspAllowsFrame, PUBLIC_CSP } from '../../src/core/csp.ts';
 import { onAccent, parseTheme, THEMES, validateTheme } from '../../src/core/theme.ts';
 import { pickLang } from '../../src/core/detect.ts';
+import { addDays, parsePath, sourceOf, vnDay } from '../../src/core/stats.ts';
 import { SEED } from '../../src/core/seed.ts';
 import { inspectWebp, pickFolder } from '../../src/services/media.ts';
 import { assertPublicUrl, parseRss, titleKey } from '../../src/services/news.ts';
@@ -45,6 +46,14 @@ describe('kênh nhắn tin', () => {
   it.each([['vi', ['zalo']], ['en', ['whatsapp', 'wechat', 'zalo']], ['zh-cn', ['wechat', 'whatsapp', 'zalo']]])('%s', (l, want) => expect(chatChannels(v, l)).toEqual(want));
   it('bật cho mọi ngôn ngữ hoặc để trống', () => { expect(chatChannels({ ...v, whatsappFor: 'all' }, 'vi')).toEqual(['zalo', 'whatsapp']); expect(chatChannels({}, 'en')).toEqual([]); });
   it.each([['0828691313', '84828691313'], ['+84828691313', '84828691313'], ['+8613800138000', '8613800138000'], ['008613800138000', '8613800138000']])('wa.me %s', (a, b) => expect(whatsappHref(a)).toBe(`https://wa.me/${b}`));
+});
+
+describe('bộ đếm lượt xem', () => {
+  const ua = 'Mozilla/5.0 (iPhone)', self = ['saurienghandi.com'];
+  it.each([['www.google.com.vn', 'google'], ['l.facebook.com', 'facebook'], ['zalo.me', 'zalo'], ['', 'direct'], ['blog.example.com', 'blog.example.com'], ['www.saurienghandi.com', null], ['evilgoogle.com', 'evilgoogle.com'], ['<script>', 'direct']])('nguồn %s → %s', (r, want) => expect(sourceOf({ referrer: r, ua, self })).toBe(want));
+  it('utm và trình duyệt trong ứng dụng', () => { expect(sourceOf({ utm: 'Nhom-Zalo', referrer: 'l.facebook.com', ua, self })).toBe('nhom-zalo'); expect(sourceOf({ utm: 'facebook', ua, self })).toBe('facebook'); expect(sourceOf({ referrer: '', ua: `${ua} Zalo iOS`, self })).toBe('zalo'); expect(sourceOf({ ua: `${ua} MicroMessenger/8`, self })).toBe('wechat'); });
+  it('đường dẫn', () => { expect(parsePath('/vi/products/ri6/', ['vi'])).toEqual({ lang: 'vi', section: 'products', slug: 'ri6' }); for (const p of ['/', '/ko/', '/vi/admin/', '/vi/products/a/b/', '/vi/%', null]) expect(parsePath(p, ['vi'])).toBeNull(); });
+  it('ngày theo giờ Việt Nam', () => { expect(vnDay(new Date('2026-12-24T16:59:00Z'))).toBe('2026-12-24'); expect(vnDay(new Date('2026-12-24T17:00:00Z'))).toBe('2026-12-25'); expect(addDays('2026-03-01', -1)).toBe('2026-02-28'); });
 });
 
 describe('mật khẩu', () => {
