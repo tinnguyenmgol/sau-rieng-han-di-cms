@@ -6,6 +6,7 @@ import { EditPage, ListPage } from './content.tsx';
 import { LanguagesPage } from './languages.tsx';
 import { MediaPage } from './media.tsx';
 import { GuidePage } from './guide.tsx';
+import { StatsPage } from './stats.tsx';
 import { ThemePage } from './theme.tsx';
 import { AiSettingsPage } from './ai.tsx';
 import { AccountPage, AuditPage, BackupPage, Dashboard, NewsPage, PasswordForm, UsersPage } from './system.tsx';
@@ -28,7 +29,7 @@ function Setup({ onIn }: { onIn: (r: any) => void }) {
 
 type Item = [string, string, ('admin' | 'editor')?];
 const NAV: [string, Item[]][] = [
-  ['', [['#/', 'Tổng quan'], ['#/edit/home', 'Trang chủ'], ['#/guide', 'Hướng dẫn']]],
+  ['', [['#/', 'Tổng quan'], ['#/stats', 'Thống kê'], ['#/edit/home', 'Trang chủ'], ['#/guide', 'Hướng dẫn']]],
   ['Nội dung', [['#/list/product', 'Sản phẩm'], ['#/list/product_category', 'Danh mục sản phẩm'], ['#/list/service', 'Dịch vụ'], ['#/list/post', 'Bài viết'], ['#/list/post_category', 'Danh mục tin tức'], ['#/news', 'Tin thị trường'], ['#/media', 'Hình ảnh']]],
   ['Quản trị', [['#/edit/settings', 'Cài đặt doanh nghiệp', 'admin'], ['#/languages', 'Ngôn ngữ', 'admin'], ['#/theme', 'Giao diện', 'admin'], ['#/ai', 'Viết bài bằng AI', 'admin'], ['#/users', 'Nhân viên', 'admin'], ['#/audit', 'Nhật ký', 'admin'], ['#/backup', 'Sao lưu', 'admin']]],
 ];
@@ -71,6 +72,7 @@ function App() {
   else if (page === 'ai' && admin) body = <AiSettingsPage />;
   else if (page === 'audit' && admin) body = <AuditPage />;
   else if (page === 'backup' && admin) body = <BackupPage />;
+  else if (page === 'stats') body = <StatsPage me={me} />;
   else if (page === 'guide') body = <GuidePage admin={admin} />;
   else if (page === 'account') body = <AccountPage me={me} />;
   else body = <Dashboard me={me} />;

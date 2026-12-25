@@ -274,9 +274,21 @@ test('WhatsApp và WeChat: cài trong CMS, hiện đúng ngôn ngữ, mở mã Q
   expect(await a.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('thống kê: đếm lượt xem và lượt bấm liên hệ mà không đặt cookie', async ({ page, browser }) => {
+  const c = await browser.newContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', viewport: { width: 390, height: 800 } }); await c.route(/google|gstatic/, (r) => r.fulfill({ body: '' })); const v = await c.newPage();
+  const sent = (t: string) => v.waitForResponse((r) => r.url().endsWith('/api/hit') && (r.request().postData() ?? '').includes(`"${t}"`));
+  await Promise.all([sent('view'), v.goto('/vi/?utm_source=nhom-zalo-tet')]); expect((await c.cookies()).length).toBe(0);
+  await v.evaluate(() => document.addEventListener('click', (e) => e.preventDefault())); await Promise.all([sent('contact'), v.locator('.float-cta a[href^="tel:"]').click()]);
+  await Promise.all([sent('view'), v.goto('/vi/products/sau-rieng-cap-dong/')]);
+  await login(page); await page.getByRole('link', { name: 'Thống kê', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Lượt xem mỗi ngày' })).toBeVisible();
+  await expect(page.locator('.rank')).toContainText(['Gọi điện']); await expect(page.locator('.panel', { hasText: 'Khách vào từ đâu' })).toContainText('nhom-zalo-tet'); await expect(page.locator('.panel', { hasText: 'Trang được xem nhiều' })).toContainText('Sầu riêng cấp đông');
+  await page.locator('.chart g').last().hover(); await expect(page.locator('.chart .tooltip')).toContainText('lượt xem');
+  await page.setViewportSize({ width: 360, height: 800 }); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('hướng dẫn: nút ở từng màn hình, ghi chú từng phần, tìm không dấu', async ({ page }) => {
   await login(page); await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
-  for (const [hash, title] of [['#/list/product', 'Sản phẩm'], ['#/list/post', 'Bài viết'], ['#/media', 'Hình ảnh'], ['#/news', 'Tin thị trường'], ['#/languages', 'Ngôn ngữ'], ['#/theme', 'Giao diện'], ['#/ai', 'Viết bài bằng AI'], ['#/users', 'Nhân viên'], ['#/audit', 'Nhật ký'], ['#/backup', 'Sao lưu'], ['#/edit/settings', 'Cài đặt doanh nghiệp']]) {
+  for (const [hash, title] of [['#/stats', 'Thống kê'], ['#/list/product', 'Sản phẩm'], ['#/list/post', 'Bài viết'], ['#/media', 'Hình ảnh'], ['#/news', 'Tin thị trường'], ['#/languages', 'Ngôn ngữ'], ['#/theme', 'Giao diện'], ['#/ai', 'Viết bài bằng AI'], ['#/users', 'Nhân viên'], ['#/audit', 'Nhật ký'], ['#/backup', 'Sao lưu'], ['#/edit/settings', 'Cài đặt doanh nghiệp']]) {
     await page.goto(`/admin/${hash}`); await page.getByRole('button', { name: '? Hướng dẫn' }).click(); await expect(page.locator('.modal h2')).toHaveText(`Hướng dẫn: ${title}`); await page.getByRole('button', { name: 'Đóng' }).click();
   }
   await page.goto('/admin/#/edit/home'); await page.locator('.group').first().getByText('Hướng dẫn phần này').click(); await expect(page.locator('.tip').first()).toContainText('Khối đầu tiên khách nhìn thấy');

@@ -3,6 +3,7 @@ import { authService } from './auth.ts';
 import { contentService } from './content.ts';
 import { syncLanguages } from './languages.ts';
 import { newsService } from './news.ts';
+import { statsService } from './stats.ts';
 import { siteService } from './site.ts';
 import { isSeeded, requireDb } from './system.ts';
 import { auditRepo, metaRepo } from '../repositories/misc.ts';
@@ -18,6 +19,7 @@ export async function runScheduled(deps: AppDeps, what: 'all' | 'publish' = 'all
   const news = (await siteService(deps).load('vi')).settings.marketNews === true ? await newsService(deps).refresh() : [];
   await newsService(deps).purge();
   await authService(deps).purge();
+  await statsService(deps).purge();
   await auditRepo(db).purge(new Date(+deps.now() - 730 * 86400_000).toISOString());
   await metaRepo(db).set('last_cron', deps.now().toISOString());
   return { promoted, news };

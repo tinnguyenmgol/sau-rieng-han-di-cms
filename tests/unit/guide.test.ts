@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { KINDS } from '../../src/core/schema.ts';
 import { GROUP_GUIDE, GUIDE } from '../../src/admin/guide-data.ts';
 
-const code = ['content', 'media', 'system', 'theme', 'ai', 'languages', 'fields', 'main'].map((f) => readFileSync(`src/admin/${f}.tsx`, 'utf8')).join('\n') + readFileSync('src/core/schema.ts', 'utf8');
+const code = ['content', 'media', 'system', 'theme', 'ai', 'languages', 'fields', 'main', 'stats'].map((f) => readFileSync(`src/admin/${f}.tsx`, 'utf8')).join('\n') + readFileSync('src/core/schema.ts', 'utf8');
 describe('hướng dẫn trong trang quản trị', () => {
   it('mỗi nhóm trường có hướng dẫn, không thừa', () => expect(Object.keys(GROUP_GUIDE).sort()).toEqual(KINDS.flatMap((k) => k.groups.map((g) => `${k.kind}/${g.id}`)).sort()));
   it('mỗi loại nội dung và mỗi mục trong menu có hướng dẫn', () => {

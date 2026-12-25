@@ -9,7 +9,7 @@ import { d1Database, type D1Like } from '../../src/adapters/db-d1.ts';
 import { sqliteDatabase } from '../../src/adapters/db-sqlite.ts';
 import { r2Storage, type R2Like } from '../../src/adapters/storage-r2.ts';
 import { localStorageAdapter } from '../../src/adapters/storage-local.ts';
-import { ROUTES } from '../../src/api/handler.ts';
+import { handleApi, ROUTES } from '../../src/api/handler.ts';
 import { siteService } from '../../src/services/site.ts';
 import { runScheduled } from '../../src/services/cron.ts';
 import { backupService } from '../../src/services/backup.ts';
@@ -545,6 +545,47 @@ describe.each(targets)('CMS trên %s', (_name, make) => {
     expect((await c.login('chu@handi.vn')).status).toBe(200);
     expect((await c.call('GET', `content/${p.id}`)).data.data).toEqual(p.data);
     expect((await c.call('GET', 'media')).status).toBe(200);
+  });
+
+  const hit = (b: object, o: { ip?: string; ua?: string; country?: string; cookie?: string; origin?: string; type?: string } = {}) => handleApi(new Request(`${ORIGIN}/api/hit`, {
+    method: 'POST', body: JSON.stringify(b), headers: { Origin: o.origin ?? ORIGIN, 'Content-Type': o.type ?? 'application/json', 'cf-ipcountry': o.country ?? 'VN', ...(o.cookie ? { Cookie: o.cookie } : {}) },
+  }), deps, { ip: o.ip ?? `198.51.100.${++n % 250}`, userAgent: o.ua ?? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)' }).then((r) => r.status);
+
+  it('bộ đếm: cộng dồn theo ngày, bỏ robot, nhân viên, đường dẫn rác và gửi dồn dập', async () => {
+    await admin.setup();
+    expect((await admin.call('GET', 'stats')).data).toMatchObject({ ready: true, since: null, days: 28 });
+    expect(await hit({ t: 'view', p: '/vi/', r: 'www.google.com' })).toBe(204);
+    await hit({ t: 'view', p: '/zh-cn/', r: '' }, { country: 'CN', ua: 'Mozilla/5.0 (Windows NT 10.0)' });
+    await hit({ t: 'view', p: '/vi/products/sau-rieng-cap-dong/', r: new URL(ORIGIN).hostname });
+    await hit({ t: 'contact', p: '/zh-cn/', c: 'wechat' }, { country: 'CN' });
+    // Không được đếm
+    await hit({ t: 'view', p: '/vi/' }, { ua: 'Googlebot/2.1' }); await hit({ t: 'view', p: '/vi/' }, { cookie: admin.cookie });
+    await hit({ t: 'view', p: '/vi/products/khong-co/' }); await hit({ t: 'view', p: '/wp-login.php' }); await hit({ t: 'contact', p: '/vi/', c: 'x' }); await hit({ t: 'x', p: '/vi/' });
+    expect(await hit({ t: 'view', p: '/vi/' }, { origin: 'https://evil.example' })).toBe(403);
+    const r = (await admin.call('GET', 'stats?days=7')).data;
+    expect(r.totals).toEqual({ views: { now: 3, before: null }, entries: { now: 2, before: null }, contacts: { now: 1, before: null } });
+    expect(r.series).toHaveLength(7); expect(r.series[6]).toEqual({ day: '2026-12-22', views: 3, contacts: 1 });
+    expect(r.lists.source).toEqual([{ key: 'direct', n: 1 }, { key: 'google', n: 1 }]); expect(r.lists.country).toEqual([{ key: 'CN', n: 1 }, { key: 'VN', n: 1 }]); expect(r.lists.contact_country).toEqual([{ key: 'CN', n: 1 }]);
+    expect(r.lists.page).toContainEqual({ key: '/vi/products/sau-rieng-cap-dong/', n: 1, label: 'Sầu riêng cấp đông' });
+    // Không có gì gắn với một người trong bảng
+    expect(JSON.stringify(await deps.db!.query('SELECT * FROM stats'))).not.toMatch(/198\.51|Mozilla|iPhone/);
+    const same = `192.0.2.${++n}`; for (let i = 0; i < 170; i++) await hit({ t: 'contact', p: '/vi/', c: 'call' }, { ip: same });
+    expect((await admin.call('GET', 'stats?days=7')).data.lists.contact[0]).toEqual({ key: 'call', n: 150 });
+    // So sánh chỉ hiện khi đã đếm trọn kỳ trước
+    deps.clock.now = new Date('2027-01-04T03:00:00Z'); await admin.login('chu@handi.vn'); await hit({ t: 'view', p: '/en/' });
+    expect((await admin.call('GET', 'stats?days=7')).data.totals.views).toEqual({ now: 1, before: 3 });
+    // Sao lưu có số liệu; phục hồi không xóa số liệu mới hơn
+    const b = (await admin.call('GET', 'backup')).data; expect(b.tables.stats.length).toBeGreaterThan(5); await hit({ t: 'view', p: '/en/' });
+    expect((await admin.call('POST', 'restore', b)).status).toBe(200); expect((await admin.call('GET', 'stats?days=7')).data.totals.views.now).toBe(2);
+    deps.clock.now = new Date('2029-06-01T03:00:00Z'); await runScheduled(deps); expect(await deps.db!.query('SELECT COUNT(*) n FROM stats')).toEqual([{ n: 0 }]);
+  });
+
+  it('bộ đếm khi chưa cập nhật cơ sở dữ liệu: website không lỗi, Admin bấm bật là chạy', async () => {
+    await admin.setup(); await deps.db!.batch([{ sql: 'DROP TABLE stats' }, { sql: "DELETE FROM d1_migrations WHERE name='0003_stats.sql'" }]);
+    expect(await hit({ t: 'view', p: '/vi/' })).toBe(204); expect((await admin.call('GET', 'stats')).data.ready).toBe(false); await runScheduled(deps);
+    expect((await admin.call('GET', 'backup')).status).toBe(200);
+    expect((await admin.call('POST', 'system/migrate')).data.applied).toEqual(['0003_stats.sql']); await hit({ t: 'view', p: '/vi/' });
+    expect((await admin.call('GET', 'stats')).data.totals.views.now).toBe(1);
   });
 
   it('database lỗi: website công khai vẫn trả nội dung', async () => {
